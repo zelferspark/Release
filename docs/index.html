@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>LyricSync Studio v3.61</title>
+<title>LyricSync Studio v3.62</title>
 </head>
 <body class="bg-ink-950 text-zinc-100 font-sans antialiased min-h-screen selection:bg-volt-500 selection:text-ink-950">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -68,7 +68,7 @@
           <div>
             <div class="flex items-center gap-2 flex-wrap">
               <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white">LyricSync Studio</h1>
-              <span id="app-version-badge" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-lg bg-volt-500/15 text-volt-400 border border-volt-500/40">v3.61</span>
+              <span id="app-version-badge" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-lg bg-volt-500/15 text-volt-400 border border-volt-500/40">v3.62</span>
             </div>
             <p class="text-[11px] text-zinc-400">Synchronizacja audio, promptów wideo, okładek/scen AI oraz songwriting</p>
           </div>
@@ -327,53 +327,6 @@
             </div>
           </div>
 
-          <!-- Compact AI Song Lyric Generator (Feeds Shared Lyrics Across All 3 Modules) -->
-          <div class="mt-3.5 bg-ink-850/90 border border-cyanpop-400/35 rounded-2xl p-3.5 space-y-2.5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full bg-cyanpop-400"></span>
-                <h3 class="text-xs font-bold uppercase tracking-wider text-cyanpop-400">
-                  Generator tekstu piosenki (AI)
-                </h3>
-              </div>
-              <span class="text-[10px] font-mono text-zinc-400">Zasila pole „Tekst utworu (Lyrics)” we wszystkich modułach</span>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-              <div class="sm:col-span-6">
-                <label for="m1-gen-lyrics-topic" class="sr-only">Temat, klimat i styl piosenki</label>
-                <input id="m1-gen-lyrics-topic" type="text"
-                  placeholder="Temat, historia, nastrój lub słowa kluczowe..."
-                  class="w-full bg-ink-950 border border-ink-700 focus:border-cyanpop-400 rounded-xl px-2.5 py-2 text-xs text-zinc-100 placeholder-zinc-600 focus:outline-none" />
-              </div>
-
-              <div class="sm:col-span-3">
-                <label for="m1-gen-lyrics-lang" class="sr-only">Język tekstu piosenki</label>
-                <select id="m1-gen-lyrics-lang" aria-label="Język generowanego tekstu"
-                  class="w-full bg-ink-950 border border-ink-700 focus:border-cyanpop-400 rounded-xl px-2.5 py-2 text-xs font-mono text-zinc-200 focus:outline-none">
-                  <option value="pl" selected>Polski (PL)</option>
-                  <option value="en">English (EN)</option>
-                </select>
-              </div>
-
-              <div class="sm:col-span-3">
-                <button id="m1-generate-lyrics-btn" type="button"
-                  class="w-full h-full py-2 px-3 rounded-xl bg-cyanpop-400 hover:bg-cyanpop-500 disabled:bg-ink-700 disabled:text-zinc-500 text-ink-950 font-extrabold text-xs transition cursor-pointer disabled:cursor-not-allowed whitespace-nowrap">
-                  Generuj tekst AI
-                </button>
-              </div>
-            </div>
-
-            <div data-ai-progress-slot="m1-generate-lyrics-btn" class="hidden bg-ink-950 border border-ink-800 rounded-xl px-3 py-1.5 space-y-1">
-              <div class="flex items-center justify-between text-[10px] font-mono text-zinc-400">
-                <span class="ai-progress-stage">Wysyłam do modelu...</span>
-                <span class="ai-progress-pct">0%</span>
-              </div>
-              <div class="w-full h-1 bg-ink-800 rounded-full overflow-hidden">
-                <div class="ai-progress-fill h-full bg-gradient-to-r from-cyanpop-400 to-volt-500 transition-all duration-300" style="width: 0%;"></div>
-              </div>
-            </div>
-          </div>
         </section>
 
         <!-- Right: Reference Lyrics & Gemini AI Forced Alignment -->
@@ -578,10 +531,25 @@
               </div>
               <textarea id="selected-output-box" rows="6" readonly
                 class="w-full bg-ink-950 border border-ink-700 rounded-xl p-3 font-mono text-xs text-zinc-200 leading-relaxed focus:outline-none focus:border-volt-500 resize-none"></textarea>
-              <button id="copy-selected-btn" type="button"
-                class="w-full py-2.5 px-4 rounded-xl bg-volt-500 hover:bg-volt-400 text-ink-950 font-extrabold text-xs flex items-center justify-center gap-2 transition shadow-comic-sm cursor-pointer">
-                Kopiuj wybrane pozycje do Promptu dla Gemini
-              </button>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <button id="copy-selected-btn" type="button"
+                  class="w-full py-2.5 px-4 rounded-xl bg-volt-500 hover:bg-volt-400 text-ink-950 font-extrabold text-xs flex items-center justify-center gap-2 transition shadow-comic-sm cursor-pointer">
+                  Kopiuj wybrane pozycje do Promptu dla Gemini
+                </button>
+                <button id="regenerate-prompt-ai-btn" type="button"
+                  class="w-full py-2.5 px-4 rounded-xl bg-cyanpop-400 hover:bg-cyanpop-500 disabled:bg-ink-700 disabled:text-zinc-500 text-ink-950 font-extrabold text-xs flex items-center justify-center gap-2 transition shadow-comic-sm cursor-pointer disabled:cursor-not-allowed">
+                  Regenerate Prompt with AI
+                </button>
+              </div>
+              <div data-ai-progress-slot="regenerate-prompt-ai-btn" class="hidden bg-ink-950 border border-ink-800 rounded-xl px-3 py-1.5 space-y-1">
+                <div class="flex items-center justify-between text-[10px] font-mono text-zinc-400">
+                  <span class="ai-progress-stage">Odświeżam prompt wideo...</span>
+                  <span class="ai-progress-pct">0%</span>
+                </div>
+                <div class="w-full h-1 bg-ink-800 rounded-full overflow-hidden">
+                  <div class="ai-progress-fill h-full bg-gradient-to-r from-cyanpop-400 to-volt-500 transition-all duration-300" style="width: 0%;"></div>
+                </div>
+              </div>
             </div>
           </div>
         </section>
@@ -1658,7 +1626,7 @@
   
 </style>
 <script>
-    const APP_VERSION = 'v3.61';
+    const APP_VERSION = 'v3.62';
     const API_KEY_STORAGE_KEY = 'lyricsync_gemini_api_key';
     const LEGACY_API_KEY_STORAGE_KEYS = ['lyricsync_gemini_api_key_v321', 'lyricsync_gemini_api_key_v1'];
     const STORAGE_KEY = 'lyricsync_workspace_state';
@@ -2451,85 +2419,6 @@
       }
     }
 
-    // =========================================================================
-    // GENERATOR TEKSTU PIOSENKI AI W MODULE 1 (ZASILA WSPÓLNE POLE LYRICS)
-    // =========================================================================
-    async function generateLyricsInModule1() {
-      const btnId = 'm1-generate-lyrics-btn';
-      const topicEl = document.getElementById('m1-gen-lyrics-topic');
-      const langEl = document.getElementById('m1-gen-lyrics-lang');
-      const topic = (topicEl?.value || '').trim();
-      const langCode = langEl?.value === 'en' ? 'en' : 'pl';
-      const projectTitle = (document.getElementById('project-name-input')?.value || state.projectName || state.artSongTitle || '').trim();
-      const songDesc = (document.getElementById('art-song-description')?.value || state.artSongDescription || '').trim();
-      const currentLyrics = (document.getElementById('reference-lyrics')?.value || state.sharedLyricsText || '').trim();
-
-      if (!topic && !projectTitle && !songDesc) {
-        showToast('Wpisz temat, klimat lub nazwę projektu, aby wygenerować tekst piosenki.', 'info');
-        topicEl?.focus();
-        return;
-      }
-
-      if (currentLyrics) {
-        const confirmed = await showConfirmDialog({
-          title: 'Zastąpić obecny tekst utworu?',
-          message: 'Pole „Tekst utworu (Lyrics)” zawiera już tekst. Wygenerowanie nowego tekstu piosenki zastąpi zawartość pola we wszystkich 3 modułach. Kontynuować?',
-          okLabel: 'Generuj i zastąp',
-          danger: true
-        });
-        if (!confirmed) return;
-      }
-
-      const targetLangLabel = langCode === 'en' ? 'English' : 'Polish';
-      showAiProgress(btnId, `Generuję tekst piosenki (${targetLangLabel})...`, 18);
-
-      try {
-        const prompt = `You are a professional songwriter and lyricist. Write original, rhythmic, emotionally evocative song lyrics in ${targetLangLabel}.
-
-RULES:
-1. Structure the song clearly using standard English section headers on their own lines: [Verse 1], [Pre-Chorus], [Chorus], [Verse 2], [Bridge], [Chorus], [Outro].
-2. Keep lines rhythmic, natural to sing, with consistent meter and strong rhymes suitable for music production (e.g., Suno / Udio / vocal recording).
-3. Output ONLY the song lyrics with section tags. Do not add any introductory commentary, explanations, title header outside tags, or markdown formatting.
-
-Song topic / prompt: ${topic || '(use project title / mood below)'}
-Project / song title context: ${projectTitle || '(none)'}
-Additional visual / mood context: ${songDesc || '(none)'}`;
-
-        const { data } = await callGeminiWithFallback({
-          contents: [{ role: 'user', parts: [{ text: prompt }] }],
-          generationConfig: {
-            temperature: 0.85
-          }
-        }, {
-          progressBtnId: btnId,
-          stageLabel: `Tworzę tekst (${targetLangLabel})...`
-        });
-
-        const generatedLyrics = extractAllPartsText(data)
-          .replace(/^```[a-zA-Z]*\r?\n?/g, '')
-          .replace(/```$/g, '')
-          .trim();
-
-        if (!generatedLyrics) {
-          const reason = getFinishOrBlockReason(data);
-          throw new Error(`Model zwrócił pusty tekst piosenki${reason ? ` (${reason})` : ''}.`);
-        }
-
-        syncLyricsTextareas(generatedLyrics);
-        if (state.m3Status === 'Not started') {
-          setM3Status('In Progress', { silent: true });
-        }
-        saveLocalStorageSnapshot();
-
-        appendConsoleLog('INFO', `Generator tekstu piosenki AI (${targetLangLabel}): wygenerowano i wpisano tekst do pola Lyrics (${generatedLyrics.split(/\r?\n/).length} linii).`);
-        showToast('Wygenerowano tekst piosenki i zsynchronizowano z modułami!', 'success');
-      } catch (err) {
-        appendConsoleLog('ERROR', `Generator tekstu piosenki AI: ${err.message || err}`);
-        showToast(err.message || 'Błąd generowania tekstu piosenki.', 'error');
-      } finally {
-        hideAiProgress(btnId);
-      }
-    }
 
     // =========================================================================
     // PODSTAWOWY PROMPT ART SCENY BEZ TYTUŁU + PODMIANA PLACEHOLDERA "TITLE"
@@ -2641,7 +2530,7 @@ Additional visual / mood context: ${songDesc || '(none)'}`;
       if (topNameEl) topNameEl.value = '';
       if (m3NameEl) m3NameEl.value = '';
 
-      // Reset audio & quick lyric generator topic
+      // Reset audio
       const player = document.getElementById('audio-player');
       if (player) {
         player.pause();
@@ -2652,8 +2541,6 @@ Additional visual / mood context: ${songDesc || '(none)'}`;
       if (audioInput) audioInput.value = '';
       const audioUrlInput = document.getElementById('audio-url-input');
       if (audioUrlInput) audioUrlInput.value = '';
-      const m1GenTopicInput = document.getElementById('m1-gen-lyrics-topic');
-      if (m1GenTopicInput) m1GenTopicInput.value = '';
       const embedWrapper = document.getElementById('embed-player-wrapper');
       const embedHost = document.getElementById('embed-iframe-host');
       if (embedWrapper) embedWrapper.classList.add('hidden');
@@ -3406,6 +3293,127 @@ ${neighborContext}`;
       } catch (err) {
         appendConsoleLog('ERROR', `Wygeneruj prompty scen (Sekcja 3): ${err.message || err}`);
         showToast(err.message || 'Błąd generowania promptów scen.', 'error');
+      } finally {
+        hideAiProgress(btnId);
+      }
+    }
+
+    // =========================================================================
+    // REGENERATE PROMPT WITH AI (SEKCJA 4): ODŚWIEŻA PROMPTY SCEN ZAZNACZONYCH
+    // POZYCJI NA BAZIE WSZYSTKICH INFORMACJI PROJEKTU I PRZEBUDOWUJE PROMPT WIDEO
+    // =========================================================================
+    async function regenerateSelectedPromptWithAI() {
+      const btnId = 'regenerate-prompt-ai-btn';
+      const items = Array.isArray(state.lyrics) ? state.lyrics : [];
+      const selectedIndices = [];
+      for (let idx = 0; idx < items.length; idx++) {
+        const entry = items[idx];
+        if (entry && !entry.done && entry.selected !== false) {
+          selectedIndices.push(idx);
+        }
+      }
+
+      if (selectedIndices.length === 0) {
+        appendConsoleLog('WARN', 'Regenerate Prompt with AI: przerwano — brak zaznaczonych pozycji.');
+        showToast('Zaznacz co najmniej jedną pozycję.', 'info');
+        return;
+      }
+
+      const visualStyle = (document.getElementById('visual-style-input')?.value ?? state.visualStyle ?? '').trim();
+      const songTitle = (document.getElementById('art-song-title')?.value ?? state.artSongTitle ?? '').trim();
+      const songDesc = (document.getElementById('art-song-description')?.value ?? state.artSongDescription ?? '').trim();
+      const coverPrompt = (document.getElementById('art-cover-prompt')?.value ?? state.artCoverPrompt ?? '').trim();
+      const sceneRefByIndex = new Map(
+        (Array.isArray(state.sceneRefs) ? state.sceneRefs : [])
+          .map((ref, refIdx) => [refIdx, String(ref?.description || ref?.prompt || '').trim()])
+      );
+
+      const positionsPayload = selectedIndices.map(idx => {
+        const item = items[idx];
+        return {
+          index: idx,
+          position: idx + 1,
+          startSec: Number(item.startSec) || 0,
+          endSec: Number(item.endSec) || 0,
+          lyricLineGuide: String(item.text || '').trim(),
+          currentScenePrompt: String(item.shotEn || '').trim(),
+          sceneCardDescription: sceneRefByIndex.get(idx) || ''
+        };
+      });
+
+      const prompt = `Regenerate the video scene prompts for the selected positions of a music video storyboard, refreshing them from all project information below.
+
+RULES:
+1. Each lyric line is only a guide for staging. Never quote it and never put any text, captions, letters or titles in a scene.
+2. Each scene is the essence only: 2-3 short English sentences — who does what, where, and one camera movement. Continuity of characters, costumes and world in one of those sentences.
+3. Make each scene distinct from its neighbors: different framing, action and main visual element, following the timeline order.
+4. Keep the visual style, song mood and Art Cover context below. Keep graphic detail (e.g. blood) exactly as the context implies; do not soften it.
+5. Output ONLY a JSON array, one object per selected position, in the same order: [{"index": <position index>, "scene": "<2-3 sentences>"}]. Cover every selected position exactly once. No markdown, no commentary.
+
+Visual style:
+${visualStyle || '(none)'}
+
+Song title: ${songTitle || '(none)'}
+Song description / mood:
+${songDesc || '(none)'}
+
+Art Cover context:
+${coverPrompt || '(none)'}
+
+Selected positions (JSON):
+${JSON.stringify(positionsPayload, null, 2)}`;
+
+      showAiProgress(btnId, `Odświeżam prompty scen (${selectedIndices.length} pozycji)...`, 18);
+      try {
+        const { data } = await callGeminiWithFallback({
+          contents: [{ role: 'user', parts: [{ text: prompt }] }],
+          generationConfig: { responseMimeType: 'application/json' }
+        }, {
+          progressBtnId: btnId,
+          stageLabel: 'Regeneruję prompt wideo...'
+        });
+
+        const rawText = extractAllPartsText(data).trim();
+        if (!rawText) {
+          const reason = getFinishOrBlockReason(data);
+          throw new Error(`Pusta odpowiedź AI przy regeneracji promptu${reason ? ` (${reason})` : ''}. Poprzednie prompty scen zostają bez zmian.`);
+        }
+
+        let parsed;
+        try {
+          parsed = JSON.parse(rawText.replace(/^```[a-zA-Z]*\r?\n?/, '').replace(/```$/, '').trim());
+        } catch (parseErr) {
+          throw new Error('Nie udało się sparsować odpowiedzi AI jako JSON. Poprzednie prompty scen zostają bez zmian.');
+        }
+        if (!Array.isArray(parsed)) {
+          throw new Error('Odpowiedź AI nie jest listą scen. Poprzednie prompty scen zostają bez zmian.');
+        }
+
+        const sceneByIndex = new Map();
+        for (const entry of parsed) {
+          const idx = Number(entry?.index);
+          const scene = String(entry?.scene || '').trim();
+          if (Number.isInteger(idx) && scene && !sceneByIndex.has(idx)) {
+            sceneByIndex.set(idx, scene);
+          }
+        }
+        const missing = selectedIndices.filter(idx => !sceneByIndex.has(idx));
+        if (missing.length > 0) {
+          throw new Error(`Odpowiedź AI nie pokrywa wszystkich zaznaczonych pozycji (brak: ${missing.map(i => '#' + (i + 1)).join(', ')}). Poprzednie prompty scen zostają bez zmian.`);
+        }
+
+        for (const idx of selectedIndices) {
+          items[idx].shotEn = sceneByIndex.get(idx);
+          items[idx].manualShotEn = false;
+        }
+        renderLyricsList();
+        updateAllVideoPrompts();
+        scheduleAutosave();
+        appendConsoleLog('INFO', `Regenerate Prompt with AI: odświeżono prompty scen ${selectedIndices.length} zaznaczonych pozycji i przebudowano prompt wideo.`);
+        showToast(`Odświeżono prompt wideo dla ${selectedIndices.length} zaznaczonych pozycji.`, 'success');
+      } catch (err) {
+        appendConsoleLog('ERROR', `Regenerate Prompt with AI: ${err.message || err}`);
+        showToast(err.message || 'Błąd regeneracji promptu wideo.', 'error');
       } finally {
         hideAiProgress(btnId);
       }
@@ -6359,16 +6367,6 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
         document.getElementById('embed-iframe-host').innerHTML = '';
       });
 
-      // Module 1 Compact AI Song Lyric Generator
-      document.getElementById('m1-generate-lyrics-btn')?.addEventListener('click', () => {
-        generateLyricsInModule1();
-      });
-      document.getElementById('m1-gen-lyrics-topic')?.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          generateLyricsInModule1();
-        }
-      });
 
       const audioPlayer = document.getElementById('audio-player');
       const playPauseBtn = document.getElementById('play-pause-btn');
@@ -6626,6 +6624,9 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
       });
       document.getElementById('copy-selected-btn')?.addEventListener('click', () => {
         copyTextToClipboard(document.getElementById('selected-output-box')?.value, 'Skopiowano wybrane pozycje do Promptu!');
+      });
+      document.getElementById('regenerate-prompt-ai-btn')?.addEventListener('click', () => {
+        regenerateSelectedPromptWithAI();
       });
       document.getElementById('download-txt-btn')?.addEventListener('click', () => {
         const text = document.getElementById('output-prompt-box')?.value || '';

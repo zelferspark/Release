@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>LyricSync Studio v3.73</title>
+<title>LyricSync Studio v3.74</title>
 </head>
 <body class="bg-ink-950 text-zinc-100 font-sans antialiased min-h-screen selection:bg-volt-500 selection:text-ink-950">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -68,7 +68,7 @@
           <div>
             <div class="flex items-center gap-2 flex-wrap">
               <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white">LyricSync Studio</h1>
-              <span id="app-version-badge" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-lg bg-volt-500/15 text-volt-400 border border-volt-500/40">v3.73</span>
+              <span id="app-version-badge" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-lg bg-volt-500/15 text-volt-400 border border-volt-500/40">v3.74</span>
             </div>
             <p class="text-[11px] text-zinc-400">Synchronizacja audio, promptów wideo, okładek/scen AI oraz songwriting</p>
           </div>
@@ -1664,7 +1664,7 @@
   
 </style>
 <script>
-    const APP_VERSION = 'v3.73';
+    const APP_VERSION = 'v3.74';
     const DEFAULT_STYLES_FILE_NAME = 'suno_styles_library.json';
     const API_KEY_STORAGE_KEY = 'lyricsync_gemini_api_key';
     const LEGACY_API_KEY_STORAGE_KEYS = ['lyricsync_gemini_api_key_v321', 'lyricsync_gemini_api_key_v1'];
@@ -6223,6 +6223,13 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
       return json;
     }
 
+    function github409RetryExhaustedError(filePath) {
+      const err = new Error(`Konflikt zapisu GitHub DB (409) dla ${filePath} także po ponowieniu. Wyeksportuj JSON jako kopię, potem użyj Load from DB i zapisz ponownie.`);
+      err.status = 409;
+      err.is409RetryExhausted = true;
+      return err;
+    }
+
     async function testGitHubConnection() {
       const owner = document.getElementById('db-owner-input').value.trim();
       const repo = document.getElementById('db-repo-input').value.trim();
@@ -6323,10 +6330,41 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
         };
         if (sha) putBody.sha = sha;
 
-        const putResp = await githubApiRequest(`contents/${filePath}`, {
-          method: 'PUT',
-          body: putBody
-        });
+        let putResp;
+        try {
+          putResp = await githubApiRequest(`contents/${filePath}`, {
+            method: 'PUT',
+            body: putBody
+          });
+        } catch (err) {
+          if (err.status !== 409) throw err;
+          appendConsoleLog('WARN', `GitHub DB: konflikt zapisu 409 dla ${filePath} — pobieram aktualny sha i ponawiam zapis raz.`);
+          showToast(`Konflikt zapisu DB (409) dla ${filePath} — ponawiam zapis raz z aktualnym sha.`, 'info');
+          let freshSha = '';
+          try {
+            const existing = await githubApiRequest(`contents/${filePath}?ref=${encodeURIComponent(branch)}`);
+            if (existing?.sha) freshSha = existing.sha;
+          } catch (getErr) {
+            if (getErr.status !== 404) throw getErr;
+          }
+          const retryBody = { ...putBody };
+          if (freshSha) {
+            retryBody.sha = freshSha;
+            dbFileShas[filePath] = freshSha;
+          } else {
+            delete retryBody.sha;
+            delete dbFileShas[filePath];
+          }
+          try {
+            putResp = await githubApiRequest(`contents/${filePath}`, {
+              method: 'PUT',
+              body: retryBody
+            });
+          } catch (retryErr) {
+            if (retryErr.status === 409) throw github409RetryExhaustedError(filePath);
+            throw retryErr;
+          }
+        }
 
         const newSha = putResp?.content?.sha || sha;
         if (newSha) dbFileShas[filePath] = newSha;
@@ -8027,27 +8065,67 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
           putBody.sha = existingSha;
         }
 
-        const putRes = await fetch(baseContentsUrl, {
-          method: 'PUT',
-          headers: {
-            'Authorization': `Bearer ${token}`,
-            'Accept': 'application/vnd.github+json',
-            'Content-Type': 'application/json',
-            'X-GitHub-Api-Version': '2022-11-28'
-          },
-          body: JSON.stringify(putBody)
-        });
+        const putStylesOnce = async (body) => {
+          const res = await fetch(baseContentsUrl, {
+            method: 'PUT',
+            headers: {
+              'Authorization': `Bearer ${token}`,
+              'Accept': 'application/vnd.github+json',
+              'Content-Type': 'application/json',
+              'X-GitHub-Api-Version': '2022-11-28'
+            },
+            body: JSON.stringify(body)
+          });
+          if (!res.ok) {
+            let errDetail = `HTTP ${res.status}`;
+            try {
+              const errJson = await res.json();
+              if (errJson?.message) errDetail += ` (${errJson.message})`;
+            } catch (_) {}
+            const err = new Error(errDetail);
+            err.status = res.status;
+            throw err;
+          }
+          return res.json();
+        };
 
-        if (!putRes.ok) {
-          let errDetail = `HTTP ${putRes.status}`;
+        let putResult;
+        try {
+          putResult = await putStylesOnce(putBody);
+        } catch (err) {
+          if (err.status !== 409) throw err;
+          appendConsoleLog('WARN', `GitHub DB: konflikt zapisu 409 dla ${filePath} — pobieram aktualny sha i ponawiam zapis raz.`);
+          showToast(`Konflikt zapisu DB (409) dla ${filePath} — ponawiam zapis raz z aktualnym sha.`, 'info');
+          let freshSha = null;
+          const freshRes = await fetch(`${baseContentsUrl}?ref=${encodeURIComponent(branch || 'main')}`, {
+            method: 'GET',
+            headers: {
+              'Authorization': `Bearer ${token}`,
+              'Accept': 'application/vnd.github+json',
+              'X-GitHub-Api-Version': '2022-11-28'
+            }
+          });
+          if (freshRes.ok) {
+            const freshMeta = await freshRes.json();
+            if (freshMeta && freshMeta.sha) freshSha = freshMeta.sha;
+          } else if (freshRes.status !== 404) {
+            let errMsg = `HTTP ${freshRes.status}`;
+            try {
+              const errJ = await freshRes.json();
+              if (errJ?.message) errMsg += ` (${errJ.message})`;
+            } catch (_) {}
+            throw new Error(`Błąd pobierania aktualnego sha po 409: ${errMsg}`);
+          }
+          const retryBody = { ...putBody };
+          if (freshSha) retryBody.sha = freshSha;
+          else delete retryBody.sha;
           try {
-            const errJson = await putRes.json();
-            if (errJson?.message) errDetail += ` (${errJson.message})`;
-          } catch (_) {}
-          throw new Error(errDetail);
+            putResult = await putStylesOnce(retryBody);
+          } catch (retryErr) {
+            if (retryErr.status === 409) throw github409RetryExhaustedError(filePath);
+            throw retryErr;
+          }
         }
-
-        const putResult = await putRes.json();
         const newSha = putResult?.content?.sha ? String(putResult.content.sha).slice(0, 7) : 'ok';
 
         setGithubProgress(true, 100, `Zapisano ${state.styles.length} stylów w GitHub DB.`);

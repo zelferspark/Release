@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>LyricSync Studio v3.72</title>
+<title>LyricSync Studio v3.73</title>
 </head>
 <body class="bg-ink-950 text-zinc-100 font-sans antialiased min-h-screen selection:bg-volt-500 selection:text-ink-950">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -68,7 +68,7 @@
           <div>
             <div class="flex items-center gap-2 flex-wrap">
               <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white">LyricSync Studio</h1>
-              <span id="app-version-badge" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-lg bg-volt-500/15 text-volt-400 border border-volt-500/40">v3.72</span>
+              <span id="app-version-badge" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-lg bg-volt-500/15 text-volt-400 border border-volt-500/40">v3.73</span>
             </div>
             <p class="text-[11px] text-zinc-400">Synchronizacja audio, promptów wideo, okładek/scen AI oraz songwriting</p>
           </div>
@@ -1512,6 +1512,11 @@
           <input id="db-styles-folder-input" type="text" placeholder="folder styli (moduł 4)"
             class="w-full bg-ink-950 border border-ink-700 focus:border-cyanpop-400 rounded-xl px-3 py-2 text-xs font-mono text-zinc-200 focus:outline-none" />
         </div>
+        <div>
+          <label for="db-styles-file-input" class="block text-[11px] font-mono text-zinc-400 mb-1">Nazwa pliku biblioteki stylów (moduł 4)</label>
+          <input id="db-styles-file-input" type="text" value="suno_styles_library.json" placeholder="suno_styles_library.json"
+            class="w-full bg-ink-950 border border-ink-700 focus:border-cyanpop-400 rounded-xl px-3 py-2 text-xs font-mono text-zinc-200 focus:outline-none" />
+        </div>
       </div>
 
       <div>
@@ -1659,7 +1664,8 @@
   
 </style>
 <script>
-    const APP_VERSION = 'v3.72';
+    const APP_VERSION = 'v3.73';
+    const DEFAULT_STYLES_FILE_NAME = 'suno_styles_library.json';
     const API_KEY_STORAGE_KEY = 'lyricsync_gemini_api_key';
     const LEGACY_API_KEY_STORAGE_KEYS = ['lyricsync_gemini_api_key_v321', 'lyricsync_gemini_api_key_v1'];
     const STORAGE_KEY = 'lyricsync_workspace_state';
@@ -1713,7 +1719,7 @@
         branch: 'main',
         folder: '',
         stylesFolder: '',
-        stylesFileName: '',
+        stylesFileName: DEFAULT_STYLES_FILE_NAME,
         token: '',
         autosaveEnabled: false
       },
@@ -6085,7 +6091,7 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
           state.dbConfig.branch = String(parsed.branch || 'main');
           state.dbConfig.folder = String(parsed.folder || parsed.projectsFolder || '');
           state.dbConfig.stylesFolder = String(parsed.stylesFolder || '');
-          state.dbConfig.stylesFileName = String(parsed.stylesFileName || parsed.fileName || '');
+          state.dbConfig.stylesFileName = String(parsed.stylesFileName || parsed.fileName || '').trim() || DEFAULT_STYLES_FILE_NAME;
           state.dbConfig.token = String(parsed.token || '');
           state.dbConfig.autosaveEnabled = Boolean(parsed.autosaveEnabled);
         }
@@ -6095,12 +6101,16 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
     }
 
     function saveDbConfigToStorage() {
+      state.dbConfig.stylesFileName = String(state.dbConfig.stylesFileName || '').trim() || DEFAULT_STYLES_FILE_NAME;
       try {
         localStorage.setItem(DB_CONFIG_STORAGE_KEY, JSON.stringify(state.dbConfig));
       } catch (err) {
         appendConsoleLog('ERROR', `Błąd zapisu ustawień DB: ${err.message}`);
       }
       updateDbStatusLabels();
+      if (typeof window.__lyricSyncModule4SyncDbConfig === 'function') {
+        window.__lyricSyncModule4SyncDbConfig();
+      }
     }
 
     function updateDbStatusLabels() {
@@ -6549,6 +6559,7 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
       document.getElementById('db-branch-input').value = state.dbConfig.branch || 'main';
       document.getElementById('db-folder-input').value = state.dbConfig.folder || '';
       document.getElementById('db-styles-folder-input').value = state.dbConfig.stylesFolder || '';
+      document.getElementById('db-styles-file-input').value = state.dbConfig.stylesFileName || DEFAULT_STYLES_FILE_NAME;
       document.getElementById('db-token-input').value = state.dbConfig.token;
       document.getElementById('db-autosave-toggle').checked = Boolean(state.dbConfig.autosaveEnabled);
       document.getElementById('db-test-feedback').classList.add('hidden');
@@ -6737,7 +6748,7 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
 
       document.getElementById('db-test-btn')?.addEventListener('click', () => testGitHubConnection());
       document.getElementById('db-clear-btn')?.addEventListener('click', () => {
-        state.dbConfig = { owner: '', repo: '', branch: 'main', folder: '', stylesFolder: '', stylesFileName: '', token: '', autosaveEnabled: false };
+        state.dbConfig = { owner: '', repo: '', branch: 'main', folder: '', stylesFolder: '', stylesFileName: DEFAULT_STYLES_FILE_NAME, token: '', autosaveEnabled: false };
         saveDbConfigToStorage();
         openDbSettingsModal();
         showToast('Wyczyszczono konfigurację DB.', 'info');
@@ -6748,6 +6759,7 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
         state.dbConfig.branch = document.getElementById('db-branch-input').value.trim() || 'main';
         state.dbConfig.folder = document.getElementById('db-folder-input').value.trim();
         state.dbConfig.stylesFolder = document.getElementById('db-styles-folder-input').value.trim();
+        state.dbConfig.stylesFileName = document.getElementById('db-styles-file-input').value.trim() || DEFAULT_STYLES_FILE_NAME;
         state.dbConfig.token = document.getElementById('db-token-input').value.trim();
         state.dbConfig.autosaveEnabled = document.getElementById('db-autosave-toggle').checked;
         saveDbConfigToStorage();
@@ -7523,6 +7535,7 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
 
     const STYLES_STORAGE_KEY = 'lyricsync_styles_library_v1';
     const GITHUB_DB_CONFIG_KEY = 'lyricsync_github_db_config_v1';
+    const DEFAULT_STYLES_FILE_NAME = 'suno_styles_library.json';
     const GEMINI_API_KEY_STORAGE = 'lyricsync_gemini_api_key';
     const LYRICS_TEXT_STORAGE_KEY = 'lyricsync_lyrics_text';
     const LIBRARY_VERSION = 1;
@@ -7703,7 +7716,7 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
         branch: 'main',
         projectsFolder: '',
         stylesFolder: '',
-        fileName: ''
+        fileName: DEFAULT_STYLES_FILE_NAME
       }
     };
 
@@ -7800,7 +7813,7 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
 
     function buildStylesGithubRepoPath() {
       const folder = normalizeFolderPath(state.githubConfig.stylesFolder, '');
-      const rawFile = String(state.githubConfig.fileName ?? '').trim();
+      const rawFile = String(state.githubConfig.fileName ?? '').trim() || DEFAULT_STYLES_FILE_NAME;
       const cleanFile = rawFile.replace(/^\/+/, '');
       if (!cleanFile) return '';
       return folder ? `${folder}/${cleanFile}` : cleanFile;
@@ -7809,7 +7822,8 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
     function updateGithubTargetBadge() {
       const badge = document.getElementById('gh-db-target-badge');
       if (badge) {
-        badge.textContent = buildStylesGithubRepoPath() || 'DB: brak konfiguracji';
+        const configured = Boolean(state.githubConfig.owner && state.githubConfig.repo && state.githubConfig.token);
+        badge.textContent = configured ? buildStylesGithubRepoPath() : 'DB: brak konfiguracji';
       }
     }
 
@@ -7825,7 +7839,7 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
             state.githubConfig.branch = String(parsed.branch ?? 'main').trim() || 'main';
             state.githubConfig.projectsFolder = String(parsed.projectsFolder ?? parsed.folder ?? '').trim();
             state.githubConfig.stylesFolder = String(parsed.stylesFolder ?? '').trim();
-            state.githubConfig.fileName = String(parsed.stylesFileName ?? parsed.fileName ?? '').trim();
+            state.githubConfig.fileName = String(parsed.stylesFileName ?? parsed.fileName ?? '').trim() || DEFAULT_STYLES_FILE_NAME;
           }
         }
       } catch (err) {

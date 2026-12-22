@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>LyricSync Studio v3.76</title>
+<title>LyricSync Studio v3.80</title>
 </head>
 <body class="bg-ink-950 text-zinc-100 font-sans antialiased min-h-screen selection:bg-volt-500 selection:text-ink-950">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -11,44 +11,44 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace']
+  tailwind.config = {
+    darkMode: 'class',
+    theme: {
+      extend: {
+        fontFamily: {
+          sans: ['Inter', 'sans-serif'],
+          mono: ['JetBrains Mono', 'monospace']
+        },
+        colors: {
+          ink: {
+            950: '#09090b',
+            900: '#111115',
+            850: '#16161c',
+            800: '#1e1e26',
+            700: '#2c2c38'
           },
-          colors: {
-            ink: {
-              950: '#09090b',
-              900: '#111115',
-              850: '#16161c',
-              800: '#1e1e26',
-              700: '#2c2c38'
-            },
-            volt: {
-              400: '#d9f99d',
-              500: '#bef264'
-            },
-            cyanpop: {
-              400: '#22d3ee',
-              500: '#06b6d4'
-            },
-            rosepop: {
-              400: '#fb7185',
-              500: '#f43f5e'
-            }
+          volt: {
+            400: '#d9f99d',
+            500: '#bef264'
           },
-          boxShadow: {
-            comic: '0 4px 20px -2px rgba(190, 242, 100, 0.25)',
-            'comic-sm': '0 2px 12px -2px rgba(190, 242, 100, 0.22)'
+          cyanpop: {
+            400: '#22d3ee',
+            500: '#06b6d4'
+          },
+          rosepop: {
+            400: '#fb7185',
+            500: '#f43f5e'
           }
+        },
+        boxShadow: {
+          comic: '0 4px 20px -2px rgba(190, 242, 100, 0.25)',
+          'comic-sm': '0 2px 12px -2px rgba(190, 242, 100, 0.22)'
         }
       }
-    };
+    }
+  };
 </script>
-<!-- Toast Notification Container -->
+  <!-- Toast Notification Container -->
   <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
   <!-- Hidden File Inputs -->
@@ -68,7 +68,7 @@
           <div>
             <div class="flex items-center gap-2 flex-wrap">
               <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white">LyricSync Studio</h1>
-              <span id="app-version-badge" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-lg bg-volt-500/15 text-volt-400 border border-volt-500/40">v3.76</span>
+              <span id="app-version-badge" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-lg bg-volt-500/15 text-volt-400 border border-volt-500/40">v3.80</span>
             </div>
             <p class="text-[11px] text-zinc-400">Synchronizacja audio, promptów wideo, okładek/scen AI oraz songwriting</p>
           </div>
@@ -452,6 +452,10 @@
             </div>
           </div>
 
+          <div id="missing-song-description-badge" class="hidden mb-3 bg-amber-500/10 border border-amber-500/40 rounded-xl px-3 py-2 text-xs text-amber-200">
+            Brak opisu piosenki w module 2 — sceny powstaną tylko z linijek tekstu. Uzupełnij „Opis wizualny piosenki” w module 2, aby sceny trzymały świat, postaci i symbolikę utworu.
+          </div>
+
           <div data-ai-progress-slot="generate-lyrics-shots-btn" class="hidden mb-3 bg-ink-950 border border-ink-800 rounded-xl px-3 py-2 space-y-1">
             <div class="flex items-center justify-between text-[10px] font-mono text-zinc-400">
               <span class="ai-progress-stage">Przygotowuję generowanie promptów scen...</span>
@@ -494,20 +498,6 @@
                     Napisy SRT
                   </button>
                 </div>
-              </div>
-
-              <div class="flex items-center justify-between pt-1 border-t border-ink-700/70">
-                <label for="include-prompt-wrapper" class="text-xs text-zinc-300 font-medium cursor-pointer select-none">
-                  Music Video Lyrics (SILENT VIDEO — 0 AUDIO TOKENS)
-                </label>
-                <input id="include-prompt-wrapper" type="checkbox" checked class="w-4 h-4 rounded accent-volt-500 cursor-pointer" />
-              </div>
-
-              <div class="flex items-center justify-between">
-                <label for="include-art-ref-toggle" class="text-xs text-zinc-300 font-medium cursor-pointer select-none">
-                  Dołącz referencję Art Cover z Modułu 2
-                </label>
-                <input id="include-art-ref-toggle" type="checkbox" checked class="w-4 h-4 rounded accent-cyanpop-400 cursor-pointer" />
               </div>
 
               <div>
@@ -607,7 +597,7 @@
             <div class="space-y-1.5">
               <button id="generate-song-desc-btn" type="button"
                 class="w-full py-2 px-3.5 rounded-xl bg-cyanpop-400 hover:bg-cyanpop-500 text-ink-950 font-extrabold text-xs transition cursor-pointer">
-                Generuj opis utworu (EN) z AI
+                1. Analiza literacka utworu (AI)
               </button>
               <div data-ai-progress-slot="generate-song-desc-btn" class="hidden bg-ink-950 border border-ink-800 rounded-lg px-2.5 py-1.5 space-y-1">
                 <div class="flex items-center justify-between text-[10px] font-mono text-zinc-400">
@@ -630,11 +620,82 @@
               class="w-full bg-ink-950 border border-ink-700 focus:border-rosepop-400 rounded-xl p-3 text-xs text-zinc-200 focus:outline-none resize-none"></textarea>
           </div>
 
-          <div>
-            <label for="art-song-description" class="block text-xs font-semibold text-zinc-300 mb-1">Opis wizualny piosenki (SONG DESCRIPTION — EN)</label>
-            <textarea id="art-song-description" rows="3"
-              placeholder="Angielski opis nastroju, symboliki i świata utworu..."
+          <div id="song-analysis-panel" class="hidden bg-ink-950/90 border border-cyanpop-400/35 rounded-2xl p-3.5 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="flex items-center gap-2">
+                <label for="song-literary-analysis" class="text-xs font-bold text-cyanpop-400">Analiza literacka utworu (etap 1 — podgląd, możesz poprawić ręcznie)</label>
+                <span id="song-analysis-completed-pill" class="hidden text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">Completed</span>
+              </span>
+              <span class="flex items-center gap-2">
+                <span class="text-[10px] font-mono text-zinc-500">Opis powstaje dopiero po akceptacji analizy</span>
+                <button id="song-analysis-unlock-btn" type="button" class="hidden px-2 py-0.5 rounded-lg text-[11px] font-mono font-semibold bg-ink-900 hover:bg-ink-800 text-zinc-300 hover:text-zinc-100 border border-ink-700 transition cursor-pointer">Unlock</button>
+              </span>
+            </div>
+            <div id="song-analysis-body" class="space-y-2.5">
+            <textarea id="song-literary-analysis" rows="10" placeholder="Analiza literacka pojawi się tutaj..."
+              class="w-full bg-ink-900 border border-ink-700 focus:border-cyanpop-400 rounded-xl p-3 text-xs text-zinc-200 focus:outline-none resize-y leading-relaxed"></textarea>
+            <div class="flex flex-wrap gap-2">
+              <button id="generate-desc-from-analysis-btn" type="button"
+                class="py-2 px-3.5 rounded-xl bg-volt-500 hover:bg-volt-400 text-ink-950 font-extrabold text-xs transition cursor-pointer">
+                2. Akceptuję analizę — generuj opis (EN)
+              </button>
+              <button id="reject-song-analysis-btn" type="button"
+                class="py-2 px-3.5 rounded-xl bg-ink-800 hover:bg-rose-500/20 text-rose-300 border border-rose-500/40 font-semibold text-xs transition cursor-pointer">
+                Odrzuć analizę
+              </button>
+            </div>
+            <div data-ai-progress-slot="generate-desc-from-analysis-btn" class="hidden bg-ink-900 border border-ink-800 rounded-lg px-2.5 py-1.5 space-y-1">
+              <div class="flex items-center justify-between text-[10px] font-mono text-zinc-400">
+                <span class="ai-progress-stage">Wysyłam do modelu...</span>
+                <span class="ai-progress-pct">0%</span>
+              </div>
+              <div class="w-full h-1 bg-ink-800 rounded-full overflow-hidden">
+                <div class="ai-progress-fill h-full bg-gradient-to-r from-volt-500 to-cyanpop-400 transition-all duration-300" style="width: 0%;"></div>
+              </div>
+            </div>
+            </div>
+          </div>
+
+          <div id="song-description-section">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+              <span class="flex items-center gap-2">
+                <label for="art-song-description" class="text-xs font-semibold text-zinc-300">Opis wizualny piosenki (SONG DESCRIPTION — EN)</label>
+                <span id="song-description-completed-pill" class="hidden text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">Completed</span>
+              </span>
+              <button id="song-description-unlock-btn" type="button" class="hidden px-2 py-0.5 rounded-lg text-[11px] font-mono font-semibold bg-ink-950 hover:bg-ink-800 text-zinc-300 hover:text-zinc-100 border border-ink-700 transition cursor-pointer">Unlock</button>
+            </div>
+            <textarea id="art-song-description" rows="7"
+              placeholder="Precyzyjny angielski opis: postaci, świat, symbolika, przebieg historii..."
               class="w-full bg-ink-950 border border-ink-700 focus:border-cyanpop-400 rounded-xl p-3 text-xs text-zinc-200 focus:outline-none resize-none"></textarea>
+          </div>
+
+          <!-- v3.80: Caption (Suno) — TLDR utworu z analizy i opisu -->
+          <div id="song-caption-section" class="bg-ink-950/90 border border-cyanpop-400/35 rounded-2xl p-3.5 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label for="song-caption" class="text-xs font-bold text-cyanpop-400">Caption (Suno — EN, wstęp dla słuchacza)</label>
+              <span id="song-caption-counter" class="text-[10px] font-mono text-zinc-500">0/500</span>
+            </div>
+            <textarea id="song-caption" rows="4" placeholder="Caption pojawi się tutaj (max 500 znaków, po angielsku)..."
+              class="w-full bg-ink-900 border border-ink-700 focus:border-cyanpop-400 rounded-xl p-3 text-xs text-zinc-200 focus:outline-none resize-y leading-relaxed"></textarea>
+            <div class="flex flex-wrap gap-2">
+              <button id="generate-song-caption-btn" type="button"
+                class="py-2 px-3.5 rounded-xl bg-cyanpop-400 hover:bg-cyanpop-500 text-ink-950 font-extrabold text-xs transition cursor-pointer">
+                Generuj Caption (AI)
+              </button>
+              <button id="copy-song-caption-btn" type="button"
+                class="py-2 px-3.5 rounded-xl bg-ink-800 hover:bg-ink-700 text-zinc-200 border border-ink-700 font-semibold text-xs transition cursor-pointer">
+                Kopiuj Caption
+              </button>
+            </div>
+            <div data-ai-progress-slot="generate-song-caption-btn" class="hidden bg-ink-900 border border-ink-800 rounded-lg px-2.5 py-1.5 space-y-1">
+              <div class="flex items-center justify-between text-[10px] font-mono text-zinc-400">
+                <span class="ai-progress-stage">Wysyłam do modelu...</span>
+                <span class="ai-progress-pct">0%</span>
+              </div>
+              <div class="w-full h-1 bg-ink-800 rounded-full overflow-hidden">
+                <div class="ai-progress-fill h-full bg-gradient-to-r from-cyanpop-400 to-volt-500 transition-all duration-300" style="width: 0%;"></div>
+              </div>
+            </div>
           </div>
 
           <div id="art-cover-prompt-section">
@@ -799,9 +860,11 @@
       </div>
 
       <!-- Main Songwriter Workspace -->
-      <div id="m3-workspace-grid" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- Left: Lyric Editor + Section Tags + Left-Aligned Syllable/Stress Gutter -->
-        <div class="lg:col-span-7 bg-ink-900 border border-ink-700 rounded-2xl p-4 sm:p-6 space-y-4 shadow-xl">
+      <!-- v3.79: edytor na górze; pod nim słownik i ocena w dwóch kolumnach;
+           tłumaczenie EN pod nimi w formie okna Lyrics. -->
+      <div id="m3-workspace-grid" class="space-y-6">
+        <!-- v3.79: edytor na górze, pełna szerokość -->
+        <div class="w-full bg-ink-900 border border-ink-700 rounded-2xl p-4 sm:p-6 space-y-4 shadow-xl">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h2 class="text-sm font-bold uppercase tracking-wider text-zinc-300 flex items-center gap-2">
               <span class="w-2 h-2 rounded-full bg-volt-400"></span>
@@ -883,9 +946,8 @@
             </div>
           </div>
         </div>
-
-        <!-- Right: AI Critique, Rhyme Dictionary & EN Translation -->
-        <div class="lg:col-span-5 space-y-4">
+        <!-- v3.79: słownik rymów i ocena redaktorska jako dwie kolumny -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
           <!-- AI Rhyme Dictionary -->
           <div class="bg-ink-900 border border-ink-700 rounded-2xl p-4 sm:p-5 space-y-3 shadow-xl">
             <h3 class="text-xs font-bold uppercase tracking-wider text-cyanpop-400">Słownik rymów AI</h3>
@@ -910,7 +972,6 @@
               Wpisz wyraz powyżej, aby uzyskać rymy dokładne, niedokładne i wielosylabowe.
             </div>
           </div>
-
           <!-- AI Critique & Line-by-Line Notes -->
           <div class="bg-ink-900 border border-ink-700 rounded-2xl p-4 sm:p-5 space-y-3 shadow-xl">
             <h3 class="text-xs font-bold uppercase tracking-wider text-amber-300">Ocena redaktorska AI (TL;DR + uwagi do wersów)</h3>
@@ -918,18 +979,34 @@
               <p class="text-zinc-500">Kliknij „Analiza redaktorska AI”, aby otrzymać podsumowanie TL;DR oraz uwagi do poszczególnych wersów.</p>
             </div>
           </div>
-
+        </div>
           <!-- Faithful 1:1 EN Translation -->
           <div class="bg-ink-900 border border-ink-700 rounded-2xl p-4 sm:p-5 space-y-2.5 shadow-xl">
             <div class="flex items-center justify-between">
               <h3 class="text-xs font-bold uppercase tracking-wider text-volt-400">Wierne tłumaczenie 1:1 (EN)</h3>
               <button id="m3-copy-en-btn" type="button" class="text-[11px] font-mono text-zinc-400 hover:text-volt-400 cursor-pointer">Kopiuj EN</button>
             </div>
-            <textarea id="m3-en-translation-output" rows="6" readonly
-              placeholder="Tutaj pojawi się wierne tłumaczenie utworu 1:1 na język angielski..."
-              class="w-full bg-ink-950 border border-ink-800 rounded-xl p-3 text-xs text-zinc-200 focus:outline-none resize-none leading-relaxed"></textarea>
+            <!-- v3.79: tłumaczenie EN w formie okna Lyrics (rynna sylab + linie) -->
+            <div class="bg-ink-950 border border-ink-700 rounded-2xl p-3">
+              <div class="flex items-center border-b border-ink-800 pb-1.5 mb-2">
+                <div class="w-40 sm:w-48 shrink-0 pr-3 text-right">
+                  <span class="text-[10px] font-mono uppercase text-volt-400 font-semibold">Sylaby / Akcent</span>
+                </div>
+                <div class="flex-1 pl-3 border-l border-ink-800">
+                  <label for="m3-en-translation-output" class="block text-[10px] font-mono uppercase text-zinc-500">Tłumaczenie EN (1:1)</label>
+                </div>
+              </div>
+              <div class="flex items-stretch h-[360px] overflow-hidden">
+                <div id="m3-en-syllable-mirror"
+                  class="w-40 sm:w-48 shrink-0 pr-3 m3-sync-font m3-ruled-lines text-zinc-400 overflow-hidden select-none"></div>
+                <div class="flex-1 pl-3 border-l border-ink-800 flex">
+                  <textarea id="m3-en-translation-output" wrap="off" readonly
+                    placeholder="Tutaj pojawi się wierne tłumaczenie utworu 1:1 na język angielski..."
+                    class="w-full h-full bg-transparent m3-sync-font m3-ruled-lines text-zinc-100 placeholder-zinc-600 focus:outline-none resize-none overflow-y-auto overflow-x-auto whitespace-pre p-0 m-0 border-0"></textarea>
+                </div>
+              </div>
+            </div>
           </div>
-        </div>
       </div>
     </div>
 
@@ -1133,7 +1210,7 @@
 
 
           <textarea id="module4-lyrics-textarea" rows="10"
-            placeholder="Kliknij „Insert Lyrics”, aby pobrać tekst z okna „Wierne tłumaczenie 1:1 (EN)” modułu 3..."
+            placeholder="Kliknij „Insert Lyrics” i wybierz PL (tekst z edytora modułu 3) albo ENG (wierne tłumaczenie 1:1)..."
             class="w-full bg-ink-950 border border-ink-700 focus:border-cyanpop-400 rounded-xl p-3 font-mono text-xs text-zinc-100 placeholder-zinc-600 focus:outline-none resize-y leading-relaxed transition"></textarea>
 
           <p id="lyrics-limit-warning" class="hidden text-[11px] font-mono text-rosepop-400 bg-rose-950/70 border border-rose-500/50 rounded-xl px-3 py-2">
@@ -1632,6 +1709,33 @@
       </div>
     </div>
   </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 5: WYBÓR JĘZYKA TEKSTU PRZY ZACIĄGANIU (v3.79)                  -->
+  <!-- ===================================================================== -->
+  <div id="lyrics-language-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-ink-900 border border-ink-700 rounded-2xl max-w-md w-full p-5 sm:p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-ink-800 pb-3">
+        <h3 class="text-sm sm:text-base font-extrabold text-white">Który tekst zaciągnąć?</h3>
+        <button id="lyrics-language-close-btn" type="button" class="text-zinc-400 hover:text-white text-lg leading-none cursor-pointer">✕</button>
+      </div>
+      <p id="lyrics-language-message" class="text-xs sm:text-sm text-zinc-200 leading-relaxed">PL to tekst z edytora modułu 3, ENG to wierne tłumaczenie 1:1 (EN).</p>
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-ink-800">
+        <button id="lyrics-language-cancel-btn" type="button"
+          class="text-xs font-semibold px-3.5 py-2 rounded-xl bg-ink-800 hover:bg-ink-700 text-zinc-300 border border-ink-700 transition cursor-pointer">
+          Anuluj
+        </button>
+        <button id="lyrics-language-pl-btn" type="button"
+          class="text-xs font-bold px-4 py-2 rounded-xl bg-ink-800 hover:bg-ink-700 text-zinc-200 border border-ink-700 transition cursor-pointer">
+          PL — tekst z edytora
+        </button>
+        <button id="lyrics-language-eng-btn" type="button"
+          class="text-xs font-bold px-4 py-2 rounded-xl bg-ink-800 hover:bg-ink-700 text-zinc-200 border border-ink-700 transition cursor-pointer">
+          ENG — tłumaczenie 1:1
+        </button>
+      </div>
+    </div>
+  </div>
 <style>
 
     ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -1666,7 +1770,7 @@
   
 </style>
 <script>
-    const APP_VERSION = 'v3.76';
+    const APP_VERSION = 'v3.80';
     const DEFAULT_STYLES_FILE_NAME = 'suno_styles_library.json';
     const API_KEY_STORAGE_KEY = 'lyricsync_gemini_api_key';
     const LEGACY_API_KEY_STORAGE_KEYS = ['lyricsync_gemini_api_key_v321', 'lyricsync_gemini_api_key_v1'];
@@ -1694,11 +1798,13 @@
       sharedLyricsText: '',
       lyrics: [],
       exportFormat: 'range',
-      includeWrapper: true,
-      includeArtRef: true,
       visualStyle: 'Dark medieval fairytale cinematic animation, atmospheric volumetric lighting, vertical 9:16 framing, synced kinetic typography',
       artSongTitle: '',
       artSongDescription: '',
+      songLiteraryAnalysis: '',
+      songAnalysisCollapsed: false,
+      songDescriptionCollapsed: false,
+      songCaption: '',
       artCoverPrompt: DEFAULT_ART_TEMPLATE,
       artAspectRatio: '3:4',
       artCoverDataUrl: '',
@@ -1868,6 +1974,82 @@
         closeBtn.addEventListener('click', onClose);
         modal.classList.remove('hidden');
       });
+    }
+
+    // v3.79: wybór języka tekstu przy zaciąganiu (PL z edytora modułu 3
+    // albo ENG z wiernego tłumaczenia 1:1). Dialog pamięta ostatni wybór
+    // jako domyślny (podświetlenie + fokus), ale zawsze pyta. Brak wyboru
+    // (Anuluj / ✕) zwraca null i nic nie jest zaciągane.
+    const LYRICS_LANGUAGE_CHOICE_KEY = 'lyricsync_lyrics_language_choice_v1';
+    function lastLyricsLanguageChoice() {
+      try {
+        const saved = localStorage.getItem(LYRICS_LANGUAGE_CHOICE_KEY);
+        return saved === 'pl' || saved === 'eng' ? saved : 'eng';
+      } catch (_) { return 'eng'; }
+    }
+    function askLyricsLanguage(actionLabel = '') {
+      return new Promise((resolve) => {
+        const modal = document.getElementById('lyrics-language-modal');
+        const msgEl = document.getElementById('lyrics-language-message');
+        const plBtn = document.getElementById('lyrics-language-pl-btn');
+        const engBtn = document.getElementById('lyrics-language-eng-btn');
+        const cancelBtn = document.getElementById('lyrics-language-cancel-btn');
+        const closeBtn = document.getElementById('lyrics-language-close-btn');
+        if (!modal || !plBtn || !engBtn || !cancelBtn || !closeBtn) { resolve(null); return; }
+        if (msgEl) {
+          msgEl.textContent = `${actionLabel ? actionLabel + ': ' : ''}PL to tekst z edytora modułu 3, ENG to wierne tłumaczenie 1:1 (EN).`;
+        }
+        const last = lastLyricsLanguageChoice();
+        const activeCls = 'text-xs font-bold px-4 py-2 rounded-xl bg-volt-500 hover:bg-volt-400 text-ink-950 transition cursor-pointer';
+        const idleCls = 'text-xs font-bold px-4 py-2 rounded-xl bg-ink-800 hover:bg-ink-700 text-zinc-200 border border-ink-700 transition cursor-pointer';
+        plBtn.className = last === 'pl' ? activeCls : idleCls;
+        engBtn.className = last === 'eng' ? activeCls : idleCls;
+        const cleanup = (result) => {
+          modal.classList.add('hidden');
+          plBtn.removeEventListener('click', onPl);
+          engBtn.removeEventListener('click', onEng);
+          cancelBtn.removeEventListener('click', onCancel);
+          closeBtn.removeEventListener('click', onCancel);
+          if (result) {
+            try { localStorage.setItem(LYRICS_LANGUAGE_CHOICE_KEY, result); } catch (_) {}
+          }
+          resolve(result);
+        };
+        const onPl = () => cleanup('pl');
+        const onEng = () => cleanup('eng');
+        const onCancel = () => cleanup(null);
+        plBtn.addEventListener('click', onPl);
+        engBtn.addEventListener('click', onEng);
+        cancelBtn.addEventListener('click', onCancel);
+        closeBtn.addEventListener('click', onCancel);
+        modal.classList.remove('hidden');
+        (last === 'pl' ? plBtn : engBtn).focus();
+      });
+    }
+    function songLyricsByLanguage(lang) {
+      if (lang === 'pl') {
+        return {
+          text: (document.getElementById('m3-lyrics-textarea')?.value || state.sharedLyricsText || '').trim(),
+          sourceDesc: 'Moduł 3: tekst z edytora (PL)'
+        };
+      }
+      return {
+        text: (document.getElementById('m3-en-translation-output')?.value || state.m3EnTranslation || '').trim(),
+        sourceDesc: 'Moduł 3: Wierne tłumaczenie 1:1 (EN)'
+      };
+    }
+    // Zwraca { lang, text, sourceDesc } albo null (brak wyboru / pusty tekst).
+    async function fetchSongLyricsWithLanguageChoice(actionLabel = '') {
+      const lang = await askLyricsLanguage(actionLabel);
+      if (!lang) return null;
+      const { text, sourceDesc } = songLyricsByLanguage(lang);
+      if (!text) {
+        showToast(lang === 'pl'
+          ? 'Brak tekstu PL w edytorze modułu 3. Wpisz tekst i spróbuj ponownie — nic nie nadpisano.'
+          : 'Brak tłumaczenia ENG w module 3. Wygeneruj tłumaczenie 1:1 (EN) i spróbuj ponownie — nic nie nadpisano.', 'info');
+        return null;
+      }
+      return { lang, text, sourceDesc };
     }
 
     // =========================================================================
@@ -2725,6 +2907,93 @@
       }
     }
 
+    // v3.77: opis piosenki — jedno źródło prawdy (state.artSongDescription).
+    // Pola opisu: moduł 2 #art-song-description i moduł 5
+    // #m5-song-description (lustro module5.songDescription).
+    function getSongDescription() {
+      return String(document.getElementById('art-song-description')?.value ?? state.artSongDescription ?? '');
+    }
+
+    function updateMissingSongDescriptionBadge() {
+      const badge = document.getElementById('missing-song-description-badge');
+      if (!badge) return;
+      badge.classList.toggle('hidden', Boolean(getSongDescription().trim()));
+    }
+
+    function syncSongDescription(newDescription) {
+      const val = String(newDescription ?? '');
+      state.artSongDescription = val;
+      if (typeof getModule5 === 'function') {
+        getModule5().songDescription = val;
+      }
+      const artEl = document.getElementById('art-song-description');
+      if (artEl && artEl.value !== val) artEl.value = val;
+      const m5El = document.getElementById('m5-song-description');
+      if (m5El && m5El.value !== val) m5El.value = val;
+      buildBaseArtScenePrompt();
+      updateAllVideoPrompts();
+      if (typeof renderSongDescriptionCollapse === 'function') renderSongDescriptionCollapse();
+      if (!isApplyingProjectData && typeof scheduleAutosave === 'function') {
+        scheduleAutosave();
+      }
+    }
+
+    // v3.77: ostrzeżenie o braku opisu piosenki w module 2. Bez decyzji
+    // użytkownika zwraca false: brak zapytania do AI i brak kopiowania.
+    async function confirmMissingSongDescription(actionLabel) {
+      if (getSongDescription().trim()) return true;
+      const decision = await showConfirmDialog({
+        title: 'Brak opisu piosenki w module 2',
+        message: 'Pole „Opis wizualny piosenki” w module 2 jest puste. Bez opisu sceny powstaną tylko z linijek tekstu, bez świata, postaci i symboliki utworu. Kontynuować mimo braku opisu, czy wrócić i uzupełnić opis w module 2?',
+        okLabel: 'Kontynuuj mimo braku opisu',
+        cancelLabel: 'Wróć i uzupełnij opis',
+        danger: true
+      });
+      if (decision === true) {
+        appendConsoleLog('WARN', `${actionLabel}: kontynuacja mimo braku opisu piosenki w module 2 (decyzja użytkownika).`);
+        return true;
+      }
+      appendConsoleLog('WARN', `${actionLabel}: przerwano — brak opisu piosenki w module 2, bez zapytania do AI i bez kopiowania.`);
+      if (typeof switchTab === 'function') switchTab(2);
+      document.getElementById('art-song-description')?.focus();
+      return false;
+    }
+
+    // v3.77: cały tekst piosenki jako kontekst ciągłości opisowej.
+    // Oznaczone linijki to sceny do napisania; reszta tekstu jest tylko
+    // kontekstem przebiegu utworu, nie treścią sceny.
+    function buildFullLyricsContext(markedIndices) {
+      const marked = new Set(Array.isArray(markedIndices) ? markedIndices : []);
+      const items = Array.isArray(state.lyrics) ? state.lyrics : [];
+      const structureTags = String(state.sharedLyricsText || '').match(/\[[^\]\n]+\]/g) || [];
+      const lines = items.map((item, idx) => {
+        const text = String(item?.text || '').trim() || '(instrumental / visual transition)';
+        const label = `#${String(idx + 1).padStart(2, '0')}`;
+        return marked.has(idx)
+          ? `${label} >>> ${text} <<<  <-- CURRENT LINE (the scene to write)`
+          : `${label} ${text}`;
+      });
+      const parts = [];
+      if (structureTags.length) parts.push(`Song structure: ${structureTags.join(' ')}`);
+      parts.push(lines.length ? lines.join('\n') : '(no lyrics yet)');
+      return parts.join('\n');
+    }
+
+    // v3.78: wspólny kontekst piosenki dla generowania scen (sekcja 3)
+    // i Regenerate: tylko opis piosenki, linijka i cały tekst, plus
+    // tytuł i styl wizualny jako ramy. Bez Art Covera.
+    function buildSongContextBlock(markedIndices) {
+      const songTitle = (document.getElementById('art-song-title')?.value ?? state.artSongTitle ?? '').trim();
+      const songDesc = getSongDescription().trim();
+      const visualStyle = (document.getElementById('visual-style-input')?.value ?? state.visualStyle ?? '').trim();
+      return [
+        `Song title: ${songTitle || '(none)'}`,
+        `Song description (characters, world, recurring symbolism, story progression):\n${songDesc || '(none — scenes will be built from the lyric lines only)'}`,
+        `Visual style:\n${visualStyle || '(none)'}`,
+        `Full song lyrics (the whole song, for narrative continuity; marked line(s) = scene(s) to write, every other line is context only):\n${buildFullLyricsContext(markedIndices)}`
+      ].join('\n\n');
+    }
+
     function stripTitleFragmentFromCoverPrompt(rawPrompt) {
       let text = String(rawPrompt ?? '');
       if (!text) return '';
@@ -2850,6 +3119,10 @@
       // Reset Module 2 Art Cover & scenes
       state.artSongTitle = '';
       state.artSongDescription = '';
+      state.songLiteraryAnalysis = '';
+      state.songAnalysisCollapsed = false;
+      state.songDescriptionCollapsed = false;
+      state.songCaption = '';
       artCoverPromptTemplate = DEFAULT_ART_TEMPLATE;
       state.artCoverPrompt = DEFAULT_ART_TEMPLATE;
       state.artCoverDataUrl = '';
@@ -2860,6 +3133,9 @@
       const coverPromptInput = document.getElementById('art-cover-prompt');
       if (titleInput) titleInput.value = '';
       if (descInput) descInput.value = '';
+      renderSongAnalysisPanel();
+      renderSongDescriptionCollapse();
+      renderSongCaption();
       if (coverPromptInput) coverPromptInput.value = DEFAULT_ART_TEMPLATE;
 
       // Reset Module 3 lyrics, translation & status
@@ -2874,6 +3150,7 @@
       state.m3EnTranslation = '';
       const enOutEl = document.getElementById('m3-en-translation-output');
       if (enOutEl) enOutEl.value = '';
+      renderM3EnTranslationMirror();
       const rhymeWordEl = document.getElementById('m3-rhyme-word-input');
       if (rhymeWordEl) rhymeWordEl.value = '';
       const rhymesOutEl = document.getElementById('m3-rhymes-output');
@@ -2952,11 +3229,13 @@
         sharedLyricsText: state.sharedLyricsText,
         lyrics: state.lyrics,
         exportFormat: state.exportFormat,
-        includeWrapper: state.includeWrapper,
-        includeArtRef: state.includeArtRef,
         visualStyle: state.visualStyle,
         artSongTitle: state.artSongTitle,
         artSongDescription: state.artSongDescription,
+        songLiteraryAnalysis: state.songLiteraryAnalysis || '',
+        songAnalysisCollapsed: Boolean(state.songAnalysisCollapsed),
+        songDescriptionCollapsed: Boolean(state.songDescriptionCollapsed),
+        songCaption: state.songCaption || '',
         artCoverPrompt: state.artCoverPrompt,
         artAspectRatio: state.artAspectRatio,
         artCoverDataUrl: '',
@@ -3006,11 +3285,13 @@
               videoUrl: sanitizeVideoUrl(l.videoUrl)
             })),
             exportFormat: state.exportFormat,
-            includeWrapper: state.includeWrapper,
-            includeArtRef: state.includeArtRef,
             visualStyle: state.visualStyle,
             artSongTitle: state.artSongTitle,
             artSongDescription: state.artSongDescription,
+            songLiteraryAnalysis: state.songLiteraryAnalysis || '',
+            songAnalysisCollapsed: Boolean(state.songAnalysisCollapsed),
+            songDescriptionCollapsed: Boolean(state.songDescriptionCollapsed),
+            songCaption: state.songCaption || '',
             artCoverPrompt: state.artCoverPrompt,
             artAspectRatio: state.artAspectRatio,
             artCoverDataUrl: '',
@@ -3253,6 +3534,7 @@
     // v3.68: różnorodne rzuty kamery — zoom in/push-in nie jest domyślnym wyborem,
     // sąsiednie sceny mają inny ruch kamery, żeby klipy nie wyglądały tak samo.
     const CAMERA_VARIETY_RULE = 'Camera: choose ONE shot matched to this scene from a varied pool — side tracking shot, orbit/arc around the character, crane up or crane down, dolly out, pan, tilt, static shot with movement inside the frame, low angle, high angle, close-up, wide establishing shot, handheld drift; zoom in / push-in is only one option among many. Never repeat the same camera movement in consecutive scenes: neighboring scenes must use a different shot. Zoom in / push-in must NOT be the default choice — use it at most once every few scenes and only when the scene truly demands it.';
+    const METAPHOR_RULE = 'HARD RULE — metaphors are never literal: metaphors, idioms and poetic images must never be staged literally; the scene shows their meaning, not their words. Rule example (an example of the rule only, not song content): an idiom about "breaking the ice" does not mean a scene with ice, it means breaking the distance between people.';
 
     const DEFAULT_CAMERA_SHOTS = [
       'side tracking shot moving alongside the character',
@@ -3276,12 +3558,11 @@
       return `Cinematic shot matching lyric "${clean.slice(0, 70)}", dramatic lighting, atmospheric depth, ${shot}`;
     }
 
-    function splitLyricsLocally() {
-      const raw = (document.getElementById('reference-lyrics')?.value || '').trim();
-      if (!raw) {
-        showToast('Najpierw wpisz tekst utworu.', 'info');
-        return;
-      }
+    async function splitLyricsLocally() {
+      // v3.79: pytanie PL czy ENG przed zaciągnięciem wersów do pozycji.
+      const fetched = await fetchSongLyricsWithLanguageChoice('Rozdziel wersy');
+      if (!fetched) return;
+      const raw = fetched.text;
       const lines = raw
         .split(/\r?\n/)
         .map(l => l.trim())
@@ -3481,6 +3762,8 @@ Return a JSON array of objects with keys: "startSec" (number), "endSec" (number)
         return;
       }
 
+      if (!(await confirmMissingSongDescription('Wygeneruj prompty scen (Sekcja 3)'))) return;
+
       const hasManualEntries = selectedIndices.some(idx => {
         const entry = items[idx];
         return Boolean(entry && entry.manualShotEn && String(entry.shotEn || '').trim());
@@ -3536,23 +3819,25 @@ Return a JSON array of objects with keys: "startSec" (number), "endSec" (number)
             formatNeighborContext(nextItem, i + 1, 'Next position (upcoming neighbor — keep distinct framing, action, and main visual element)')
           ].join('\n');
 
+          const songContext = buildSongContextBlock([i]);
           const prompt = `Write the essence of one video scene for position #${i + 1} of ${totalCount} in a music video storyboard.
 
 RULES:
-1. The Lyric Line is only a guide for staging. Never quote it and never put any text, captions, letters or titles in the scene.
-2. Keep the visual style below and continuity of characters, costumes and world.
-3. Make this scene distinct from its neighbors: different framing, action and main visual element.
-4. ${CAMERA_VARIETY_RULE}
-5. Output ONLY 2-3 short English sentences: who does what, where, and one camera movement. No extra detail, no markdown, no labels, no quotes.
+1. The marked CURRENT LINE is only a guide for staging this one scene. Never quote it and never put any text, captions, letters or titles in the scene.
+2. Build the scene from the marked line embedded in the world and story of the song description and in the flow of the full lyrics: what came before this line, what follows it, and how the characters, motifs and tension develop across the song.
+3. HARD RULE: the scene is only about the marked current line. The rest of the lyrics and the description are context for continuity, never the content of this scene.
+4. Narrative continuity across scenes: the same characters, costumes, places and symbolism from the song description, so the scenes form one story.
+5. ${METAPHOR_RULE} Make this scene distinct from its neighbors: different framing, action and main visual element.
+6. ${CAMERA_VARIETY_RULE}
+7. Output ONLY 2-3 short English sentences: who does what, where, and one camera movement. No extra detail, no markdown, no labels, no quotes.
 
-Music Video Visual Style (Section 4):
-${visualStyle || '(none)'}
-
-Lyric Line Guide (DO NOT quote or mention text/captions):
-${lyricLine || '(instrumental / visual transition)'}
+${songContext}
 
 Neighboring Positions Context:
-${neighborContext}`;
+${neighborContext}
+
+Lyric Line Guide (the marked current line; DO NOT quote or mention text/captions):
+${lyricLine || '(instrumental / visual transition)'}`;
 
           const { data } = await callGeminiWithFallback({
             contents: [{ role: 'user', parts: [{ text: prompt }] }]
@@ -3616,14 +3901,7 @@ ${neighborContext}`;
         return;
       }
 
-      const visualStyle = (document.getElementById('visual-style-input')?.value ?? state.visualStyle ?? '').trim();
-      const songTitle = (document.getElementById('art-song-title')?.value ?? state.artSongTitle ?? '').trim();
-      const songDesc = (document.getElementById('art-song-description')?.value ?? state.artSongDescription ?? '').trim();
-      const coverPrompt = (document.getElementById('art-cover-prompt')?.value ?? state.artCoverPrompt ?? '').trim();
-      const sceneRefByIndex = new Map(
-        (Array.isArray(state.sceneRefs) ? state.sceneRefs : [])
-          .map((ref, refIdx) => [refIdx, String(ref?.description || ref?.prompt || '').trim()])
-      );
+      if (!(await confirmMissingSongDescription('Regenerate Prompt with AI'))) return;
 
       const positionsPayload = selectedIndices.map(idx => {
         const item = items[idx];
@@ -3633,30 +3911,24 @@ ${neighborContext}`;
           startSec: Number(item.startSec) || 0,
           endSec: Number(item.endSec) || 0,
           lyricLineGuide: String(item.text || '').trim(),
-          currentScenePrompt: String(item.shotEn || '').trim(),
-          sceneCardDescription: sceneRefByIndex.get(idx) || ''
+          currentScenePrompt: String(item.shotEn || '').trim()
         };
       });
 
       const prompt = `Regenerate the video scene prompts for the selected positions of a music video storyboard, refreshing them from all project information below.
 
 RULES:
-1. Each lyric line is only a guide for staging. Never quote it and never put any text, captions, letters or titles in a scene.
-2. Each scene is the essence only: 2-3 short English sentences — who does what, where, and one camera movement. Continuity of characters, costumes and world in one of those sentences.
-3. Make each scene distinct from its neighbors: different framing, action and main visual element, following the timeline order.
-4. ${CAMERA_VARIETY_RULE}
-5. Keep the visual style, song mood and Art Cover context below. Keep graphic detail (e.g. blood) exactly as the context implies; do not soften it.
-6. Output ONLY a JSON array, one object per selected position, in the same order: [{"index": <position index>, "scene": "<2-3 sentences>"}]. Cover every selected position exactly once. No markdown, no commentary.
+1. Each marked lyric line is only a guide for staging its scene. Never quote it and never put any text, captions, letters or titles in a scene.
+2. Build each scene from its marked line embedded in the world and story of the song description and in the flow of the full lyrics: what came before the line, what follows it, and how the characters, motifs and tension develop across the song.
+3. HARD RULE: each scene is only about its marked line. The rest of the lyrics and the description are context for continuity, never the content of a scene.
+4. Each scene is the essence only: 2-3 short English sentences — who does what, where, and one camera movement. Narrative continuity across scenes: the same characters, costumes, places and symbolism from the song description, so the scenes form one story.
+5. ${METAPHOR_RULE}
+6. Make each scene distinct from its neighbors: different framing, action and main visual element, following the timeline order.
+7. ${CAMERA_VARIETY_RULE}
+8. Keep the visual style and song description below. Keep graphic detail (e.g. blood) exactly as the context implies; do not soften it.
+9. Output ONLY a JSON array, one object per selected position, in the same order: [{"index": <position index>, "scene": "<2-3 sentences>"}]. Cover every selected position exactly once. No markdown, no commentary.
 
-Visual style:
-${visualStyle || '(none)'}
-
-Song title: ${songTitle || '(none)'}
-Song description / mood:
-${songDesc || '(none)'}
-
-Art Cover context:
-${coverPrompt || '(none)'}
+${buildSongContextBlock(selectedIndices)}
 
 Selected positions (JSON):
 ${JSON.stringify(positionsPayload, null, 2)}`;
@@ -3830,34 +4102,20 @@ ${JSON.stringify(positionsPayload, null, 2)}`;
       return refs[index] || null;
     }
 
-    function buildModule2Block({ includeSongDescription = true } = {}) {
-      const includeArtRef = Boolean(state?.includeArtRef);
-      if (!includeArtRef) return '';
-
-      const songDesc = (document.getElementById('art-song-description')?.value ?? state?.artSongDescription ?? '').trim();
-      const coverPrompt = (document.getElementById('art-cover-prompt')?.value ?? state?.artCoverPrompt ?? '').trim();
-      const refs = Array.isArray(state?.sceneRefs) ? state.sceneRefs : [];
-
+    // v3.78: kontekst opisu piosenki zawsze w nagłówku promptu wideo,
+    // bez przełączników i bez Art Covera / opisów kart scen.
+    function buildSongDescriptionContextBlock() {
+      const songTitle = (document.getElementById('art-song-title')?.value ?? state?.artSongTitle ?? '').trim();
+      const songDesc = getSongDescription().trim();
       const lines = [];
-      if (includeSongDescription && songDesc) {
-        lines.push(`Song Description (EN): ${songDesc}`);
-      }
-      if (coverPrompt) {
-        lines.push(`Art Cover Prompt: ${coverPrompt}`);
-      }
-      refs.forEach((ref, idx) => {
-        const desc = String(ref?.descriptionEn || '').trim();
-        if (desc) {
-          const label = String(ref?.sceneLabel || `Scene ${String(idx + 1).padStart(2, '0')}`).trim();
-          lines.push(`${label}: ${desc}`);
-        }
-      });
-
+      if (songTitle) lines.push(`Song title: ${songTitle}`);
+      if (songDesc) lines.push(`Song description: ${songDesc}`);
       if (!lines.length) return '';
-      return `Art Cover & Scene References (Module 2):\n${lines.join('\n')}`;
+      return `Song context (continuity for every segment below):\n${lines.join('\n')}`;
     }
 
     function updateAllVideoPrompts() {
+      updateMissingSongDescriptionBadge();
       const outputBox = document.getElementById('output-prompt-box');
       const selectedBox = document.getElementById('selected-output-box');
       if (!outputBox && !selectedBox) return;
@@ -3865,7 +4123,6 @@ ${JSON.stringify(positionsPayload, null, 2)}`;
       const allLines = Array.isArray(state?.lyrics) ? state.lyrics : [];
 
       const format = state?.exportFormat || 'range';
-      const includeWrapper = Boolean(state?.includeWrapper);
       const visualStyle = (document.getElementById('visual-style-input')?.value ?? state?.visualStyle ?? '').trim();
 
       const toSrtTime = (s) => {
@@ -3886,14 +4143,9 @@ ${JSON.stringify(positionsPayload, null, 2)}`;
         const sceneNum = originalIdx + 1;
         const sceneLabel = String(sceneNum).padStart(2, '0');
 
-        const linkedRef = findLinkedSceneRef(sceneNum, originalIdx);
-        const sceneDesc = String(linkedRef?.descriptionEn || '').trim();
-
-        const shotEn = rawShotEn;
-        const alreadyIncluded = sceneDesc && shotEn.toLowerCase().includes(sceneDesc.toLowerCase());
-        const combinedScenePrompt = shotEn
-          ? `${shotEn}${sceneDesc && !alreadyIncluded ? ` (${sceneDesc})` : ''}`
-          : sceneDesc;
+        // v3.78: pozycja promptu wideo tylko z opisu sceny pozycji —
+        // bez doklejania opisów kart scen z modułu 2.
+        const combinedScenePrompt = rawShotEn;
         const sceneRefTag = combinedScenePrompt ? `[Scene reference: ${combinedScenePrompt}]` : '';
         const onScreenTextPart = text ? `On-screen text, exactly:\n"${text}"` : '';
 
@@ -3919,11 +4171,13 @@ ${JSON.stringify(positionsPayload, null, 2)}`;
 
         const headerParts = [];
         headerParts.push('On-screen text, first and above all: show only the exact line given for each segment, once, large, bright golden (never black or dark), centered in the middle safe zone around two thirds of the frame height, without quotation marks and with no other text on screen. The whole line appears smoothly as one complete line, materializing all at once in the first part of the segment from swirling golden ash and embers, never one word at a time and never popping in; then it stands perfectly even and stable through the middle of the segment, with no jumps, flicker, warping or letter-shape change. It dissolves back into golden ash well before the segment ends and has fully disappeared before the segment is over.');
-        if (includeWrapper) {
-          headerParts.push('Music Video Lyrics (SILENT VIDEO — 0 AUDIO TOKENS)');
-        }
+        headerParts.push('Music Lyrics Video (SILENT VIDEO — 0 AUDIO TOKENS)');
         if (visualStyle) {
           headerParts.push(`Visual style: ${visualStyle}`);
+        }
+        const songContextBlock = buildSongDescriptionContextBlock();
+        if (songContextBlock) {
+          headerParts.push(songContextBlock);
         }
 
         let currentCursorSec = 0;
@@ -3969,15 +4223,15 @@ ${JSON.stringify(positionsPayload, null, 2)}`;
 
         const headerParts = [];
         headerParts.push('On-screen text, first and above all: show only the exact line given for each segment, once, large, bright golden (never black or dark), centered in the middle safe zone around two thirds of the frame height, without quotation marks and with no other text on screen. The whole line appears smoothly as one complete line, materializing all at once in the first part of the segment from swirling golden ash and embers, never one word at a time and never popping in; then it stands perfectly even and stable through the middle of the segment, with no jumps, flicker, warping or letter-shape change. It dissolves back into golden ash well before the segment ends and has fully disappeared before the segment is over.');
-        if (includeWrapper) {
-          headerParts.push('Music Video Lyrics (SILENT VIDEO — 0 AUDIO TOKENS)');
-        }
+        headerParts.push('Music Lyrics Video (SILENT VIDEO — 0 AUDIO TOKENS)');
         if (visualStyle) {
           headerParts.push(`Visual style: ${visualStyle}`);
         }
-        const m2Block = buildModule2Block({ includeSongDescription });
-        if (m2Block) {
-          headerParts.push(m2Block);
+        if (includeSongDescription) {
+          const songContextBlock = buildSongDescriptionContextBlock();
+          if (songContextBlock) {
+            headerParts.push(songContextBlock);
+          }
         }
 
         return headerParts.length ? `${headerParts.join('\n\n')}\n\n${body}` : body;
@@ -4127,8 +4381,8 @@ ${JSON.stringify(positionsPayload, null, 2)}`;
       delAllBtn.disabled = count === 0;
     }
 
-    function syncSceneRefsWithLyrics({ silent = false } = {}) {
-      const rawLines = (document.getElementById('m3-lyrics-textarea')?.value ??
+    function syncSceneRefsWithLyrics({ silent = false, sourceText = null } = {}) {
+      const rawLines = (sourceText ?? document.getElementById('m3-lyrics-textarea')?.value ??
         document.getElementById('reference-lyrics')?.value ??
         state.sharedLyricsText ??
         '')
@@ -4136,9 +4390,11 @@ ${JSON.stringify(positionsPayload, null, 2)}`;
         .map(l => l.trim())
         .filter(l => l && !/^\[.+\]$/.test(l));
 
-      const sourceLines = Array.isArray(state.lyrics) && state.lyrics.length > 0
-        ? state.lyrics.map(l => String(l.text || '').trim())
-        : rawLines;
+      const sourceLines = sourceText !== null
+        ? rawLines
+        : (Array.isArray(state.lyrics) && state.lyrics.length > 0
+          ? state.lyrics.map(l => String(l.text || '').trim())
+          : rawLines);
 
       if (!sourceLines.length) {
         renderSceneRefsGrid();
@@ -4872,47 +5128,287 @@ ${sceneDesc || '(none)'}`;
       }
     }
 
-    async function generateSongDescriptionWithAI() {
-      const btnId = 'generate-song-desc-btn';
-      const title = (document.getElementById('art-song-title')?.value || '').trim();
-      const lyrics = (document.getElementById('art-reference-lyrics')?.value || state.sharedLyricsText || '').trim();
-      if (!title && !lyrics) {
-        showToast('Wpisz tytuł lub tekst piosenki, aby wygenerować opis.', 'info');
+    // v3.78: asystent opisu piosenki dwuetapowo — najpierw analiza
+    // literacka utworu (osobny podgląd, nie nadpisuje opisu), dopiero
+    // po akceptacji użytkownika precyzyjny opis wizualny.
+    // v3.80: po akceptacji analizy i wygenerowaniu opisu analiza i opis
+    // zwijają się z dopiskiem Completed; Unlock rozwija do edycji
+    // i zdejmuje Completed. Stan zwinięcia zapisuje się w projekcie.
+    function renderSongAnalysisPanel() {
+      const panel = document.getElementById('song-analysis-panel');
+      const analysisEl = document.getElementById('song-literary-analysis');
+      const analysis = String(state.songLiteraryAnalysis || '');
+      if (analysisEl && analysisEl.value !== analysis) analysisEl.value = analysis;
+      if (panel) panel.classList.toggle('hidden', !analysis.trim());
+      const collapsed = Boolean(state.songAnalysisCollapsed) && Boolean(analysis.trim());
+      document.getElementById('song-analysis-body')?.classList.toggle('hidden', collapsed);
+      document.getElementById('song-analysis-completed-pill')?.classList.toggle('hidden', !collapsed);
+      document.getElementById('song-analysis-unlock-btn')?.classList.toggle('hidden', !collapsed);
+    }
+
+    function renderSongDescriptionCollapse() {
+      const collapsed = Boolean(state.songDescriptionCollapsed);
+      const desc = String(state.artSongDescription || '');
+      document.getElementById('art-song-description')?.classList.toggle('hidden', collapsed);
+      document.getElementById('song-description-completed-pill')?.classList.toggle('hidden', !collapsed);
+      const btn = document.getElementById('song-description-unlock-btn');
+      if (btn) {
+        btn.textContent = collapsed ? 'Unlock' : 'Zwiń';
+        btn.classList.toggle('hidden', !collapsed && !desc.trim());
+      }
+    }
+
+    function unlockSongAnalysis() {
+      state.songAnalysisCollapsed = false;
+      renderSongAnalysisPanel();
+      scheduleAutosave();
+      document.getElementById('song-literary-analysis')?.focus();
+    }
+
+    function toggleSongDescriptionCollapse() {
+      state.songDescriptionCollapsed = !Boolean(state.songDescriptionCollapsed);
+      renderSongDescriptionCollapse();
+      scheduleAutosave();
+      if (!state.songDescriptionCollapsed) document.getElementById('art-song-description')?.focus();
+    }
+
+    // v3.80: Caption — TLDR utworu dla słuchacza na Suno, max 500 znaków.
+    const SONG_CAPTION_LIMIT = 500;
+
+    function updateSongCaptionCounter() {
+      const captionEl = document.getElementById('song-caption');
+      const counterEl = document.getElementById('song-caption-counter');
+      const len = String(captionEl?.value ?? state.songCaption ?? '').length;
+      const over = len > SONG_CAPTION_LIMIT;
+      if (counterEl) {
+        counterEl.textContent = `${len}/${SONG_CAPTION_LIMIT}`;
+        counterEl.classList.toggle('text-rose-400', over);
+        counterEl.classList.toggle('font-bold', over);
+        counterEl.classList.toggle('text-zinc-500', !over);
+      }
+      if (captionEl) captionEl.style.borderColor = over ? '#f43f5e' : '';
+      return len;
+    }
+
+    function renderSongCaption() {
+      const captionEl = document.getElementById('song-caption');
+      const caption = String(state.songCaption || '');
+      if (captionEl && captionEl.value !== caption) captionEl.value = caption;
+      updateSongCaptionCounter();
+    }
+
+    async function generateSongCaptionWithAI() {
+      const btnId = 'generate-song-caption-btn';
+      const analysis = (document.getElementById('song-literary-analysis')?.value ?? state.songLiteraryAnalysis ?? '').trim();
+      const description = getSongDescription().trim();
+      const missing = [];
+      if (!analysis) missing.push('analizy literackiej');
+      if (!description) missing.push('opisu wizualnego piosenki');
+      if (missing.length > 0) {
+        showToast(`Caption powstaje z analizy i opisu — brakuje: ${missing.join(' i ')}. Bez zapytania do AI.`, 'info');
+        appendConsoleLog('WARN', `Caption: przerwano — brakuje ${missing.join(' i ')}, bez zapytania do AI.`);
         return;
       }
+      const title = (document.getElementById('art-song-title')?.value || state.artSongTitle || '').trim();
+      const album = getSongAlbumForAnalysis();
 
-      showAiProgress(btnId, 'Wysyłam do modelu...', 20);
+      showAiProgress(btnId, 'Tworzę Caption z analizy i opisu...', 20);
       try {
-        const prompt = `Write a concise, evocative English visual description (3-4 sentences) of the mood, imagery, themes, and atmosphere of this song for a dark fantasy music video and cover art.
+        const prompt = `Based ONLY on the literary analysis and the visual song description below, write a short English TLDR introduction to this song for a listener on Suno: what the song is about, its mood and climate, who the protagonist is, and the central conflict. Do NOT reveal or spoil the ending, the resolution or any final twist. No marketing declarations or promises: no claims that the listener will love it, no superlatives about quality, no promises of any kind — describe the song plainly and truthfully. Metaphors must be conveyed by their meaning, never staged literally.
+
+Hard limit: the whole Caption must be at most ${SONG_CAPTION_LIMIT} characters including spaces; aim for 350-480 characters. Plain text only: no heading, no title, no hashtags, no quotation marks around the text, no markdown.
+
 Song title: ${title || '(untitled)'}
-Lyrics:
-${lyrics || '(no lyrics)'}`;
+Album / cycle: ${album || '(none)'}
+Literary analysis:
+${analysis}
+
+Visual song description:
+${description}`;
 
         const { data } = await callGeminiWithFallback({
           contents: [{ role: 'user', parts: [{ text: prompt }] }]
         }, {
           progressBtnId: btnId,
-          stageLabel: 'Model analizuje...'
+          stageLabel: 'Model tworzy Caption...'
         });
 
-        const desc = extractAllPartsText(data).trim();
-        if (!desc) {
-          const reason = getFinishOrBlockReason(data);
-          throw new Error(`Brak opisu piosenki z AI${reason ? ` (${reason})` : ''}.`);
+        const caption = String(extractAllPartsText(data) || '').trim();
+        if (!caption) {
+          throw new Error('Pusta odpowiedź AI (Caption). Poprzedni Caption zostaje bez zmian.');
         }
-        state.artSongDescription = desc;
-        const descEl = document.getElementById('art-song-description');
-        if (descEl) descEl.value = desc;
-        buildBaseArtScenePrompt();
-        updateAllVideoPrompts();
+        if (caption.length < 30) {
+          throw new Error('Częściowa odpowiedź AI (Caption). Poprzedni Caption zostaje bez zmian.');
+        }
+        if (caption.length > SONG_CAPTION_LIMIT) {
+          throw new Error(`Odpowiedź AI (Caption) ma ${caption.length}/${SONG_CAPTION_LIMIT} znaków — ponad limit. Poprzedni Caption zostaje bez zmian.`);
+        }
+        state.songCaption = caption;
+        renderSongCaption();
         scheduleAutosave();
-        showToast('Wygenerowano opis utworu (EN).', 'success');
+        appendConsoleLog('INFO', `Caption wygenerowany z analizy i opisu (${caption.length}/${SONG_CAPTION_LIMIT} znaków).`);
+        showToast('Wygenerowano Caption (EN).', 'success');
       } catch (err) {
-        appendConsoleLog('ERROR', `Opis utworu AI: ${err.message || err}`);
-        showToast(err.message || 'Błąd generowania opisu.', 'error');
+        appendConsoleLog('ERROR', `Caption AI: ${err.message || err}`);
+        showToast(err.message || 'Błąd generowania Caption.', 'error');
       } finally {
         hideAiProgress(btnId);
       }
+    }
+
+    function copySongCaption() {
+      const caption = String(document.getElementById('song-caption')?.value ?? state.songCaption ?? '');
+      if (!caption.trim()) {
+        showToast('Brak Caption do skopiowania.', 'info');
+        return;
+      }
+      if (caption.length > SONG_CAPTION_LIMIT) {
+        appendConsoleLog('WARN', `Caption: kopiowanie mimo przekroczenia limitu (${caption.length}/${SONG_CAPTION_LIMIT} znaków).`);
+        copyTextToClipboard(caption, `Uwaga: Caption ma ${caption.length}/${SONG_CAPTION_LIMIT} znaków — ponad limit Suno. Skopiowano mimo to.`, 'error');
+        return;
+      }
+      copyTextToClipboard(caption, 'Skopiowano Caption!');
+    }
+
+    function getSongAlbumForAnalysis() {
+      const fromInput = document.getElementById('m5-album')?.value;
+      if (typeof fromInput === 'string' && fromInput.trim()) return fromInput.trim();
+      return String(state.module5?.album || '').trim();
+    }
+
+    function validateStructuredAiText(text, requiredHeadings, label) {
+      const clean = String(text || '').trim();
+      if (!clean) throw new Error(`Pusta odpowiedź AI (${label}). Poprzednie dane zostają bez zmian.`);
+      const lower = clean.toLowerCase();
+      const missing = requiredHeadings.filter(h => !lower.includes(h.toLowerCase()));
+      if (missing.length > 0) {
+        throw new Error(`Częściowa odpowiedź AI (${label}, brak sekcji: ${missing.join(', ')}). Poprzednie dane zostają bez zmian.`);
+      }
+      return clean;
+    }
+
+    async function generateSongLiteraryAnalysisWithAI() {
+      const btnId = 'generate-song-desc-btn';
+      const title = (document.getElementById('art-song-title')?.value || state.artSongTitle || '').trim();
+      const album = getSongAlbumForAnalysis();
+      const lyrics = (document.getElementById('art-reference-lyrics')?.value || state.sharedLyricsText || '').trim();
+      if (!lyrics) {
+        showToast('Wpisz tekst piosenki, aby wykonać analizę literacką.', 'info');
+        return;
+      }
+
+      showAiProgress(btnId, 'Analizuję utwór literacko...', 20);
+      try {
+        const prompt = `You are a literary analyst. First analyse this song as poetry, before any visual description is written. Poetry often works through metaphors: explicitly separate the literal layer from the figurative layer, and for every metaphor, idiom and poetic image state what it MEANS, not what it literally shows.
+
+Write the analysis in Polish, with exactly these section headings, each followed by concrete, specific findings grounded in the lyrics (no generic filler):
+1. Temat i konflikt
+2. Podmiot liryczny i postaci
+3. Przebieg historii przez sekcje (początek, zwrot, kulminacja, zakończenie — follow the [] section tags)
+4. Motywy i symbolika
+5. Metafory, idiomy i obrazy poetyckie — znaczenie
+6. Napięcie emocjonalne
+7. Miejsca i świat
+8. Warstwa dosłowna a przenośna — czego nie pokazywać dosłownie
+
+Song title: ${title || '(untitled)'}
+Album / cycle: ${album || '(none)'}
+Full lyrics:
+${lyrics}`;
+
+        const { data } = await callGeminiWithFallback({
+          contents: [{ role: 'user', parts: [{ text: prompt }] }]
+        }, {
+          progressBtnId: btnId,
+          stageLabel: 'Model analizuje literacko...'
+        });
+
+        const analysis = validateStructuredAiText(extractAllPartsText(data), [
+          'Temat i konflikt',
+          'Podmiot liryczny i postaci',
+          'Przebieg historii przez sekcje',
+          'Motywy i symbolika',
+          'Metafory, idiomy i obrazy poetyckie',
+          'Napięcie emocjonalne',
+          'Miejsca i świat',
+          'Warstwa dosłowna a przenośna'
+        ], 'analiza literacka');
+        state.songLiteraryAnalysis = analysis;
+        state.songAnalysisCollapsed = false;
+        renderSongAnalysisPanel();
+        scheduleAutosave();
+        appendConsoleLog('INFO', 'Analiza literacka utworu gotowa (etap 1). Opis piosenki bez zmian — czeka na akceptację analizy.');
+        showToast('Analiza literacka gotowa. Sprawdź ją i zaakceptuj, aby wygenerować opis.', 'success');
+      } catch (err) {
+        appendConsoleLog('ERROR', `Analiza literacka AI: ${err.message || err}`);
+        showToast(err.message || 'Błąd analizy literackiej.', 'error');
+      } finally {
+        hideAiProgress(btnId);
+      }
+    }
+
+    async function generateSongDescriptionFromAnalysisWithAI() {
+      const btnId = 'generate-desc-from-analysis-btn';
+      const analysis = (document.getElementById('song-literary-analysis')?.value ?? state.songLiteraryAnalysis ?? '').trim();
+      if (!analysis) {
+        showToast('Najpierw wykonaj analizę literacką (etap 1) i zaakceptuj ją.', 'info');
+        return;
+      }
+      state.songLiteraryAnalysis = analysis;
+      const title = (document.getElementById('art-song-title')?.value || state.artSongTitle || '').trim();
+      const album = getSongAlbumForAnalysis();
+
+      showAiProgress(btnId, 'Tworzę opis na podstawie analizy...', 20);
+      try {
+        const prompt = `Based ONLY on the accepted literary analysis below, write a precise English visual song description. It is a character-and-world card for a music video, not a mood summary. Be concrete instead of generic: exact appearance, costume and distinguishing features that stay identical across the whole song; exact places, architecture, colour palette and light; recurring symbols with their meaning; and how the story progresses section by section. Metaphors from the analysis must be translated into their meaning, never staged literally.
+
+Use exactly these section headings:
+Characters:
+World:
+Recurring symbolism:
+Story progression by section:
+
+Song title: ${title || '(untitled)'}
+Album / cycle: ${album || '(none)'}
+Accepted literary analysis:
+${analysis}`;
+
+        const { data } = await callGeminiWithFallback({
+          contents: [{ role: 'user', parts: [{ text: prompt }] }]
+        }, {
+          progressBtnId: btnId,
+          stageLabel: 'Model tworzy opis z analizy...'
+        });
+
+        const desc = validateStructuredAiText(extractAllPartsText(data), [
+          'Characters:',
+          'World:',
+          'Recurring symbolism:',
+          'Story progression by section:'
+        ], 'opis piosenki');
+        state.songAnalysisCollapsed = true;
+        state.songDescriptionCollapsed = true;
+        syncSongDescription(desc);
+        renderSongAnalysisPanel();
+        renderSongDescriptionCollapse();
+        scheduleAutosave();
+        appendConsoleLog('INFO', 'Opis piosenki wygenerowany z zaakceptowanej analizy literackiej (etap 2). Analiza i opis zwinięte (Completed).');
+        showToast('Wygenerowano opis utworu (EN) z analizy literackiej.', 'success');
+      } catch (err) {
+        appendConsoleLog('ERROR', `Opis utworu z analizy AI: ${err.message || err}`);
+        showToast(err.message || 'Błąd generowania opisu z analizy.', 'error');
+      } finally {
+        hideAiProgress(btnId);
+      }
+    }
+
+    function rejectSongLiteraryAnalysis() {
+      state.songLiteraryAnalysis = '';
+      state.songAnalysisCollapsed = false;
+      renderSongAnalysisPanel();
+      scheduleAutosave();
+      appendConsoleLog('INFO', 'Analiza literacka odrzucona. Opis piosenki bez zmian.');
+      showToast('Analiza odrzucona. Możesz wykonać ją od nowa.', 'info');
     }
 
     async function generateArtCoverWithGemini() {
@@ -5144,6 +5640,27 @@ ${lyrics || '(no lyrics)'}`;
       mirror.scrollTop = textarea.scrollTop;
     }
 
+    // v3.79: rynna sylab tłumaczenia EN, ta sama forma co okno Lyrics;
+    // sekcje [] oznaczone kolorem sekcji (jak nagłówki kart w module 2).
+    function renderM3EnTranslationMirror() {
+      const textarea = document.getElementById('m3-en-translation-output');
+      const mirror = document.getElementById('m3-en-syllable-mirror');
+      if (!textarea || !mirror) return;
+      const lines = textarea.value.split(/\r?\n/);
+      mirror.innerHTML = lines.map(line => {
+        const metric = analyzeLineMetrics(line, 'en');
+        const isSection = metric === 'SEK';
+        let style = '';
+        if (isSection && typeof getSceneSectionColor === 'function') {
+          const name = line.trim().replace(/^\[|\]$/g, '');
+          const color = getSceneSectionColor(name);
+          if (color) style = ` style="color: ${color}"`;
+        }
+        return `<div class="m3-gutter-row ${isSection ? 'text-cyanpop-400 font-bold' : 'text-zinc-400'}"${style}>${escapeHtml(metric)}</div>`;
+      }).join('');
+      mirror.scrollTop = textarea.scrollTop;
+    }
+
     async function runM3EditorialCritique() {
       if (state.m3Status === 'Complete') return;
       const btnId = 'm3-critique-btn';
@@ -5306,6 +5823,7 @@ ${lyrics}`;
 
         state.m3EnTranslation = translated;
         if (out) out.value = translated;
+        renderM3EnTranslationMirror();
         scheduleAutosave();
         showToast('Przetłumaczono na język angielski!', 'success');
       } catch (err) {
@@ -5415,6 +5933,7 @@ ${lyrics}`;
     function serializeModule5({ trimmed = false } = {}) {
       const m5 = normalizeModule5(getModule5());
       m5.title = state.artSongTitle || '';
+      m5.songDescription = state.artSongDescription || '';
       if (trimmed) {
         m5.history = m5.history.slice(0, 10);
       }
@@ -5443,7 +5962,8 @@ ${lyrics}`;
     function syncModule5FromProject() {
       const m5 = getModule5();
       m5.title = state.artSongTitle || m5.title || '';
-      if (!m5.songDescription) m5.songDescription = state.artSongDescription || '';
+      if (!state.artSongDescription && m5.songDescription) state.artSongDescription = m5.songDescription;
+      m5.songDescription = state.artSongDescription || '';
       if (!m5.style) m5.style = m5ActiveStyleName();
       if (!m5.fragmentManual) m5.fragment = m5SelectedFragment();
       renderModule5();
@@ -5652,7 +6172,9 @@ ${lyrics}`;
       m5.climate = val('m5-climate');
       m5.tone = val('m5-tone');
       m5.goal = val('m5-goal');
-      m5.songDescription = val('m5-song-description');
+      const descVal = document.getElementById('m5-song-description')?.value ?? m5.songDescription ?? '';
+      if (descVal !== state.artSongDescription) syncSongDescription(descVal);
+      else m5.songDescription = state.artSongDescription || '';
       m5.fragment = (document.getElementById('m5-fragment')?.value || '').trim();
       m5.streaming = Boolean(document.getElementById('m5-streaming-toggle')?.checked);
       m5.spotifyLink = val('m5-spotify-link');
@@ -5778,6 +6300,7 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
        'm5-song-description', 'm5-spotify-link', 'm5-ytmusic-link'].forEach(id => {
         bind(id, 'input', (e) => {
           if (id === 'm5-title') syncSongTitle(e.target.value);
+          if (id === 'm5-song-description') syncSongDescription(e.target.value);
           m5ReadInputs();
           renderModule5OpenButtonsOnly();
           scheduleAutosave();
@@ -5790,11 +6313,27 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
         m5.fragmentManual = m5.fragment.trim() !== m5SelectedFragment().trim();
         scheduleAutosave();
       });
-      bind('m5-refresh-fragment-btn', 'click', () => {
+      bind('m5-refresh-fragment-btn', 'click', async () => {
+        // v3.79: pytanie PL czy ENG przed zaciągnięciem fragmentu.
+        const selectedIdx = (Array.isArray(state.lyrics) ? state.lyrics : [])
+          .map((l, idx) => ({ l, idx }))
+          .filter(({ l }) => l && !l.done && l.selected !== false && String(l.text || '').trim())
+          .map(({ idx }) => idx);
+        if (!selectedIdx.length) { showToast('Zaznacz co najmniej jedną pozycję.', 'info'); return; }
+        const fetched = await fetchSongLyricsWithLanguageChoice('Fragment tekstu');
+        if (!fetched) return;
         const m5 = getModule5();
+        const fetchedLines = fetched.text.split(/\r?\n/).map(l => l.trim())
+          .filter(l => l && !/^\[.+\]$/.test(l));
+        const mapped = selectedIdx.map(idx => fetchedLines[idx] || '');
+        if (mapped.some(l => !l)) {
+          showToast(fetched.lang === 'pl'
+            ? 'Tekst PL nie ma odpowiedników zaznaczonych linijek. Nic nie nadpisano.'
+            : 'Tłumaczenie ENG nie ma odpowiedników zaznaczonych linijek. Nic nie nadpisano.', 'info');
+          return;
+        }
+        m5.fragment = mapped.join('\n');
         m5.fragmentManual = false;
-        m5.fragment = m5SelectedFragment();
-        if (!m5.fragment) showToast('Zaznacz co najmniej jedną pozycję.', 'info');
         renderModule5();
         scheduleAutosave();
       });
@@ -5908,11 +6447,13 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
           videoUrl: sanitizeVideoUrl(l.videoUrl)
         })),
         exportFormat: state.exportFormat,
-        includeWrapper: state.includeWrapper,
-        includeArtRef: state.includeArtRef,
         visualStyle: state.visualStyle,
         artSongTitle: state.artSongTitle,
         artSongDescription: state.artSongDescription,
+        songLiteraryAnalysis: state.songLiteraryAnalysis || '',
+        songAnalysisCollapsed: Boolean(state.songAnalysisCollapsed),
+        songDescriptionCollapsed: Boolean(state.songDescriptionCollapsed),
+        songCaption: state.songCaption || '',
         artCoverPrompt: state.artCoverPrompt,
         artAspectRatio: state.artAspectRatio,
         artCoverDataUrl: sanitizeImageDataUrl(state.artCoverDataUrl),
@@ -5988,8 +6529,8 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
         }
 
         if (data.exportFormat) state.exportFormat = data.exportFormat;
-        if (typeof data.includeWrapper === 'boolean') state.includeWrapper = data.includeWrapper;
-        if (typeof data.includeArtRef === 'boolean') state.includeArtRef = data.includeArtRef;
+        // v3.78: stare stany checkboxów wideo (includeWrapper/includeArtRef)
+        // są ignorowane — prompt ma Music Lyrics Video wbudowane na stałe.
         if (typeof data.visualStyle === 'string') state.visualStyle = data.visualStyle;
         // v3.76: tytuł z jednego źródła; stare projekty mogą mieć tytuł
         // tylko w module 5 — wtedy on wypełnia wszystkie pola tytułu.
@@ -5998,7 +6539,21 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
         state.artSongTitle = (typeof data.artSongTitle === 'string' && data.artSongTitle.trim())
           ? data.artSongTitle
           : rawModule5Title;
-        if (typeof data.artSongDescription === 'string') state.artSongDescription = data.artSongDescription;
+        // v3.77: opis z jednego źródła; stare projekty mogą mieć opis
+        // tylko w module 5 — wtedy on wypełnia oba pola opisu. Przy obu
+        // różnych wygrywa moduł 2.
+        const rawModule5Description = (data.module5 && typeof data.module5.songDescription === 'string')
+          ? data.module5.songDescription : '';
+        state.artSongDescription = (typeof data.artSongDescription === 'string' && data.artSongDescription.trim())
+          ? data.artSongDescription
+          : rawModule5Description;
+        state.songLiteraryAnalysis = typeof data.songLiteraryAnalysis === 'string'
+          ? data.songLiteraryAnalysis : '';
+        // v3.80: stare projekty bez pól zwinięcia/Caption wczytują się
+        // rozwinięte, bez Completed i z pustym Caption.
+        state.songAnalysisCollapsed = data.songAnalysisCollapsed === true;
+        state.songDescriptionCollapsed = data.songDescriptionCollapsed === true;
+        state.songCaption = typeof data.songCaption === 'string' ? data.songCaption : '';
 
         if (typeof data.artCoverPrompt === 'string' && data.artCoverPrompt.trim()) {
           artCoverPromptTemplate = extractArtCoverTemplateFromRendered(data.artCoverPrompt, state.artSongTitle);
@@ -6030,6 +6585,7 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
 
         state.module5 = normalizeModule5(data.module5);
         state.module5.title = state.artSongTitle;
+        state.module5.songDescription = state.artSongDescription;
         if (!state.module5.fragmentManual) state.module5.fragment = m5SelectedFragment();
         state.m3Status = normalizeM3Status(data.m3Status);
         state.moduleStatus = normalizeModuleStatus(data.moduleStatus, data.moduleCompleted);
@@ -6052,8 +6608,6 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
         }
 
         const styleEl = document.getElementById('visual-style-input');
-        const wrapEl = document.getElementById('include-prompt-wrapper');
-        const artRefEl = document.getElementById('include-art-ref-toggle');
         const titleEl = document.getElementById('art-song-title');
         const descEl = document.getElementById('art-song-description');
         const coverPromptEl = document.getElementById('art-cover-prompt');
@@ -6062,14 +6616,13 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
         const m3EnEl = document.getElementById('m3-en-translation-output');
 
         if (styleEl) styleEl.value = state.visualStyle;
-        if (wrapEl) wrapEl.checked = state.includeWrapper;
-        if (artRefEl) artRefEl.checked = state.includeArtRef;
         if (titleEl) titleEl.value = state.artSongTitle;
         if (descEl) descEl.value = state.artSongDescription;
         if (coverPromptEl) coverPromptEl.value = state.artCoverPrompt;
         if (aspectEl) aspectEl.value = state.artAspectRatio;
         if (m3LangEl) m3LangEl.value = state.m3Lang;
         if (m3EnEl) m3EnEl.value = state.m3EnTranslation;
+        renderM3EnTranslationMirror();
 
         document.querySelectorAll('.format-btn').forEach(b => {
           const active = b.dataset.format === state.exportFormat;
@@ -6085,6 +6638,9 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
         applyArtCoverDoneState();
         renderSceneRefsGrid();
         buildBaseArtScenePrompt();
+        renderSongAnalysisPanel();
+        renderSongDescriptionCollapse();
+        renderSongCaption();
         updateAllVideoPrompts();
         renderM3SyllableMirror();
         renderModule5();
@@ -6767,7 +7323,7 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
     // =========================================================================
     // CLIPBOARD & EXPORT / IMPORT JSON
     // =========================================================================
-    function copyTextToClipboard(text, successMsg = 'Skopiowano do schowka!') {
+    function copyTextToClipboard(text, successMsg = 'Skopiowano do schowka!', successType = 'success') {
       const val = String(text ?? '');
       if (!val.trim()) {
         showToast('Brak treści do skopiowania.', 'info');
@@ -6781,7 +7337,7 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
       ta.select();
       try {
         document.execCommand('copy');
-        showToast(successMsg, 'success');
+        showToast(successMsg, successType);
       } catch (_) {
         showToast('Nie udało się skopiować tekstu.', 'error');
       }
@@ -7330,16 +7886,6 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
         });
       });
 
-      document.getElementById('include-prompt-wrapper')?.addEventListener('change', (e) => {
-        state.includeWrapper = e.target.checked;
-        updateAllVideoPrompts();
-        scheduleAutosave();
-      });
-      document.getElementById('include-art-ref-toggle')?.addEventListener('change', (e) => {
-        state.includeArtRef = e.target.checked;
-        updateAllVideoPrompts();
-        scheduleAutosave();
-      });
       document.getElementById('visual-style-input')?.addEventListener('input', (e) => {
         state.visualStyle = e.target.value;
         buildBaseArtScenePrompt();
@@ -7353,8 +7899,10 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
       document.getElementById('copy-output-btn')?.addEventListener('click', () => {
         copyTextToClipboard(document.getElementById('output-prompt-box')?.value, 'Skopiowano pełny prompt wideo!');
       });
-      document.getElementById('copy-selected-btn')?.addEventListener('click', () => {
-        copyTextToClipboard(document.getElementById('selected-output-box')?.value, 'Skopiowano wybrane pozycje do Promptu!');
+      document.getElementById('copy-selected-btn')?.addEventListener('click', async () => {
+        const text = document.getElementById('selected-output-box')?.value || '';
+        if (text.trim() && !(await confirmMissingSongDescription('Kopiowanie promptu wybranych pozycji'))) return;
+        copyTextToClipboard(text, 'Skopiowano wybrane pozycje do Promptu!');
       });
       document.getElementById('regenerate-prompt-ai-btn')?.addEventListener('click', () => {
         regenerateSelectedPromptWithAI();
@@ -7387,10 +7935,7 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
         syncSongTitle(e.target.value);
       });
       document.getElementById('art-song-description')?.addEventListener('input', (e) => {
-        state.artSongDescription = e.target.value;
-        buildBaseArtScenePrompt();
-        updateAllVideoPrompts();
-        scheduleAutosave();
+        syncSongDescription(e.target.value);
       });
       document.getElementById('art-cover-prompt')?.addEventListener('input', (e) => {
         if (state.artCoverDone) return;
@@ -7425,7 +7970,22 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
       document.getElementById('generate-per-scene-art-prompts-btn')?.addEventListener('click', () => {
         generatePerSceneArtPromptsWithAI();
       });
-      document.getElementById('generate-song-desc-btn')?.addEventListener('click', () => generateSongDescriptionWithAI());
+      document.getElementById('generate-song-desc-btn')?.addEventListener('click', () => generateSongLiteraryAnalysisWithAI());
+      document.getElementById('generate-desc-from-analysis-btn')?.addEventListener('click', () => generateSongDescriptionFromAnalysisWithAI());
+      document.getElementById('reject-song-analysis-btn')?.addEventListener('click', () => rejectSongLiteraryAnalysis());
+      document.getElementById('song-literary-analysis')?.addEventListener('input', (e) => {
+        state.songLiteraryAnalysis = e.target.value;
+        scheduleAutosave();
+      });
+      document.getElementById('song-analysis-unlock-btn')?.addEventListener('click', () => unlockSongAnalysis());
+      document.getElementById('song-description-unlock-btn')?.addEventListener('click', () => toggleSongDescriptionCollapse());
+      document.getElementById('generate-song-caption-btn')?.addEventListener('click', () => generateSongCaptionWithAI());
+      document.getElementById('copy-song-caption-btn')?.addEventListener('click', () => copySongCaption());
+      document.getElementById('song-caption')?.addEventListener('input', (e) => {
+        state.songCaption = e.target.value;
+        updateSongCaptionCounter();
+        scheduleAutosave();
+      });
       document.getElementById('generate-art-cover-btn')?.addEventListener('click', () => generateArtCoverWithGemini());
 
       const artDropzone = document.getElementById('art-cover-dropzone');
@@ -7513,8 +8073,11 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
       });
 
       // Module 2 Multi-Scene Refs
-      document.getElementById('sync-scene-refs-btn')?.addEventListener('click', () => {
-        syncSceneRefsWithLyrics({ silent: false });
+      document.getElementById('sync-scene-refs-btn')?.addEventListener('click', async () => {
+        // v3.79: pytanie PL czy ENG przed zaciągnięciem linijek do kart scen.
+        const fetched = await fetchSongLyricsWithLanguageChoice('Zsynchronizuj karty scen');
+        if (!fetched) return;
+        syncSceneRefsWithLyrics({ silent: false, sourceText: fetched.text });
       });
 
       document.getElementById('delete-all-scene-refs-btn')?.addEventListener('click', async () => {
@@ -7722,8 +8285,13 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
       updateAllVideoPrompts();
       setM3Status(state.m3Status, { silent: true, skipSchedule: true });
       renderM3SyllableMirror();
+      renderM3EnTranslationMirror();
+      const m3EnTextarea = document.getElementById('m3-en-translation-output');
+      const m3EnMirror = document.getElementById('m3-en-syllable-mirror');
+      m3EnTextarea?.addEventListener('scroll', () => {
+        if (m3EnMirror) m3EnMirror.scrollTop = m3EnTextarea.scrollTop;
+      });
     });
-
 
 
     // =====================================================================
@@ -9173,44 +9741,17 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
       }
     }
 
-    function insertLyricsOnDemand() {
+    async function insertLyricsOnDemand() {
       if (state.lyricsLocked) {
         showToast('Okno Lyrics jest zablokowane (Lock ON). Wyłącz Lock, aby zaktualizować tekst.', 'info');
         return;
       }
 
-      const module3EnSelectors = [
-        '#m3-en-translation-output',
-        '#faithful-translation-en-textarea',
-        '#module3-faithful-translation-en',
-        '#translation-en-output',
-        '[data-module3-translation-en]'
-      ];
-      let fetchedLyrics = '';
-      let sourceDesc = '';
-
-      for (const sel of module3EnSelectors) {
-        const el = document.querySelector(sel);
-        if (el) {
-          const val = typeof el.value === 'string' ? el.value : el.textContent;
-          if (val && val.trim()) {
-            fetchedLyrics = val.trim();
-            sourceDesc = 'Moduł 3: Wierne tłumaczenie 1:1 (EN)';
-            break;
-          }
-        }
-      }
-
-      if (!fetchedLyrics) {
-        fetchedLyrics = String(localStorage.getItem(LYRICS_TEXT_STORAGE_KEY) ?? '').trim();
-        sourceDesc = `localStorage (${LYRICS_TEXT_STORAGE_KEY})`;
-      }
-
-      if (!fetchedLyrics) {
-        showToast('Brak tekstu w oknie „Wierne tłumaczenie 1:1 (EN)” modułu 3. Wygeneruj tłumaczenie w module 3 i kliknij ponownie „Insert Lyrics”.', 'info');
-        appendConsoleLog('WARN', `Insert Lyrics: brak danych w ${LYRICS_TEXT_STORAGE_KEY}.`);
-        return;
-      }
+      // v3.79: pytanie PL czy ENG przed zaciągnięciem tekstu do okna Lyrics.
+      const fetched = await fetchSongLyricsWithLanguageChoice('Insert Lyrics');
+      if (!fetched) return;
+      const fetchedLyrics = fetched.text;
+      const sourceDesc = fetched.sourceDesc;
 
       if (fetchedLyrics.length > LYRICS_TOTAL_MAX_CHARS) {
         const excess = fetchedLyrics.length - LYRICS_TOTAL_MAX_CHARS;

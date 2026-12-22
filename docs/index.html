@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>LyricSync Studio v3.60</title>
+<title>LyricSync Studio v3.61</title>
 </head>
 <body class="bg-ink-950 text-zinc-100 font-sans antialiased min-h-screen selection:bg-volt-500 selection:text-ink-950">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -68,7 +68,7 @@
           <div>
             <div class="flex items-center gap-2 flex-wrap">
               <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white">LyricSync Studio</h1>
-              <span id="app-version-badge" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-lg bg-volt-500/15 text-volt-400 border border-volt-500/40">v3.60</span>
+              <span id="app-version-badge" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-lg bg-volt-500/15 text-volt-400 border border-volt-500/40">v3.61</span>
             </div>
             <p class="text-[11px] text-zinc-400">Synchronizacja audio, promptów wideo, okładek/scen AI oraz songwriting</p>
           </div>
@@ -1658,7 +1658,7 @@
   
 </style>
 <script>
-    const APP_VERSION = 'v3.60';
+    const APP_VERSION = 'v3.61';
     const API_KEY_STORAGE_KEY = 'lyricsync_gemini_api_key';
     const LEGACY_API_KEY_STORAGE_KEYS = ['lyricsync_gemini_api_key_v321', 'lyricsync_gemini_api_key_v1'];
     const STORAGE_KEY = 'lyricsync_workspace_state';
@@ -3353,13 +3353,13 @@ Return a JSON array of objects with keys: "startSec" (number), "endSec" (number)
             formatNeighborContext(nextItem, i + 1, 'Next position (upcoming neighbor — keep distinct framing, action, and main visual element)')
           ].join('\n');
 
-          const prompt = `You are generating a complete, vivid English video scene prompt for position #${i + 1} of ${totalCount} in a music video storyboard.
+          const prompt = `Write the essence of one video scene for position #${i + 1} of ${totalCount} in a music video storyboard.
 
-STRICT RULES:
-1. Use the assigned Lyric Line ONLY as a conceptual and emotional guide for staging this scene. DO NOT quote the lyric line, DO NOT reference singing, lyrics, or verse text, and DO NOT include any text, captions, subtitles, letters, words, or titles on the image.
-2. Apply the Music Video Visual Style below consistently across the scene (characters, costumes, lighting, atmosphere, color palette, framing).
-3. UNIQUENESS RELATIVE TO NEIGHBORS: Inspect the Previous position and Next position context below. You MUST make position #${i + 1} visually unique and NOT repeat the camera framing/angle, physical character action, or main visual element/motif from the previous or next position.
-4. Output a single cohesive English paragraph describing the camera shot, camera movement, character action/pose, setting, primary visual focal element, lighting, and visual style. Output ONLY the scene prompt text, with no markdown, no labels, and no quotes.
+RULES:
+1. The Lyric Line is only a guide for staging. Never quote it and never put any text, captions, letters or titles in the scene.
+2. Keep the visual style below and continuity of characters, costumes and world.
+3. Make this scene distinct from its neighbors: different framing, action and main visual element.
+4. Output ONLY 2-3 short English sentences: who does what, where, and one camera movement. No extra detail, no markdown, no labels, no quotes.
 
 Music Video Visual Style (Section 4):
 ${visualStyle || '(none)'}
@@ -3599,15 +3599,13 @@ ${neighborContext}`;
         if (!items.length) return '';
 
         const headerParts = [];
+        headerParts.push('On-screen text, first and above all: show only the exact line given for each segment, once, large, bright golden (never black or dark), centered in the middle safe zone around two thirds of the frame height, without quotation marks and with no other text on screen. The whole line appears smoothly as one complete line, materializing all at once in the first part of the segment from swirling golden ash and embers, never one word at a time and never popping in; then it stands perfectly even and stable through the middle of the segment, with no jumps, flicker, warping or letter-shape change. It dissolves back into golden ash well before the segment ends and has fully disappeared before the segment is over.');
         if (includeWrapper) {
           headerParts.push('Music Video Lyrics (SILENT VIDEO — 0 AUDIO TOKENS)');
         }
         if (visualStyle) {
           headerParts.push(`Visual style: ${visualStyle}`);
         }
-        headerParts.push('Show only the exact on-screen text given for each segment, word for word. Do not invent, add, or change any other text, captions, or words on screen.');
-        headerParts.push('Place the on-screen text centered horizontally in the middle safe zone of the vertical frame, around two thirds of the frame height, clear of the top, bottom, and right edges. Show the text without quotation marks.');
-        headerParts.push('Show the on-screen text only once, in one place, large and clearly readable, as synced kinetic typography generated from swirling golden ash: fine glowing golden particles of ash and embers swirl and gather into the letters, so each word materializes from the golden ash one by one at an even pace in time with the segment, never popping in ready-made. The text itself is bright golden — luminous gold with a warm ember glow, clearly readable against the dark scene, never black or dark — and the finished letters keep this golden color for the whole segment. Once materialized, the text stands perfectly even and stable for the whole segment — same position, size, typeface and letter spacing, with no jumps, flicker, warping, stretching or change in letter shapes; words already shown never shift or change as the next word forms beside them. At the end of the segment the text dissolves back into swirling golden ash and disappears. Never duplicate the text and never show quotation marks around it.');
 
         let currentCursorSec = 0;
         const bodyLines = items.map((item, idx) => {
@@ -3651,15 +3649,13 @@ ${neighborContext}`;
         const body = items.map((item, idx) => formatItem(item, idx, baseSec)).join('\n\n');
 
         const headerParts = [];
+        headerParts.push('On-screen text, first and above all: show only the exact line given for each segment, once, large, bright golden (never black or dark), centered in the middle safe zone around two thirds of the frame height, without quotation marks and with no other text on screen. The whole line appears smoothly as one complete line, materializing all at once in the first part of the segment from swirling golden ash and embers, never one word at a time and never popping in; then it stands perfectly even and stable through the middle of the segment, with no jumps, flicker, warping or letter-shape change. It dissolves back into golden ash well before the segment ends and has fully disappeared before the segment is over.');
         if (includeWrapper) {
           headerParts.push('Music Video Lyrics (SILENT VIDEO — 0 AUDIO TOKENS)');
         }
         if (visualStyle) {
           headerParts.push(`Visual style: ${visualStyle}`);
         }
-        headerParts.push('Show only the exact on-screen text given for each segment, word for word. Do not invent, add, or change any other text, captions, or words on screen.');
-        headerParts.push('Place the on-screen text centered horizontally in the middle safe zone of the vertical frame, around two thirds of the frame height, clear of the top, bottom, and right edges. Show the text without quotation marks.');
-        headerParts.push('Show the on-screen text only once, in one place, large and clearly readable, as synced kinetic typography generated from swirling golden ash: fine glowing golden particles of ash and embers swirl and gather into the letters, so each word materializes from the golden ash one by one at an even pace in time with the segment, never popping in ready-made. The text itself is bright golden — luminous gold with a warm ember glow, clearly readable against the dark scene, never black or dark — and the finished letters keep this golden color for the whole segment. Once materialized, the text stands perfectly even and stable for the whole segment — same position, size, typeface and letter spacing, with no jumps, flicker, warping, stretching or change in letter shapes; words already shown never shift or change as the next word forms beside them. At the end of the segment the text dissolves back into swirling golden ash and disappears. Never duplicate the text and never show quotation marks around it.');
         const m2Block = buildModule2Block({ includeSongDescription });
         if (m2Block) {
           headerParts.push(m2Block);

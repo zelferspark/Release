@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>LyricSync Studio v3.74</title>
+<title>LyricSync Studio v3.76</title>
 </head>
 <body class="bg-ink-950 text-zinc-100 font-sans antialiased min-h-screen selection:bg-volt-500 selection:text-ink-950">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -68,7 +68,7 @@
           <div>
             <div class="flex items-center gap-2 flex-wrap">
               <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white">LyricSync Studio</h1>
-              <span id="app-version-badge" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-lg bg-volt-500/15 text-volt-400 border border-volt-500/40">v3.74</span>
+              <span id="app-version-badge" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-lg bg-volt-500/15 text-volt-400 border border-volt-500/40">v3.76</span>
             </div>
             <p class="text-[11px] text-zinc-400">Synchronizacja audio, promptów wideo, okładek/scen AI oraz songwriting</p>
           </div>
@@ -1584,10 +1584,12 @@
       </div>
 
       <div class="flex items-center gap-2">
-        <input id="db-search-input" type="text" placeholder="Szukaj projektu po nazwie..."
+        <input id="db-search-input" type="text" placeholder="Szukaj projektu lub albumu..."
           class="flex-1 bg-ink-950 border border-ink-700 focus:border-volt-400 rounded-xl px-3 py-2 text-xs text-zinc-200 placeholder-zinc-500 focus:outline-none" />
         <span id="db-list-count" class="text-[11px] font-mono text-zinc-400 px-2.5 py-1.5 rounded-xl bg-ink-950 border border-ink-700">0 plików</span>
       </div>
+
+      <div id="db-album-filters" class="flex flex-wrap items-center gap-1.5"></div>
 
       <div id="db-projects-list" class="max-h-[380px] overflow-y-auto space-y-2 pr-1">
         <div class="text-center py-8 text-xs text-zinc-400 font-mono">Ładowanie listy projektów...</div>
@@ -1664,7 +1666,7 @@
   
 </style>
 <script>
-    const APP_VERSION = 'v3.74';
+    const APP_VERSION = 'v3.76';
     const DEFAULT_STYLES_FILE_NAME = 'suno_styles_library.json';
     const API_KEY_STORAGE_KEY = 'lyricsync_gemini_api_key';
     const LEGACY_API_KEY_STORAGE_KEYS = ['lyricsync_gemini_api_key_v321', 'lyricsync_gemini_api_key_v1'];
@@ -1737,6 +1739,9 @@
     let lastSceneSectionSignature = null;
     let pendingRenameInfo = null;
     let cachedDbProjects = [];
+    let dbAlbumFilter = '__all__';
+    let dbProjectsListGeneration = 0;
+    const dbProjectAlbumCache = {};
     const dbFileShas = {};
     let lastResetClickTime = 0;
     let localStorageQuotaWarned = false;
@@ -2697,6 +2702,27 @@
       }
       buildBaseArtScenePrompt();
       updateAllVideoPrompts();
+    }
+
+    // v3.76: tytuł piosenki — jedno źródło prawdy (state.artSongTitle).
+    // Pola tytułu: moduł 2 #art-song-title i moduł 5 #m5-title (lustro
+    // module5.title); prompt Art Cover podstawia tytuł z tego źródła.
+    // Nazwa projektu (#project-name-input) jest osobna — decyduje o nazwie
+    // pliku zapisu i może różnić się od tytułu utworu.
+    function syncSongTitle(newTitle) {
+      const val = String(newTitle ?? '');
+      state.artSongTitle = val;
+      if (typeof getModule5 === 'function') {
+        getModule5().title = val;
+      }
+      const artEl = document.getElementById('art-song-title');
+      if (artEl && artEl.value !== val) artEl.value = val;
+      const m5El = document.getElementById('m5-title');
+      if (m5El && m5El.value !== val) m5El.value = val;
+      syncArtCoverPromptWithCurrentTitle();
+      if (!isApplyingProjectData && typeof scheduleAutosave === 'function') {
+        scheduleAutosave();
+      }
     }
 
     function stripTitleFragmentFromCoverPrompt(rawPrompt) {
@@ -5388,6 +5414,7 @@ ${lyrics}`;
 
     function serializeModule5({ trimmed = false } = {}) {
       const m5 = normalizeModule5(getModule5());
+      m5.title = state.artSongTitle || '';
       if (trimmed) {
         m5.history = m5.history.slice(0, 10);
       }
@@ -5415,7 +5442,7 @@ ${lyrics}`;
 
     function syncModule5FromProject() {
       const m5 = getModule5();
-      if (!m5.title) m5.title = state.artSongTitle || state.projectName || '';
+      m5.title = state.artSongTitle || m5.title || '';
       if (!m5.songDescription) m5.songDescription = state.artSongDescription || '';
       if (!m5.style) m5.style = m5ActiveStyleName();
       if (!m5.fragmentManual) m5.fragment = m5SelectedFragment();
@@ -5618,6 +5645,7 @@ ${lyrics}`;
       const m5 = getModule5();
       const val = id => (document.getElementById(id)?.value || '').trim();
       m5.title = val('m5-title');
+      if (m5.title !== String(state.artSongTitle || '').trim()) syncSongTitle(m5.title);
       m5.artist = val('m5-artist') || 'ZelferSpark';
       m5.album = val('m5-album');
       m5.style = val('m5-style');
@@ -5748,7 +5776,12 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
       const bind = (id, event, handler) => document.getElementById(id)?.addEventListener(event, handler);
       ['m5-title', 'm5-artist', 'm5-album', 'm5-style', 'm5-climate', 'm5-tone', 'm5-goal',
        'm5-song-description', 'm5-spotify-link', 'm5-ytmusic-link'].forEach(id => {
-        bind(id, 'input', () => { m5ReadInputs(); renderModule5OpenButtonsOnly(); scheduleAutosave(); });
+        bind(id, 'input', (e) => {
+          if (id === 'm5-title') syncSongTitle(e.target.value);
+          m5ReadInputs();
+          renderModule5OpenButtonsOnly();
+          scheduleAutosave();
+        });
       });
       bind('m5-streaming-toggle', 'change', () => { m5ReadInputs(); scheduleAutosave(); });
       bind('m5-fragment', 'input', () => {
@@ -5958,7 +5991,13 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
         if (typeof data.includeWrapper === 'boolean') state.includeWrapper = data.includeWrapper;
         if (typeof data.includeArtRef === 'boolean') state.includeArtRef = data.includeArtRef;
         if (typeof data.visualStyle === 'string') state.visualStyle = data.visualStyle;
-        if (typeof data.artSongTitle === 'string') state.artSongTitle = data.artSongTitle;
+        // v3.76: tytuł z jednego źródła; stare projekty mogą mieć tytuł
+        // tylko w module 5 — wtedy on wypełnia wszystkie pola tytułu.
+        const rawModule5Title = (data.module5 && typeof data.module5.title === 'string')
+          ? data.module5.title : '';
+        state.artSongTitle = (typeof data.artSongTitle === 'string' && data.artSongTitle.trim())
+          ? data.artSongTitle
+          : rawModule5Title;
         if (typeof data.artSongDescription === 'string') state.artSongDescription = data.artSongDescription;
 
         if (typeof data.artCoverPrompt === 'string' && data.artCoverPrompt.trim()) {
@@ -5990,6 +6029,7 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
         }
 
         state.module5 = normalizeModule5(data.module5);
+        state.module5.title = state.artSongTitle;
         if (!state.module5.fragmentManual) state.module5.fragment = m5SelectedFragment();
         state.m3Status = normalizeM3Status(data.m3Status);
         state.moduleStatus = normalizeModuleStatus(data.moduleStatus, data.moduleCompleted);
@@ -6434,6 +6474,8 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
         listEl.innerHTML = `<div class="text-center py-8 text-xs text-zinc-400 font-mono">Ładowanie listy projektów...</div>`;
       }
 
+      dbAlbumFilter = '__all__';
+      const generation = ++dbProjectsListGeneration;
       document.getElementById('db-load-modal')?.classList.remove('hidden');
 
       try {
@@ -6451,9 +6493,11 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
         cachedDbProjects = jsonFiles;
         if (countEl) countEl.textContent = `${jsonFiles.length} plików`;
         renderDbProjectsList();
+        enrichDbProjectsAlbums(jsonFiles, generation);
       } catch (err) {
         if (err.status === 404) {
           cachedDbProjects = [];
+          renderDbAlbumFilters();
           if (countEl) countEl.textContent = '0 plików';
           if (listEl) {
             listEl.innerHTML = `<div class="text-center py-8 text-xs text-zinc-400 font-mono">Folder projektów jeszcze nie istnieje — zapisz pierwszy projekt przyciskiem „Save in DB”.</div>`;
@@ -6467,24 +6511,135 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
       }
     }
 
+    function dbProjectMeta(f) {
+      const cached = dbProjectAlbumCache[f.path];
+      if (cached && cached.sha === (f.sha || '')) return cached;
+      return { sha: f.sha || '', album: '', title: '', loaded: false };
+    }
+
+    async function enrichDbProjectsAlbums(files, generation) {
+      const branch = state.dbConfig.branch.trim() || 'main';
+      const pending = files.filter(f => !dbProjectMeta(f).loaded);
+      if (!pending.length) return;
+      let index = 0;
+      async function worker() {
+        while (index < pending.length) {
+          const f = pending[index++];
+          let album = '';
+          let title = '';
+          try {
+            const fileData = await githubApiRequest(`contents/${f.path}?ref=${encodeURIComponent(branch)}`);
+            let rawJson = '';
+            if (typeof fileData?.content === 'string' && fileData.content.trim()) {
+              rawJson = decodeBase64ToUtf8(fileData.content);
+            } else if (fileData?.download_url) {
+              const dlResp = await fetch(fileData.download_url);
+              if (dlResp.ok) rawJson = await dlResp.text();
+            }
+            if (rawJson) {
+              const parsed = JSON.parse(rawJson);
+              album = String(parsed?.module5?.album || '').trim();
+              title = String(parsed?.module5?.title || parsed?.projectName || '').trim();
+            }
+          } catch (_) {
+            album = '';
+            title = '';
+          }
+          dbProjectAlbumCache[f.path] = { sha: f.sha || '', album, title, loaded: true };
+          if (generation === dbProjectsListGeneration) renderDbProjectsList();
+        }
+      }
+      const workers = [];
+      for (let i = 0; i < Math.min(4, pending.length); i++) workers.push(worker());
+      await Promise.all(workers);
+    }
+
+    function renderDbAlbumFilters() {
+      const filtersEl = document.getElementById('db-album-filters');
+      if (!filtersEl) return;
+      const albums = [...new Set(cachedDbProjects.map(f => dbProjectMeta(f).album).filter(Boolean))]
+        .sort((a, b) => a.localeCompare(b, 'pl', { sensitivity: 'base' }));
+      const hasNoAlbum = cachedDbProjects.some(f => !dbProjectMeta(f).album);
+      if (dbAlbumFilter !== '__all__' && dbAlbumFilter !== '__none__' && !albums.includes(dbAlbumFilter)) {
+        dbAlbumFilter = '__all__';
+      }
+      if (dbAlbumFilter === '__none__' && !hasNoAlbum) dbAlbumFilter = '__all__';
+      const btn = (value, label) => {
+        const active = dbAlbumFilter === value;
+        const cls = active
+          ? 'bg-volt-500 text-ink-950 border-volt-500 font-bold'
+          : 'bg-ink-950 text-zinc-300 border-ink-700 hover:border-volt-400/60 hover:text-white';
+        return `<button type="button" data-db-album="${escapeHtml(value)}" class="px-2.5 py-1.5 rounded-lg border text-[11px] transition cursor-pointer ${cls}">${escapeHtml(label)}</button>`;
+      };
+      const parts = [btn('__all__', 'Wszystkie')];
+      albums.forEach(album => parts.push(btn(album, album)));
+      if (hasNoAlbum) parts.push(btn('__none__', 'Bez albumu'));
+      filtersEl.innerHTML = cachedDbProjects.length ? parts.join('') : '';
+    }
+
     function renderDbProjectsList() {
       const listEl = document.getElementById('db-projects-list');
+      const countEl = document.getElementById('db-list-count');
       const query = (document.getElementById('db-search-input')?.value || '').trim().toLowerCase();
       if (!listEl) return;
 
-      const filtered = cachedDbProjects.filter(f => f.name.toLowerCase().includes(query));
+      renderDbAlbumFilters();
+
+      const entries = cachedDbProjects.map(f => {
+        const meta = dbProjectMeta(f);
+        const displayName = f.name.replace(/\.json$/i, '');
+        return { f, displayName, album: meta.album, title: meta.title || displayName, loaded: meta.loaded };
+      });
+
+      const filtered = entries.filter(e => {
+        if (dbAlbumFilter === '__none__' && e.album) return false;
+        if (dbAlbumFilter !== '__all__' && dbAlbumFilter !== '__none__' && e.album !== dbAlbumFilter) return false;
+        if (!query) return true;
+        return e.f.name.toLowerCase().includes(query)
+          || e.f.path.toLowerCase().includes(query)
+          || e.album.toLowerCase().includes(query)
+          || e.title.toLowerCase().includes(query);
+      });
+
+      filtered.sort((a, b) => {
+        if (dbAlbumFilter === '__all__') {
+          if (!a.album && b.album) return 1;
+          if (a.album && !b.album) return -1;
+          const byAlbum = a.album.localeCompare(b.album, 'pl', { sensitivity: 'base' });
+          if (byAlbum) return byAlbum;
+        }
+        return a.title.localeCompare(b.title, 'pl', { sensitivity: 'base' })
+          || a.displayName.localeCompare(b.displayName, 'pl', { sensitivity: 'base' });
+      });
+
+      if (countEl) {
+        countEl.textContent = filtered.length === entries.length
+          ? `${entries.length} plików`
+          : `${filtered.length} / ${entries.length} plików`;
+      }
+
       if (!filtered.length) {
         listEl.innerHTML = `<div class="text-center py-8 text-xs text-zinc-500 font-mono">Brak pasujących projektów w repozytorium.</div>`;
         return;
       }
 
-      listEl.innerHTML = filtered.map(f => {
-        const displayName = f.name.replace(/\.json$/i, '');
-        return `
+      let lastGroup = null;
+      listEl.innerHTML = filtered.map(e => {
+        const f = e.f;
+        let groupHeader = '';
+        if (dbAlbumFilter === '__all__') {
+          const group = e.album || 'Bez albumu';
+          if (group !== lastGroup) {
+            lastGroup = group;
+            groupHeader = `<div class="text-[11px] font-bold uppercase tracking-wide text-volt-400 pt-2 first:pt-0">${escapeHtml(group)}</div>`;
+          }
+        }
+        const albumLabel = e.album ? `Album: ${e.album}` : (e.loaded ? 'Bez albumu' : 'Album: wczytywanie…');
+        return `${groupHeader}
           <div class="bg-ink-950 border border-ink-800 hover:border-volt-400/50 rounded-xl p-3 flex items-center justify-between gap-3 transition">
             <div class="min-w-0">
-              <div class="text-xs font-bold text-zinc-100 truncate">${escapeHtml(displayName)}</div>
-              <div class="text-[11px] font-mono text-zinc-500 truncate">${escapeHtml(f.path)} • ${(Number(f.size || 0) / 1024).toFixed(1)} KB</div>
+              <div class="text-xs font-bold text-zinc-100 truncate">${escapeHtml(e.displayName)}</div>
+              <div class="text-[11px] font-mono text-zinc-500 truncate">${escapeHtml(albumLabel)} • ${escapeHtml(f.path)} • ${(Number(f.size || 0) / 1024).toFixed(1)} KB</div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               <button type="button" data-db-action="load" data-db-path="${escapeHtml(f.path)}"
@@ -6546,6 +6701,12 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
         }
 
         if (fileData?.sha) dbFileShas[filePath] = fileData.sha;
+        dbProjectAlbumCache[filePath] = {
+          sha: fileData?.sha || '',
+          album: String(parsed?.module5?.album || '').trim(),
+          title: String(parsed?.module5?.title || parsed?.projectName || '').trim(),
+          loaded: true
+        };
         state.lastSavedFilePath = filePath;
         state.lastSavedFileSha = fileData?.sha || '';
         state.lastSavedProjectName = parsed.projectName || '';
@@ -6579,10 +6740,9 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
           }
         });
         delete dbFileShas[filePath];
+        delete dbProjectAlbumCache[filePath];
         cachedDbProjects = cachedDbProjects.filter(p => p.path !== filePath);
         renderDbProjectsList();
-        const countEl = document.getElementById('db-list-count');
-        if (countEl) countEl.textContent = `${cachedDbProjects.length} plików`;
         appendConsoleLog('INFO', `GitHub DB: usunięto plik ${filePath}.`);
         showToast('Usunięto plik projektu z GitHub DB.', 'info');
       } catch (err) {
@@ -6806,6 +6966,12 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
       });
 
       document.getElementById('db-search-input')?.addEventListener('input', () => renderDbProjectsList());
+      document.getElementById('db-album-filters')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-db-album]');
+        if (!btn) return;
+        dbAlbumFilter = btn.dataset.dbAlbum || '__all__';
+        renderDbProjectsList();
+      });
       document.getElementById('db-projects-list')?.addEventListener('click', async (e) => {
         const btn = e.target.closest('button[data-db-action]');
         if (!btn) return;
@@ -7218,9 +7384,7 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
       });
 
       document.getElementById('art-song-title')?.addEventListener('input', (e) => {
-        state.artSongTitle = e.target.value;
-        syncArtCoverPromptWithCurrentTitle();
-        scheduleAutosave();
+        syncSongTitle(e.target.value);
       });
       document.getElementById('art-song-description')?.addEventListener('input', (e) => {
         state.artSongDescription = e.target.value;

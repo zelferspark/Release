@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>LyricSync Studio v3.62</title>
+<title>LyricSync Studio v3.72</title>
 </head>
 <body class="bg-ink-950 text-zinc-100 font-sans antialiased min-h-screen selection:bg-volt-500 selection:text-ink-950">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -68,7 +68,7 @@
           <div>
             <div class="flex items-center gap-2 flex-wrap">
               <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white">LyricSync Studio</h1>
-              <span id="app-version-badge" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-lg bg-volt-500/15 text-volt-400 border border-volt-500/40">v3.62</span>
+              <span id="app-version-badge" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-lg bg-volt-500/15 text-volt-400 border border-volt-500/40">v3.72</span>
             </div>
             <p class="text-[11px] text-zinc-400">Synchronizacja audio, promptów wideo, okładek/scen AI oraz songwriting</p>
           </div>
@@ -182,12 +182,14 @@
           class="tab-btn w-full px-4 py-3 text-left text-sm font-bold rounded-xl border border-volt-400/70 text-volt-400 bg-ink-950/80 flex items-center gap-2 transition cursor-pointer">
           <span class="w-2 h-2 rounded-full bg-volt-400"></span>
           <span>1. LyricSync &amp; Video</span>
+          <span id="tab1-complete-pill" class="hidden text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">Complete</span>
         </button>
 
         <button type="button" role="tab" id="tab-btn-2" aria-selected="false" aria-controls="tab-2" data-tab="2"
           class="tab-btn w-full px-4 py-3 text-left text-sm font-semibold rounded-xl border border-ink-700 text-zinc-400 hover:text-zinc-200 hover:bg-ink-850/60 flex items-center gap-2 transition cursor-pointer">
           <span class="w-2 h-2 rounded-full bg-rosepop-400"></span>
           <span>2. Art Generator &amp; Multi-Scene Refs</span>
+          <span id="tab2-complete-pill" class="hidden text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">Complete</span>
           <span id="tab2-refs-badge" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-ink-800 text-zinc-400 border border-ink-700">0</span>
         </button>
 
@@ -202,12 +204,14 @@
           class="tab-btn w-full px-4 py-3 text-left text-sm font-semibold rounded-xl border border-ink-700 text-zinc-400 hover:text-zinc-200 hover:bg-ink-850/60 flex items-center gap-2 transition cursor-pointer">
           <span class="w-2 h-2 rounded-full bg-amber-400"></span>
           <span>4. Biblioteka Stylów Suno</span>
+          <span id="tab4-complete-pill" class="hidden text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">Complete</span>
         </button>
 
         <button type="button" role="tab" id="tab-btn-5" aria-selected="false" aria-controls="tab-5" data-tab="5"
           class="tab-btn w-full px-4 py-3 text-left text-sm font-semibold rounded-xl border border-ink-700 text-zinc-400 hover:text-zinc-200 hover:bg-ink-850/60 flex items-center gap-2 transition cursor-pointer">
           <span class="w-2 h-2 rounded-full bg-violet-400"></span>
           <span>5. Generator Publikacji</span>
+          <span id="tab5-complete-pill" class="hidden text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">Complete</span>
         </button>
       </nav>
     </header>
@@ -216,6 +220,13 @@
     <!-- TAB 1: LYRICSYNC & VIDEO                                              -->
     <!-- ===================================================================== -->
     <div id="tab-1" role="tabpanel" aria-labelledby="tab-btn-1" class="space-y-6">
+      <!-- v3.70: pasek statusu modułu 1 (Complete blokuje edycję modułu, v3.72) -->
+      <div class="module-status-bar w-full bg-ink-900 border border-ink-700 rounded-2xl p-4 flex flex-wrap items-center gap-2 shadow-xl" data-module-status-bar="1">
+        <span class="text-[10px] font-mono uppercase tracking-wider text-zinc-400 mr-1">Status modułu:</span>
+        <button type="button" data-module="1" data-status="Not started" aria-pressed="false" class="module-status-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-zinc-500 hover:text-zinc-300 border border-transparent opacity-65">Not started</button>
+        <button type="button" data-module="1" data-status="In Progress" aria-pressed="false" class="module-status-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-zinc-500 hover:text-zinc-300 border border-transparent opacity-65">In Progress</button>
+        <button type="button" data-module="1" data-status="Complete" aria-pressed="false" class="module-status-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-zinc-500 hover:text-zinc-300 border border-transparent opacity-65">Complete</button>
+      </div>
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <!-- Left: Audio Player & Waveform + Quick AI Lyric Generator -->
         <section class="lg:col-span-7 bg-ink-900 border border-ink-700 rounded-2xl p-4 sm:p-6 flex flex-col justify-between shadow-xl">
@@ -225,8 +236,10 @@
                 <span class="w-2 h-2 rounded-full bg-volt-400"></span>
                 1. Źródło audio i oś czasu
               </h2>
-              <span id="audio-file-badge" class="text-xs font-mono text-zinc-400 bg-ink-800 px-2.5 py-1 rounded-lg border border-ink-700 truncate max-w-[240px]">
-                Brak pliku audio
+              <span class="flex items-center gap-1.5 shrink-0">
+                <span id="audio-file-badge" class="text-xs font-mono text-zinc-400 bg-ink-800 px-2.5 py-1 rounded-lg border border-ink-700 truncate max-w-[240px]">
+                  Brak pliku audio
+                </span>
               </span>
             </div>
 
@@ -430,6 +443,8 @@
                 Wygeneruj prompty scen
               </button>
               <span id="line-count-badge" class="text-xs font-mono px-2.5 py-1 rounded-lg bg-ink-850 border border-ink-700 text-zinc-300">0 wersów</span>
+              <span id="video-count-badge" class="text-xs font-mono px-2.5 py-1 rounded-lg bg-ink-850 border border-emerald-500/40 text-emerald-300">Wideo: 0/0</span>
+              <span id="on-air-counter-m1" class="text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-ink-850 text-zinc-400 border border-ink-700" title="Sceny oznaczone On Air (poszły na platformy)">On Air: 0/0</span>
               <button id="add-line-btn" type="button"
                 class="text-xs font-semibold px-3 py-1 rounded-xl bg-ink-800 hover:bg-ink-700 text-volt-400 border border-ink-700 transition cursor-pointer">
                 + Dodaj wers
@@ -560,6 +575,13 @@
     <!-- TAB 2: ART GENERATOR & MULTI-SCENE REFS                               -->
     <!-- ===================================================================== -->
     <div id="tab-2" role="tabpanel" aria-labelledby="tab-btn-2" class="hidden space-y-6">
+      <!-- v3.70: pasek statusu modułu 2 (Complete blokuje edycję modułu, v3.72) -->
+      <div class="module-status-bar w-full bg-ink-900 border border-ink-700 rounded-2xl p-4 flex flex-wrap items-center gap-2 shadow-xl" data-module-status-bar="2">
+        <span class="text-[10px] font-mono uppercase tracking-wider text-zinc-400 mr-1">Status modułu:</span>
+        <button type="button" data-module="2" data-status="Not started" aria-pressed="false" class="module-status-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-zinc-500 hover:text-zinc-300 border border-transparent opacity-65">Not started</button>
+        <button type="button" data-module="2" data-status="In Progress" aria-pressed="false" class="module-status-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-zinc-500 hover:text-zinc-300 border border-transparent opacity-65">In Progress</button>
+        <button type="button" data-module="2" data-status="Complete" aria-pressed="false" class="module-status-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-zinc-500 hover:text-zinc-300 border border-transparent opacity-65">Complete</button>
+      </div>
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <!-- Left: Title, Lyrics, Description & Cover Prompt -->
         <div class="lg:col-span-7 bg-ink-900 border border-ink-700 rounded-2xl p-4 sm:p-6 space-y-4 shadow-xl">
@@ -568,10 +590,12 @@
               <span class="w-2 h-2 rounded-full bg-rosepop-400"></span>
               Konfiguracja Art Cover &amp; kontekst utworu
             </h2>
+            <span class="flex items-center gap-1.5 shrink-0">
             <button id="reset-art-template-btn" type="button"
               class="text-[11px] font-mono text-zinc-400 hover:text-volt-400 border border-ink-700 px-2.5 py-1 rounded-lg bg-ink-850 transition cursor-pointer">
               Reset szablonu promptu
             </button>
+            </span>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -735,6 +759,7 @@
             <p class="text-xs text-zinc-400 mt-0.5">Karty scen generują się automatycznie na podstawie wersów w tekście — wczytaj kadr i wygeneruj opis Vision AI</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
+            <span id="on-air-counter" class="text-[11px] font-mono font-bold px-2.5 py-2 rounded-xl bg-ink-800 text-zinc-400 border border-ink-700" title="Sceny oznaczone On Air (poszły na platformy)">On Air: 0/0</span>
             <button id="sync-scene-refs-btn" type="button" title="Zsynchronizuj karty scen 1:1 z aktualną liczbą wersów w tekście"
               class="text-xs font-semibold px-3 py-2 rounded-xl bg-ink-800 hover:bg-ink-700 text-cyanpop-400 border border-cyanpop-400/40 transition cursor-pointer">
               ↻ Synchronizuj z wersami
@@ -762,28 +787,15 @@
     <!-- TAB 3: SONGWRITER & AI EDITOR                                       -->
     <!-- ===================================================================== -->
     <div id="tab-3" role="tabpanel" aria-labelledby="tab-btn-3" class="hidden space-y-6">
-      <!-- Module 3 Top Bar: Status Switcher & Project Name -->
-      <div class="bg-ink-900 border border-ink-700 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4 shadow-xl">
+      <!-- Module 3 Top Bar: pasek statusu modułu (źródło prawdy: m3Status; v3.70 bez duplikatu nazwy projektu / Save in DB — zapis w głównym HUDzie) -->
+      <div class="module-status-bar w-full bg-ink-900 border border-ink-700 rounded-2xl p-4 flex flex-wrap items-center gap-2 shadow-xl" data-module-status-bar="3">
         <div class="flex flex-wrap items-center gap-2">
-          <span class="text-[10px] font-mono uppercase tracking-wider text-zinc-400 mr-1">Status tekstu:</span>
+          <span class="text-[10px] font-mono uppercase tracking-wider text-zinc-400 mr-1">Status modułu:</span>
           <button type="button" data-status="Not started" class="m3-status-btn px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer">Not started</button>
           <button type="button" data-status="In Progress" class="m3-status-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer">In Progress</button>
           <button type="button" data-status="Complete" class="m3-status-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer">Complete</button>
         </div>
 
-        <div id="m3-top-project-controls" class="flex flex-wrap items-center gap-2.5">
-          <div>
-            <label for="m3-project-name-input" class="block text-[10px] font-mono uppercase tracking-wider text-zinc-400 mb-1">Nazwa projektu (wymagana do DB / Eksportu)</label>
-            <div class="flex items-center gap-1.5">
-              <input id="m3-project-name-input" type="text" placeholder="Wpisz nazwę projektu..."
-                class="bg-ink-950 border border-ink-700 focus:border-volt-400 rounded-xl px-3 py-1.5 text-xs font-mono text-zinc-100 placeholder-zinc-500 focus:outline-none w-48 sm:w-56" />
-              <button id="m3-save-db-btn" type="button"
-                class="text-xs font-bold px-3 py-1.5 rounded-xl bg-volt-500 hover:bg-volt-400 text-ink-950 transition cursor-pointer">
-                Save in DB
-              </button>
-            </div>
-          </div>
-        </div>
       </div>
 
       <!-- Main Songwriter Workspace -->
@@ -926,6 +938,13 @@
     <!-- ===================================================================== -->
     <div id="tab-4" role="tabpanel" aria-labelledby="tab-btn-4" class="hidden space-y-6">
       <input id="import-library-input" type="file" accept=".json,application/json" class="hidden" />
+      <!-- v3.70: pasek statusu modułu 4 (Complete blokuje edycję modułu, v3.72) -->
+      <div class="module-status-bar w-full bg-ink-900 border border-ink-700 rounded-2xl p-4 flex flex-wrap items-center gap-2 shadow-xl" data-module-status-bar="4">
+        <span class="text-[10px] font-mono uppercase tracking-wider text-zinc-400 mr-1">Status modułu:</span>
+        <button type="button" data-module="4" data-status="Not started" aria-pressed="false" class="module-status-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-zinc-500 hover:text-zinc-300 border border-transparent opacity-65">Not started</button>
+        <button type="button" data-module="4" data-status="In Progress" aria-pressed="false" class="module-status-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-zinc-500 hover:text-zinc-300 border border-transparent opacity-65">In Progress</button>
+        <button type="button" data-module="4" data-status="Complete" aria-pressed="false" class="module-status-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-zinc-500 hover:text-zinc-300 border border-transparent opacity-65">Complete</button>
+      </div>
       <div class="bg-ink-900 border border-ink-700 rounded-2xl p-4 sm:p-5 shadow-xl flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="text-sm sm:text-base font-extrabold text-white">4. Moduł 4: Biblioteka Stylów Suno</h2>
@@ -1068,6 +1087,11 @@
               <button id="tailor-suno-prompt-btn" type="button"
                 class="text-xs font-extrabold px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-cyanpop-500 to-volt-500 hover:from-cyanpop-400 hover:to-volt-400 text-ink-950 transition shadow-comic-sm cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
                 Tailor Suno Prompt
+              </button>
+              <button id="remove-lyrics-instructions-btn" type="button"
+                title="Usuwa z okna Lyrics wszystkie instrukcje Suno w nawiasach okrągłych () — linijki tekstu i sekcje [] zostają bez zmian (np. przed ponownym Tailor)"
+                class="text-xs font-bold px-2.5 py-1.5 rounded-xl bg-ink-850 hover:bg-ink-700 text-rosepop-400 border border-rosepop-400/40 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+                Usuń instrukcje ()
               </button>
               <button id="toggle-lyrics-lock-btn" type="button" aria-pressed="false"
                 class="text-xs font-bold px-2.5 py-1.5 rounded-xl bg-ink-850 hover:bg-ink-700 text-zinc-200 border border-ink-700 transition cursor-pointer">
@@ -1288,9 +1312,18 @@
     <!-- TAB 5: MODUŁ 5 — GENERATOR PUBLIKACJI                                 -->
     <!-- ===================================================================== -->
     <div id="tab-5" role="tabpanel" aria-labelledby="tab-btn-5" class="hidden space-y-6">
-      <div class="bg-ink-900 border border-ink-700 rounded-2xl p-4 sm:p-5 shadow-xl">
-        <h2 class="text-sm sm:text-base font-extrabold text-white">5. Moduł 5: Generator Publikacji</h2>
-        <p class="text-[11px] text-zinc-400 mt-0.5">TikTok / X / Instagram / YouTube • poziom 1 automatyzacji: tool przygotowuje warianty, Ty schedulujesz i wklejasz ręcznie • bez API platform i auto-postowania</p>
+      <!-- v3.70: pasek statusu modułu 5 (Complete blokuje edycję modułu, v3.72) -->
+      <div class="module-status-bar w-full bg-ink-900 border border-ink-700 rounded-2xl p-4 flex flex-wrap items-center gap-2 shadow-xl" data-module-status-bar="5">
+        <span class="text-[10px] font-mono uppercase tracking-wider text-zinc-400 mr-1">Status modułu:</span>
+        <button type="button" data-module="5" data-status="Not started" aria-pressed="false" class="module-status-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-zinc-500 hover:text-zinc-300 border border-transparent opacity-65">Not started</button>
+        <button type="button" data-module="5" data-status="In Progress" aria-pressed="false" class="module-status-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-zinc-500 hover:text-zinc-300 border border-transparent opacity-65">In Progress</button>
+        <button type="button" data-module="5" data-status="Complete" aria-pressed="false" class="module-status-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-zinc-500 hover:text-zinc-300 border border-transparent opacity-65">Complete</button>
+      </div>
+      <div class="bg-ink-900 border border-ink-700 rounded-2xl p-4 sm:p-5 shadow-xl flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-sm sm:text-base font-extrabold text-white">5. Moduł 5: Generator Publikacji</h2>
+          <p class="text-[11px] text-zinc-400 mt-0.5">TikTok / X / Instagram / YouTube • poziom 1 automatyzacji: tool przygotowuje warianty, Ty schedulujesz i wklejasz ręcznie • bez API platform i auto-postowania</p>
+        </div>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -1626,7 +1659,7 @@
   
 </style>
 <script>
-    const APP_VERSION = 'v3.62';
+    const APP_VERSION = 'v3.72';
     const API_KEY_STORAGE_KEY = 'lyricsync_gemini_api_key';
     const LEGACY_API_KEY_STORAGE_KEYS = ['lyricsync_gemini_api_key_v321', 'lyricsync_gemini_api_key_v1'];
     const STORAGE_KEY = 'lyricsync_workspace_state';
@@ -1634,7 +1667,8 @@
     const DB_CONFIG_STORAGE_KEY = 'lyricsync_github_db_config_v1';
     const TOKEN_LIMIT = 1000000;
 
-    const DEFAULT_ART_TEMPLATE = `A dramatic dark fantasy book cover illustration, vertical composition. Surreal, atmospheric and haunting composition with strong cinematic lighting and deep contrast. Bloody red splatter texture frames the entire image like an old, worn book cover with dark wooden border. Highly detailed digital painting, moody atmospheric lighting, intricate textures, epic dark fantasy style.`;
+    const DEFAULT_ART_TEMPLATE = `A dramatic dark fantasy book cover illustration, vertical composition, titled:
+"TITLE" in elegant glowing golden serif font at the top with subtle light rays. Surreal, atmospheric and haunting composition with strong cinematic lighting and deep contrast. Bloody red splatter texture frames the entire image like an old, worn book cover with dark wooden border. Highly detailed digital painting, moody atmospheric lighting, intricate textures, epic dark fantasy style.`;
 
     const TITLE_FRAGMENT_TO_STRIP = 'titled:\n"TITLE" in elegant glowing golden serif font at the top with subtle light rays.';
 
@@ -1664,6 +1698,7 @@
       sceneRefs: [],
       module5: null,
       m3Status: 'Not started',
+      moduleStatus: { 1: 'Not started', 2: 'Not started', 4: 'Not started', 5: 'Not started' },
       m3Lang: 'pl',
       m3EnTranslation: '',
       tokensUsed: 0,
@@ -1693,6 +1728,7 @@
     let autosaveTimerId = null;
     let dbProgressHideTimerId = null;
     let pendingSceneRefUploadId = null;
+    let lastSceneSectionSignature = null;
     let pendingRenameInfo = null;
     let cachedDbProjects = [];
     const dbFileShas = {};
@@ -2081,6 +2117,42 @@
         .replace(/'/g, '&#39;');
     }
 
+    function sanitizeVideoUrl(url) {
+      if (typeof url !== 'string') return '';
+      const trimmed = url.trim();
+      if (!trimmed) return '';
+      try {
+        const parsed = new URL(trimmed);
+        if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return '';
+        return parsed.href;
+      } catch {
+        return '';
+      }
+    }
+
+    function videoLinkRowHtml(item, isDone = false) {
+      const rawUrl = String(item.videoUrl || '');
+      const safeUrl = sanitizeVideoUrl(rawUrl);
+      const openDisabled = safeUrl ? '' : 'disabled';
+      const btnClass = safeUrl
+        ? 'px-2 py-1 rounded-lg text-[11px] font-mono font-bold bg-emerald-500 hover:bg-emerald-400 text-ink-950 border border-emerald-400 transition cursor-pointer'
+        : 'px-2 py-1 rounded-lg text-[11px] font-mono font-bold bg-ink-800 text-zinc-500 border border-ink-700 cursor-not-allowed';
+      const copyClass = safeUrl
+        ? 'px-2 py-1 rounded-lg text-[11px] font-mono font-semibold bg-ink-800 hover:bg-ink-700 text-zinc-200 border border-ink-700 transition cursor-pointer'
+        : 'px-2 py-1 rounded-lg text-[11px] font-mono font-semibold bg-ink-900 text-zinc-500 border border-ink-800 cursor-not-allowed';
+      return `
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-[11px] font-mono text-zinc-400">Link do wideo (Gemini)</span>
+              ${safeUrl ? '<span class="text-[11px] font-mono font-bold text-emerald-300">● wideo gotowe</span>' : ''}
+              <input type="text" data-field="videoUrl" value="${escapeHtml(rawUrl)}" placeholder="Wklej link do wideo z Gemini..." ${isDone ? 'disabled title="Odznacz Done, aby zmienić link"' : ''}
+                class="flex-1 min-w-[180px] bg-ink-900 border border-ink-800 focus:border-emerald-400 rounded-lg px-2.5 py-1.5 text-xs font-mono text-zinc-100 focus:outline-none ${isDone ? 'opacity-60 cursor-not-allowed' : ''}" />
+              ${safeUrl
+                ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" data-action="open-video" class="${btnClass}">Otwórz</a>`
+                : `<button type="button" data-action="open-video" ${openDisabled} class="${btnClass}">Otwórz</button>`}
+              <button type="button" data-action="copy-video" ${openDisabled} class="${copyClass}">Kopiuj</button>
+            </div>`;
+    }
+
     function sanitizeImageDataUrl(url) {
       if (typeof url !== 'string') return '';
       const trimmed = url.trim();
@@ -2226,6 +2298,147 @@
     function normalizeM3Status(st) {
       if (st === 'In Progress' || st === 'Complete' || st === 'Not started') return st;
       return 'Not started';
+    }
+
+    // v3.70: pasek statusu modułów 1, 2, 4, 5 (Not started / In Progress /
+    // Complete). v3.72: Complete blokuje edycję modułu jak w module 3
+    // (applyModuleCompleteLocks). Moduł 3 ma
+    // własny status (m3Status) jako źródło prawdy i jego pill. Migracja z
+    // v3.69: moduleCompleted[n] === true -> 'Complete', false/brak ->
+    // 'Not started'; zapisywane moduleStatus ma pierwszeństwo przed migracją.
+    // moduleCompleted zapisujemy dalej jako pochodną (Complete -> true) dla
+    // zgodności wstecznej ze starszymi wersjami.
+    function normalizeModuleStatus(rawStatus, rawCompleted) {
+      const src = (rawStatus && typeof rawStatus === 'object') ? rawStatus : {};
+      const legacy = (rawCompleted && typeof rawCompleted === 'object') ? rawCompleted : {};
+      const out = {};
+      [1, 2, 4, 5].forEach(n => {
+        const v = src[n] !== undefined ? src[n] : src[String(n)];
+        if (v === 'In Progress' || v === 'Complete' || v === 'Not started') {
+          out[n] = v;
+        } else {
+          out[n] = (legacy[n] === true || legacy[String(n)] === true) ? 'Complete' : 'Not started';
+        }
+      });
+      return out;
+    }
+
+    function moduleCompletedFromStatus(statuses) {
+      const st = normalizeModuleStatus(statuses, null);
+      return { 1: st[1] === 'Complete', 2: st[2] === 'Complete', 4: st[4] === 'Complete', 5: st[5] === 'Complete' };
+    }
+
+
+    // v3.72: status Complete blokuje edycję modułów 1, 2, 4, 5 tak jak
+    // moduł 3. Pasek statusu zawsze aktywny (zejście z Complete odblokowuje).
+    // Wyjątki jak przy Done: On Air przełączalny, link wideo widoczny
+    // i klikalny (anchor), kopiowanie dozwolone, odtwarzanie audio
+    // w module 1 dozwolone (odczyt). Edycja linku wideo zablokowana.
+    function isModuleLockExempt(el) {
+      if (!el || !el.classList) return true;
+      if (el.classList.contains('module-status-btn')) return true;
+      const action = el.dataset ? (el.dataset.action || el.dataset.refAction || '') : '';
+      if (action === 'toggle-on-air') return true;
+      if (action.startsWith('copy-') || action === 'copy-video') return true;
+      if (el.dataset && (el.dataset.m5CopyHook !== undefined || el.dataset.m5CopyVariant !== undefined)) return true;
+      const id = el.id || '';
+      if (id.startsWith('copy-')) return true;
+      if (['play-pause-btn', 'skip-back-btn', 'skip-fwd-btn', 'seek-slider', 'playback-rate', 'm5-open-spotify-btn', 'm5-open-ytmusic-btn'].includes(id)) return true;
+      return false;
+    }
+
+    function applyModuleCompleteLocks() {
+      const statuses = normalizeModuleStatus(state.moduleStatus, null);
+      [1, 2, 4, 5].forEach(n => {
+        const panel = document.getElementById(`tab-${n}`);
+        if (!panel) return;
+        const locked = statuses[n] === 'Complete';
+        panel.dataset.moduleLocked = locked ? '1' : '0';
+        panel.querySelectorAll('textarea, input, select, button').forEach(el => {
+          if (el.dataset && el.dataset.aiLocked === '1') { el.disabled = true; return; }
+          if (isModuleLockExempt(el)) {
+            if (el.dataset && el.dataset.completeLockPrev !== undefined) {
+              el.disabled = el.dataset.completeLockPrev === '1';
+              delete el.dataset.completeLockPrev;
+              el.classList.remove('cursor-not-allowed');
+            }
+            return;
+          }
+          if (locked) {
+            if (el.dataset && el.dataset.completeLockPrev === undefined) {
+              el.dataset.completeLockPrev = el.disabled ? '1' : '0';
+            }
+            el.disabled = true;
+            el.classList.add('cursor-not-allowed');
+          } else if (el.dataset && el.dataset.completeLockPrev !== undefined) {
+            el.disabled = el.dataset.completeLockPrev === '1';
+            delete el.dataset.completeLockPrev;
+            el.classList.remove('cursor-not-allowed');
+          }
+        });
+        panel.querySelectorAll(':scope > div:not(.module-status-bar)').forEach(el => {
+          el.classList.toggle('opacity-60', locked);
+        });
+      });
+    }
+
+    // Dynamiczne re-rendery (karty scen, pozycje, style, warianty) tworzą
+    // nowe kontrolki — obserwator reaplikuje blokadę po zmianie DOM paneli.
+    let moduleLockObserverStarted = false;
+    function startModuleLockObserver() {
+      if (moduleLockObserverStarted || typeof MutationObserver === 'undefined') return;
+      moduleLockObserverStarted = true;
+      let queued = false;
+      const observer = new MutationObserver(() => {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(() => { queued = false; applyModuleCompleteLocks(); });
+      });
+      [1, 2, 4, 5].forEach(n => {
+        const panel = document.getElementById(`tab-${n}`);
+        if (panel) observer.observe(panel, { childList: true, subtree: true });
+      });
+    }
+
+    function renderModuleStatus() {
+      const statuses = normalizeModuleStatus(state.moduleStatus, null);
+      state.moduleStatus = statuses;
+      [1, 2, 4, 5].forEach(n => {
+        const pill = document.getElementById(`tab${n}-complete-pill`);
+        if (!pill) return;
+        const st = statuses[n];
+        pill.textContent = st;
+        pill.className = st === 'Complete'
+          ? 'text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+          : st === 'In Progress'
+            ? 'text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40'
+            : 'hidden text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+      });
+      document.querySelectorAll('.module-status-btn').forEach(btn => {
+        const n = Number(btn.dataset.module);
+        const st = btn.dataset.status;
+        const active = statuses[n] === st;
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        if (active && st === 'Not started') {
+          btn.className = 'module-status-btn px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-zinc-700 text-white border border-zinc-400 shadow-sm';
+        } else if (active && st === 'In Progress') {
+          btn.className = 'module-status-btn px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-amber-500/25 text-amber-300 border border-amber-400 shadow-sm';
+        } else if (active && st === 'Complete') {
+          btn.className = 'module-status-btn px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-emerald-500/25 text-emerald-300 border border-emerald-400 shadow-sm';
+        } else {
+          btn.className = 'module-status-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-zinc-500 hover:text-zinc-300 border border-transparent opacity-65';
+        }
+      });
+      applyModuleCompleteLocks();
+      startModuleLockObserver();
+    }
+
+    function setModuleStatus(n, newStatus) {
+      if (![1, 2, 4, 5].includes(Number(n))) return;
+      state.moduleStatus = normalizeModuleStatus(state.moduleStatus, null);
+      state.moduleStatus[Number(n)] = normalizeM3Status(newStatus);
+      renderModuleStatus();
+      scheduleAutosave();
     }
 
     function extractAllPartsText(data) {
@@ -2391,9 +2604,7 @@
       const val = String(newName ?? '');
       state.projectName = val;
       const topEl = document.getElementById('project-name-input');
-      const m3El = document.getElementById('m3-project-name-input');
       if (topEl && topEl.value !== val) topEl.value = val;
-      if (m3El && m3El.value !== val) m3El.value = val;
       if (!isApplyingProjectData) {
         scheduleAutosave();
       }
@@ -2414,6 +2625,13 @@
       if (typeof renderM3SyllableMirror === 'function') {
         renderM3SyllableMirror();
       }
+      if (typeof getSceneSectionsForRefs === 'function' && typeof renderSceneRefsGrid === 'function') {
+        const sectionSignature = getSceneSectionsForRefs(state.sceneRefs).join('|');
+        if (sectionSignature !== lastSceneSectionSignature) {
+          lastSceneSectionSignature = sectionSignature;
+          renderSceneRefsGrid();
+        }
+      }
       if (!isApplyingProjectData && typeof scheduleAutosave === 'function') {
         scheduleAutosave();
       }
@@ -2427,8 +2645,23 @@
       return String(str ?? '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     }
 
-    function renderArtCoverPromptWithTitle(templatePrompt, songTitle) {
+    function ensureArtCoverTitleFragment(templatePrompt) {
       const base = String(templatePrompt ?? '');
+      if (!base.trim()) {
+        return DEFAULT_ART_TEMPLATE;
+      }
+      if (/titled:\s*"[^"]*"\s*in elegant glowing golden serif font at the top with subtle light rays\.?/i.test(base)) {
+        return base;
+      }
+      const fragment = `titled:\n"TITLE" in elegant glowing golden serif font at the top with subtle light rays.`;
+      if (/vertical composition[.,]?/i.test(base)) {
+        return base.replace(/vertical composition[.,]?/i, `vertical composition, ${fragment}`);
+      }
+      return `${fragment} ${base.trim()}`;
+    }
+
+    function renderArtCoverPromptWithTitle(templatePrompt, songTitle) {
+      const base = ensureArtCoverTitleFragment(templatePrompt);
       const cleanTitle = String(songTitle ?? '').trim();
       if (!cleanTitle) {
         return base;
@@ -2439,14 +2672,14 @@
     function extractArtCoverTemplateFromRendered(renderedPrompt, currentTitle) {
       const raw = String(renderedPrompt ?? '');
       if (/\bTITLE\b/.test(raw)) {
-        return raw;
+        return ensureArtCoverTitleFragment(raw);
       }
       const cleanTitle = String(currentTitle ?? '').trim();
       if (!cleanTitle) {
-        return raw;
+        return ensureArtCoverTitleFragment(raw);
       }
       const escapedTitle = escapeRegExpLiteral(cleanTitle);
-      return raw.replace(new RegExp(escapedTitle, 'g'), 'TITLE');
+      return ensureArtCoverTitleFragment(raw.replace(new RegExp(escapedTitle, 'g'), 'TITLE'));
     }
 
     function syncArtCoverPromptWithCurrentTitle() {
@@ -2463,13 +2696,17 @@
     function stripTitleFragmentFromCoverPrompt(rawPrompt) {
       let text = String(rawPrompt ?? '');
       if (!text) return '';
-      if (text.includes(TITLE_FRAGMENT_TO_STRIP)) {
+      if (text.includes(`, ${TITLE_FRAGMENT_TO_STRIP}`)) {
+        text = text.replace(`, ${TITLE_FRAGMENT_TO_STRIP}`, '.');
+      } else if (text.includes(TITLE_FRAGMENT_TO_STRIP)) {
         text = text.replace(TITLE_FRAGMENT_TO_STRIP, '');
       }
+      text = text.replace(/,\s*titled:\s*"TITLE"\s*in elegant glowing golden serif font at the top with subtle light rays\.?/gi, '.');
       text = text.replace(/titled:\s*"TITLE"\s*in elegant glowing golden serif font at the top with subtle light rays\.?/gi, '');
       const cleanTitle = String(state.artSongTitle ?? '').trim();
       if (cleanTitle) {
         const escapedTitle = escapeRegExpLiteral(cleanTitle);
+        text = text.replace(new RegExp(`,\\s*titled:\\s*"${escapedTitle}"\\s*in elegant glowing golden serif font at the top with subtle light rays\\.?`, 'gi'), '.');
         text = text.replace(new RegExp(`titled:\\s*"${escapedTitle}"\\s*in elegant glowing golden serif font at the top with subtle light rays\\.?`, 'gi'), '');
       }
       text = text
@@ -2526,9 +2763,7 @@
       state.lastSavedFileSha = '';
       state.lastSavedAt = '';
       const topNameEl = document.getElementById('project-name-input');
-      const m3NameEl = document.getElementById('m3-project-name-input');
       if (topNameEl) topNameEl.value = '';
-      if (m3NameEl) m3NameEl.value = '';
 
       // Reset audio
       const player = document.getElementById('audio-player');
@@ -2618,6 +2853,8 @@
         critiqueOutEl.innerHTML = '<p class="text-zinc-500">Kliknij „Analiza redaktorska AI”, aby otrzymać podsumowanie TL;DR oraz uwagi do poszczególnych wersów.</p>';
       }
       setM3Status('Not started', { silent: true, skipSchedule: true });
+      state.moduleStatus = { 1: 'Not started', 2: 'Not started', 4: 'Not started', 5: 'Not started' };
+      renderModuleStatus();
 
       // Reset Module 5 publication generator (klucz API / token / DB bez zmian)
       state.module5 = defaultModule5();
@@ -2700,9 +2937,12 @@
           sceneArtPrompt: r.sceneArtPrompt || '',
           cameraMotion: r.cameraMotion || '',
           manualArtPrompt: Boolean(r.manualArtPrompt),
+          onAir: r.onAir === true,
           imageDataUrl: ''
         })),
         m3Status: state.m3Status,
+        moduleStatus: normalizeModuleStatus(state.moduleStatus, null),
+        moduleCompleted: moduleCompletedFromStatus(state.moduleStatus),
         m3Lang: state.m3Lang,
         m3EnTranslation: state.m3EnTranslation,
         module5: serializeModule5(),
@@ -2730,7 +2970,8 @@
               shotEn: l.shotEn,
               manualShotEn: Boolean(l.manualShotEn),
               selected: l.selected,
-              done: Boolean(l.done)
+              done: Boolean(l.done),
+              videoUrl: sanitizeVideoUrl(l.videoUrl)
             })),
             exportFormat: state.exportFormat,
             includeWrapper: state.includeWrapper,
@@ -2750,9 +2991,12 @@
               sceneArtPrompt: '',
               cameraMotion: r.cameraMotion || '',
               manualArtPrompt: false,
+              onAir: r.onAir === true,
               imageDataUrl: ''
             })),
             m3Status: state.m3Status,
+            moduleStatus: normalizeModuleStatus(state.moduleStatus, null),
+            moduleCompleted: moduleCompletedFromStatus(state.moduleStatus),
             m3Lang: state.m3Lang,
             m3EnTranslation: '',
             module5: serializeModule5({ trimmed: true }),
@@ -2974,12 +3218,30 @@
       showToast('Dodano link zewnętrzny.', 'info');
     }
 
+    // v3.68: różnorodne rzuty kamery — zoom in/push-in nie jest domyślnym wyborem,
+    // sąsiednie sceny mają inny ruch kamery, żeby klipy nie wyglądały tak samo.
+    const CAMERA_VARIETY_RULE = 'Camera: choose ONE shot matched to this scene from a varied pool — side tracking shot, orbit/arc around the character, crane up or crane down, dolly out, pan, tilt, static shot with movement inside the frame, low angle, high angle, close-up, wide establishing shot, handheld drift; zoom in / push-in is only one option among many. Never repeat the same camera movement in consecutive scenes: neighboring scenes must use a different shot. Zoom in / push-in must NOT be the default choice — use it at most once every few scenes and only when the scene truly demands it.';
+
+    const DEFAULT_CAMERA_SHOTS = [
+      'side tracking shot moving alongside the character',
+      'slow orbit/arc around the character',
+      'crane shot rising above the scene',
+      'dolly out revealing the wider setting',
+      'slow pan across the scene',
+      'static shot with movement inside the frame',
+      'low-angle shot looking up at the character',
+      'high-angle shot looking down on the scene',
+      'wide establishing shot of the location',
+      'handheld drift through the scene'
+    ];
+
     function generateDefaultShotEn(lineText, index) {
       const clean = String(lineText || '').trim();
+      const shot = DEFAULT_CAMERA_SHOTS[Math.abs(Number(index) || 0) % DEFAULT_CAMERA_SHOTS.length];
       if (!clean) {
-        return `Scene ${String(index + 1).padStart(2, '0')} cinematic shot, moody atmospheric lighting, slow camera drift`;
+        return `Scene ${String(index + 1).padStart(2, '0')} cinematic shot, moody atmospheric lighting, ${shot}`;
       }
-      return `Cinematic shot matching lyric "${clean.slice(0, 70)}", dramatic lighting, atmospheric depth, smooth motion`;
+      return `Cinematic shot matching lyric "${clean.slice(0, 70)}", dramatic lighting, atmospheric depth, ${shot}`;
     }
 
     function splitLyricsLocally() {
@@ -3007,7 +3269,8 @@
         shotEn: generateDefaultShotEn(text, idx),
         manualShotEn: false,
         selected: true,
-        done: false
+        done: false,
+        videoUrl: ''
       }));
 
       renderLyricsList();
@@ -3087,7 +3350,7 @@ Audio duration (sec): ${duration > 0 ? duration.toFixed(2) : 'unknown'}.
 Reference lyrics:
 ${lyricsText || '(No reference lyrics provided — transcribe directly from the attached audio)'}
 
-Return a JSON array of objects with keys: "startSec" (number), "endSec" (number), "text" (string), "shotEn" (concise English visual shot description).`;
+Return a JSON array of objects with keys: "startSec" (number), "endSec" (number), "text" (string), "shotEn" (concise English visual shot description). For each "shotEn" include one camera movement chosen for that segment. ${CAMERA_VARIETY_RULE}`;
 
         parts.push({ text: audioPrompt });
         parts.push({ inlineData: { mimeType: audioInline.mimeType, data: audioInline.data } });
@@ -3141,7 +3404,8 @@ Return a JSON array of objects with keys: "startSec" (number), "endSec" (number)
           shotEn: String(item.shotEn || generateDefaultShotEn(item.text, idx)).trim(),
           manualShotEn: false,
           selected: true,
-          done: false
+          done: false,
+          videoUrl: ''
         }));
 
         renderLyricsList();
@@ -3246,7 +3510,8 @@ RULES:
 1. The Lyric Line is only a guide for staging. Never quote it and never put any text, captions, letters or titles in the scene.
 2. Keep the visual style below and continuity of characters, costumes and world.
 3. Make this scene distinct from its neighbors: different framing, action and main visual element.
-4. Output ONLY 2-3 short English sentences: who does what, where, and one camera movement. No extra detail, no markdown, no labels, no quotes.
+4. ${CAMERA_VARIETY_RULE}
+5. Output ONLY 2-3 short English sentences: who does what, where, and one camera movement. No extra detail, no markdown, no labels, no quotes.
 
 Music Video Visual Style (Section 4):
 ${visualStyle || '(none)'}
@@ -3347,8 +3612,9 @@ RULES:
 1. Each lyric line is only a guide for staging. Never quote it and never put any text, captions, letters or titles in a scene.
 2. Each scene is the essence only: 2-3 short English sentences — who does what, where, and one camera movement. Continuity of characters, costumes and world in one of those sentences.
 3. Make each scene distinct from its neighbors: different framing, action and main visual element, following the timeline order.
-4. Keep the visual style, song mood and Art Cover context below. Keep graphic detail (e.g. blood) exactly as the context implies; do not soften it.
-5. Output ONLY a JSON array, one object per selected position, in the same order: [{"index": <position index>, "scene": "<2-3 sentences>"}]. Cover every selected position exactly once. No markdown, no commentary.
+4. ${CAMERA_VARIETY_RULE}
+5. Keep the visual style, song mood and Art Cover context below. Keep graphic detail (e.g. blood) exactly as the context implies; do not soften it.
+6. Output ONLY a JSON array, one object per selected position, in the same order: [{"index": <position index>, "scene": "<2-3 sentences>"}]. Cover every selected position exactly once. No markdown, no commentary.
 
 Visual style:
 ${visualStyle || '(none)'}
@@ -3422,12 +3688,18 @@ ${JSON.stringify(positionsPayload, null, 2)}`;
     function renderLyricsList() {
       const container = document.getElementById('lyrics-list-container');
       const countBadge = document.getElementById('line-count-badge');
+      const videoBadge = document.getElementById('video-count-badge');
       if (!container) return;
 
       const items = Array.isArray(state.lyrics) ? state.lyrics : [];
       if (countBadge) {
         countBadge.textContent = `${items.length} ${items.length === 1 ? 'wers' : items.length < 5 ? 'wersy' : 'wersów'}`;
       }
+      if (videoBadge) {
+        const withVideo = items.filter(l => sanitizeVideoUrl(l.videoUrl)).length;
+        videoBadge.textContent = `Wideo: ${withVideo}/${items.length}`;
+      }
+      updateOnAirCounters();
 
       if (!items.length) {
         container.innerHTML = `<div id="empty-lyrics-state" class="border border-dashed border-ink-700 rounded-2xl p-10 text-center bg-ink-950/50">
@@ -3453,16 +3725,20 @@ ${JSON.stringify(positionsPayload, null, 2)}`;
 
         if (isDone) {
           return `
-            <div data-line-id="${escapeHtml(item.id)}" class="bg-ink-950/85 border border-emerald-500/40 rounded-xl px-3 py-2 transition">
+            <div data-line-id="${escapeHtml(item.id)}" class="bg-ink-950/85 border border-emerald-500/40 rounded-xl px-3 py-2 space-y-2 transition">
               <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2">
                   <input type="checkbox" data-field="selected" ${disabledAttr} class="w-4 h-4 rounded accent-volt-500 opacity-40 cursor-not-allowed" />
                   <span class="text-xs font-mono font-bold text-emerald-300">Scene ${sceneNumStr} — Done</span>
                 </div>
-                <button type="button" data-action="toggle-done" aria-pressed="true" class="${doneBtnClass}">
-                  Done
-                </button>
+                <span class="flex items-center gap-1.5 shrink-0">
+                  ${renderModule1OnAirButton(idx)}
+                  <button type="button" data-action="toggle-done" aria-pressed="true" class="${doneBtnClass}">
+                    Done
+                  </button>
+                </span>
               </div>
+              ${videoLinkRowHtml(item, true)}
             </div>
           `;
         }
@@ -3478,6 +3754,7 @@ ${JSON.stringify(positionsPayload, null, 2)}`;
                 <button type="button" data-action="toggle-done" aria-pressed="false" class="${doneBtnClass}">
                   Done
                 </button>
+                ${renderModule1OnAirButton(idx)}
               </div>
 
               <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-mono">
@@ -3501,6 +3778,8 @@ ${JSON.stringify(positionsPayload, null, 2)}`;
 
             <textarea data-field="shotEn" rows="2" placeholder="Opis ujęcia / prompt sceny (EN)..."
               class="w-full bg-ink-900/70 border border-ink-800 focus:border-cyanpop-400 rounded-lg px-2.5 py-1.5 text-xs font-mono text-cyanpop-200 focus:outline-none resize-y leading-relaxed">${escapeHtml(item.shotEn || '')}</textarea>
+
+            ${videoLinkRowHtml(item)}
           </div>
         `;
       }).join('');
@@ -3846,6 +4125,7 @@ ${JSON.stringify(positionsPayload, null, 2)}`;
           sceneArtPrompt: prev?.sceneArtPrompt || '',
           cameraMotion: prev?.cameraMotion || '',
           manualArtPrompt: Boolean(prev?.manualArtPrompt),
+          onAir: prev?.onAir === true,
           imageDataUrl: sanitizeImageDataUrl(prev?.imageDataUrl || '')
         };
       });
@@ -3858,6 +4138,161 @@ ${JSON.stringify(positionsPayload, null, 2)}`;
       }
     }
 
+    // v3.66: kolor nagłówka karty sceny (moduł 2) wg sekcji tekstu utworu.
+    // Każda sekcja [cokolwiek] dostaje kolor: znane sekcje zachowują paletę v3.65,
+    // pozostałe dostają kolor deterministycznie wyliczony z nazwy (hash -> odcień),
+    // więc ta sama nazwa ma zawsze ten sam kolor, także między projektami.
+    // Sekcję wyprowadzamy z tagów w tekście bez zmiany formatu projektu.
+    function normalizeSectionName(rawName) {
+      return String(rawName || '').trim().replace(/\s+/g, ' ');
+    }
+
+    function parseSceneSectionLines(raw) {
+      const entries = [];
+      let current = '';
+      let tagCount = 0;
+      String(raw || '').split(/\r?\n/).forEach(line => {
+        const trimmed = line.trim();
+        if (!trimmed) return;
+        // Tag sekcji na początku linijki; po nawiasie może stać cue (...) albo tekst.
+        const tag = trimmed.match(/^\[([^\]]+)\]\s*(.*)$/);
+        if (tag && normalizeSectionName(tag[1])) {
+          current = normalizeSectionName(tag[1]);
+          tagCount += 1;
+          const rest = (tag[2] || '').trim();
+          // Sam cue w (...) po tagu nie jest linijką tekstu; reszta tak.
+          if (rest && !/^\(.*\)$/.test(rest)) {
+            entries.push({ text: rest, section: current });
+          }
+        } else {
+          entries.push({ text: trimmed, section: current });
+        }
+      });
+      return { entries, tagCount };
+    }
+
+    function getSceneSectionEntries() {
+      const candidates = [
+        document.getElementById('m3-lyrics-textarea')?.value,
+        document.getElementById('reference-lyrics')?.value,
+        document.getElementById('art-reference-lyrics')?.value,
+        state.sharedLyricsText
+      ];
+      // Źródło z największą liczbą tagów sekcji wygrywa, nie pierwsze niepuste pole.
+      let best = { entries: [], tagCount: -1 };
+      candidates.forEach(value => {
+        if (typeof value !== 'string' || !value.trim()) return;
+        const parsed = parseSceneSectionLines(value);
+        if (parsed.tagCount > best.tagCount) best = parsed;
+      });
+      return best.entries;
+    }
+
+    function getSceneSectionByLineIndex() {
+      return getSceneSectionEntries().map(entry => entry.section);
+    }
+
+    function normalizeLyricLineForMatch(text) {
+      return String(text || '')
+        .toLowerCase()
+        .replace(/\[[^\]]*\]/g, ' ')
+        .replace(/\([^)]*\)/g, ' ')
+        .replace(/[^\p{L}\p{N}]+/gu, ' ')
+        .trim()
+        .replace(/\s+/g, ' ');
+    }
+
+    // Sekcja per karta: dopasowanie linijki karty do linijek tekstu po treści
+    // (sekwencyjnie, więc powtórzone linijki trafiają w kolejne wystąpienia),
+    // z indeksem linijki jako fallbackiem.
+    function getSceneSectionsForRefs(refs) {
+      const entries = getSceneSectionEntries();
+      const normalizedEntries = entries.map(entry => normalizeLyricLineForMatch(entry.text));
+      let pointer = 0;
+      return (Array.isArray(refs) ? refs : []).map((ref, idx) => {
+        const target = normalizeLyricLineForMatch(ref?.lyricLine || '');
+        if (target) {
+          for (let i = pointer; i < entries.length; i++) {
+            const candidate = normalizedEntries[i];
+            if (candidate && (candidate === target || candidate.includes(target) || target.includes(candidate))) {
+              pointer = i + 1;
+              return entries[i].section;
+            }
+          }
+        }
+        return entries[idx]?.section || '';
+      });
+    }
+
+    function getSceneSectionColor(sectionName) {
+      const name = normalizeSectionName(sectionName).toLowerCase();
+      if (!name) return null;
+      const numMatch = name.match(/(\d+)\s*$/);
+      const num = numMatch ? parseInt(numMatch[1], 10) : null;
+      if (name.includes('pre-chorus') || name.includes('pre chorus')) return '#f472b6';
+      if (name.includes('post-chorus') || name.includes('post chorus')) return '#fb7185';
+      if (name.includes('final chorus')) return '#fde047';
+      if (name.includes('chorus')) {
+        const chorusShades = ['#fbbf24', '#fb923c', '#facc15', '#fdba74'];
+        return num ? chorusShades[(num - 1) % chorusShades.length] : '#fbbf24';
+      }
+      if (name.includes('pre-verse') || name.includes('pre verse')) return '#38bdf8';
+      if (name.includes('verse')) {
+        const verseShades = ['#7dd3fc', '#a78bfa', '#818cf8', '#c084fc', '#67e8f9', '#f0abfc'];
+        return num ? verseShades[(num - 1) % verseShades.length] : '#93c5fd';
+      }
+      if (name.includes('bridge')) return '#34d399';
+      if (name.includes('intro')) return '#cbd5e1';
+      if (name.includes('outro')) return '#94a3b8';
+      if (name.includes('interlude')) return '#2dd4bf';
+      if (name.includes('breakdown')) return '#f87171';
+      if (name.includes('solo')) return '#e879f9';
+      if (name.includes('hook')) return '#facc15';
+      if (name.includes('refrain')) return '#fdba74';
+      if (name.includes('build')) return '#a3e635';
+      if (name.includes('drop')) return '#4ade80';
+      // Każda inna sekcja [cokolwiek]: kolor deterministycznie z nazwy.
+      let hash = 0;
+      for (let i = 0; i < name.length; i++) {
+        hash = ((hash << 5) - hash + name.charCodeAt(i)) | 0;
+      }
+      const hue = Math.abs(hash) % 360;
+      return `hsl(${hue} 85% 72%)`;
+    }
+
+    // v3.67: przycisk „On Air” przy karcie sceny (moduł 2) — czerwony, gdy scena
+    // poszła na platformy. Działa niezależnie od Done, także na zwiniętej karcie.
+    function renderOnAirButton(ref) {
+      const safeId = escapeHtml(ref.id);
+      const isOnAir = ref.onAir === true;
+      return `<button type="button" data-ref-action="toggle-on-air" data-ref-id="${safeId}" aria-pressed="${isOnAir ? 'true' : 'false'}" title="${isOnAir ? 'On Air: scena poszła na platformy. Kliknij, aby cofnąć.' : 'Oznacz scenę jako On Air (poszła na platformy)'}"
+        class="text-[10px] font-mono font-bold px-2 py-1 rounded-lg border transition cursor-pointer shrink-0 ${isOnAir ? 'bg-red-600 hover:bg-red-500 text-white border-red-500' : 'bg-ink-800 hover:bg-ink-700 text-zinc-400 border-ink-700'}">● On Air</button>`;
+    }
+
+    // v3.69: jeden stan On Air (sceneRefs[].onAir) dla modułu 1 i 2 —
+    // segment modułu 1 i karta sceny modułu 2 o tym samym indeksie to ta sama scena.
+    function updateOnAirCounters() {
+      const refs = Array.isArray(state.sceneRefs) ? state.sceneRefs : [];
+      const onAirCount = refs.filter(r => r.onAir === true).length;
+      const counterM2 = document.getElementById('on-air-counter');
+      if (counterM2) {
+        counterM2.textContent = `On Air: ${onAirCount}/${refs.length}`;
+        counterM2.className = `text-[11px] font-mono font-bold px-2.5 py-2 rounded-xl border ${onAirCount > 0 ? 'bg-red-600/15 text-red-400 border-red-500/50' : 'bg-ink-800 text-zinc-400 border-ink-700'}`;
+      }
+      const counterM1 = document.getElementById('on-air-counter-m1');
+      if (counterM1) {
+        counterM1.textContent = `On Air: ${onAirCount}/${refs.length}`;
+        counterM1.className = `text-xs font-mono font-bold px-2.5 py-1 rounded-lg border ${onAirCount > 0 ? 'bg-red-600/15 text-red-400 border-red-500/50' : 'bg-ink-850 text-zinc-400 border-ink-700'}`;
+      }
+    }
+
+    function renderModule1OnAirButton(idx) {
+      const refs = Array.isArray(state.sceneRefs) ? state.sceneRefs : [];
+      const isOnAir = refs[idx]?.onAir === true;
+      return `<button type="button" data-action="toggle-on-air" aria-pressed="${isOnAir ? 'true' : 'false'}" title="${isOnAir ? 'On Air: scena poszła na platformy. Kliknij, aby cofnąć.' : 'Oznacz scenę jako On Air (poszła na platformy)'}"
+        class="text-[10px] font-mono font-bold px-2 py-1 rounded-lg border transition cursor-pointer shrink-0 ${isOnAir ? 'bg-red-600 hover:bg-red-500 text-white border-red-500' : 'bg-ink-800 hover:bg-ink-700 text-zinc-400 border-ink-700'}">● On Air</button>`;
+    }
+
     function renderSceneRefsGrid() {
       const grid = document.getElementById('scene-refs-grid');
       const badge = document.getElementById('tab2-refs-badge');
@@ -3865,6 +4300,7 @@ ${JSON.stringify(positionsPayload, null, 2)}`;
 
       const refs = Array.isArray(state.sceneRefs) ? state.sceneRefs : [];
       if (badge) badge.textContent = String(refs.length);
+      updateOnAirCounters();
       updateDeleteAllSceneRefsButtonState();
 
       if (!refs.length) {
@@ -3874,17 +4310,25 @@ ${JSON.stringify(positionsPayload, null, 2)}`;
         return;
       }
 
+      const sectionByLine = getSceneSectionsForRefs(refs);
+      lastSceneSectionSignature = sectionByLine.join('|');
+
       grid.innerHTML = refs.map((ref, idx) => {
         const safeId = escapeHtml(ref.id);
         const sceneNumStr = String(idx + 1).padStart(2, '0');
         const safeLabel = escapeHtml(ref.sceneLabel || `Scene ${sceneNumStr}`);
         const isDone = isSceneRefDone(idx, ref);
+        const sectionName = sectionByLine[idx] || '';
+        const sectionColor = getSceneSectionColor(sectionName);
 
         if (isDone) {
           return `
             <div data-scene-ref-id="${safeId}" data-scene-done="true" class="bg-ink-950/85 border border-emerald-500/40 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 shadow-lg">
               <span class="text-xs font-mono font-bold text-emerald-300">${safeLabel} — Done</span>
-              <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">Zablokowana</span>
+              <span class="flex items-center gap-1.5 shrink-0">
+                ${renderOnAirButton(ref)}
+                <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">Zablokowana</span>
+              </span>
             </div>
           `;
         }
@@ -3899,10 +4343,16 @@ ${JSON.stringify(positionsPayload, null, 2)}`;
           <div data-scene-ref-id="${safeId}" class="bg-ink-950 border border-ink-700 rounded-2xl p-3.5 flex flex-col justify-between space-y-3 shadow-lg">
             <div class="space-y-2.5">
               <div class="flex items-center justify-between gap-2">
-                <input type="text" data-ref-field="sceneLabel" value="${safeLabel}"
-                  class="bg-ink-900 border border-ink-700 rounded-lg px-2 py-1 text-xs font-mono font-bold text-volt-400 w-32 focus:outline-none focus:border-volt-400" />
-                <button type="button" data-ref-action="remove" data-ref-id="${safeId}"
-                  class="text-xs text-zinc-500 hover:text-rose-400 cursor-pointer">Usuń</button>
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <input type="text" data-ref-field="sceneLabel" value="${safeLabel}"${sectionColor ? ` style="color: ${sectionColor}"` : ''}
+                    class="bg-ink-900 border border-ink-700 rounded-lg px-2 py-1 text-xs font-mono font-bold text-volt-400 w-32 shrink-0 focus:outline-none focus:border-volt-400" />
+                  ${sectionName ? `<span data-scene-section="${escapeHtml(sectionName)}" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded border truncate"${sectionColor ? ` style="color: ${sectionColor}; border-color: ${sectionColor}"` : ' style="color: #a1a1aa; border-color: #2c2c38"'}>${escapeHtml(sectionName)}</span>` : ''}
+                </div>
+                <span class="flex items-center gap-1.5 shrink-0">
+                  ${renderOnAirButton(ref)}
+                  <button type="button" data-ref-action="remove" data-ref-id="${safeId}"
+                    class="text-xs text-zinc-500 hover:text-rose-400 cursor-pointer shrink-0">Usuń</button>
+                </span>
               </div>
 
               <div class="bg-ink-900/80 border border-ink-800 rounded-xl px-2.5 py-1.5">
@@ -4531,7 +4981,6 @@ ${lyrics || '(no lyrics)'}`;
     function applyM3CompleteLockState() {
       const isLocked = state.m3Status === 'Complete';
       const workspace = document.getElementById('m3-workspace-grid');
-      const topProjectControls = document.getElementById('m3-top-project-controls');
 
       const setContainerLocked = (containerEl, locked) => {
         if (!containerEl) return;
@@ -4551,7 +5000,6 @@ ${lyrics || '(no lyrics)'}`;
       };
 
       setContainerLocked(workspace, isLocked);
-      setContainerLocked(topProjectControls, isLocked);
 
       document.querySelectorAll('.m3-status-btn').forEach(btn => {
         btn.disabled = false;
@@ -5417,7 +5865,8 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
           shotEn: String(l.shotEn || ''),
           manualShotEn: Boolean(l.manualShotEn),
           selected: Boolean(l.done) ? false : l.selected !== false,
-          done: Boolean(l.done)
+          done: Boolean(l.done),
+          videoUrl: sanitizeVideoUrl(l.videoUrl)
         })),
         exportFormat: state.exportFormat,
         includeWrapper: state.includeWrapper,
@@ -5437,9 +5886,12 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
           sceneArtPrompt: r.sceneArtPrompt || '',
           cameraMotion: r.cameraMotion || '',
           manualArtPrompt: Boolean(r.manualArtPrompt),
+          onAir: r.onAir === true,
           imageDataUrl: sanitizeImageDataUrl(r.imageDataUrl)
         })),
         m3Status: state.m3Status,
+        moduleStatus: normalizeModuleStatus(state.moduleStatus, null),
+        moduleCompleted: moduleCompletedFromStatus(state.moduleStatus),
         m3Lang: state.m3Lang,
         m3EnTranslation: state.m3EnTranslation,
         module5: serializeModule5()
@@ -5463,9 +5915,7 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
           : (typeof data.name === 'string' ? data.name : '');
         state.projectName = resolvedProjectName;
         const topNameEl = document.getElementById('project-name-input');
-        const m3NameEl = document.getElementById('m3-project-name-input');
         if (topNameEl) topNameEl.value = resolvedProjectName;
-        if (m3NameEl) m3NameEl.value = resolvedProjectName;
 
         let resolvedLyricsText = '';
         if (typeof data.sharedLyricsText === 'string') {
@@ -5490,7 +5940,8 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
               shotEn: String(l.shotEn || ''),
               manualShotEn: Boolean(l.manualShotEn),
               selected: isDone ? false : l.selected !== false,
-              done: isDone
+              done: isDone,
+              videoUrl: sanitizeVideoUrl(l.videoUrl)
             };
           });
         } else {
@@ -5525,6 +5976,7 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
             sceneArtPrompt: r.sceneArtPrompt || '',
             cameraMotion: r.cameraMotion || '',
             manualArtPrompt: Boolean(r.manualArtPrompt),
+            onAir: r.onAir === true,
             imageDataUrl: sanitizeImageDataUrl(r.imageDataUrl || '')
           }));
         } else {
@@ -5534,6 +5986,7 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
         state.module5 = normalizeModule5(data.module5);
         if (!state.module5.fragmentManual) state.module5.fragment = m5SelectedFragment();
         state.m3Status = normalizeM3Status(data.m3Status);
+        state.moduleStatus = normalizeModuleStatus(data.moduleStatus, data.moduleCompleted);
         state.m3Lang = data.m3Lang === 'en' ? 'en' : 'pl';
         state.m3EnTranslation = typeof data.m3EnTranslation === 'string' ? data.m3EnTranslation : '';
 
@@ -5580,6 +6033,7 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
         });
 
         setM3Status(state.m3Status, { silent: true, skipSchedule: true });
+        renderModuleStatus();
         renderLyricsList();
         renderArtCoverPreview();
         applyArtCoverDoneState();
@@ -6181,6 +6635,7 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
       loadGeminiApiKeyFromStorage();
       loadDbConfigFromStorage();
       loadLocalStorageSnapshot();
+      renderModuleStatus();
       updateDbStatusLabels();
       renderConsoleEntries();
       drawVisualizer();
@@ -6248,14 +6703,19 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
         btn.addEventListener('click', () => switchTab(btn.dataset.tab));
       });
 
+      // v3.70: pasek statusu modułów 1, 2, 4, 5 — znacznik postępu na
+      // karcie modułu, bez blokowania edycji (moduł 3: osobny m3Status)
+      document.querySelectorAll('.module-status-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          setModuleStatus(Number(btn.dataset.module), btn.dataset.status);
+        });
+      });
+
       // Moduł 5: Generator Publikacji
       initModule5();
 
       // Project name bidirectional sync
       document.getElementById('project-name-input')?.addEventListener('input', (e) => {
-        syncProjectNameInputs(e.target.value);
-      });
-      document.getElementById('m3-project-name-input')?.addEventListener('input', (e) => {
         syncProjectNameInputs(e.target.value);
       });
 
@@ -6266,7 +6726,6 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
 
       // GitHub DB buttons & modals
       document.getElementById('save-db-btn')?.addEventListener('click', () => saveProjectToGitHubDb({ silent: false }));
-      document.getElementById('m3-save-db-btn')?.addEventListener('click', () => saveProjectToGitHubDb({ silent: false }));
       document.getElementById('load-db-btn')?.addEventListener('click', () => fetchDbProjectsList());
       document.getElementById('open-db-settings-btn')?.addEventListener('click', () => openDbSettingsModal());
       document.getElementById('close-db-settings-btn')?.addEventListener('click', () => {
@@ -6451,7 +6910,8 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
           shotEn: generateDefaultShotEn('', idx),
           manualShotEn: false,
           selected: true,
-          done: false
+          done: false,
+          videoUrl: ''
         });
         renderLyricsList();
         updateAllVideoPrompts();
@@ -6516,6 +6976,43 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
           return;
         }
 
+        if (action === 'toggle-on-air') {
+          if (!Array.isArray(state.sceneRefs)) state.sceneRefs = [];
+          if (!state.sceneRefs[idx]) {
+            syncSceneRefsWithLyrics({ silent: true });
+          }
+          if (!state.sceneRefs[idx]) return;
+          state.sceneRefs[idx].onAir = state.sceneRefs[idx].onAir !== true;
+          renderLyricsList();
+          renderSceneRefsGrid();
+          scheduleAutosave();
+          return;
+        }
+
+        if (action === 'open-video') {
+          const safeUrl = sanitizeVideoUrl(state.lyrics[idx].videoUrl);
+          if (!safeUrl) {
+            showToast('Brak poprawnego linku do wideo.', 'info');
+          }
+          return;
+        }
+
+        if (action === 'copy-video') {
+          const safeUrl = sanitizeVideoUrl(state.lyrics[idx].videoUrl);
+          if (!safeUrl) {
+            showToast('Brak poprawnego linku do wideo.', 'info');
+            return;
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(safeUrl)
+              .then(() => showToast('Skopiowano link do wideo.', 'success'))
+              .catch(() => showToast('Nie udało się skopiować linku.', 'error'));
+          } else {
+            showToast('Schowek niedostępny w tej przeglądarce.', 'error');
+          }
+          return;
+        }
+
         if (state.lyrics[idx].done) return;
 
         if (action === 'paste-in') {
@@ -6546,8 +7043,19 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
         if (!row) return;
         const idx = state.lyrics.findIndex(l => l.id === row.dataset.lineId);
         if (idx === -1) return;
-        if (state.lyrics[idx].done) return;
         const field = e.target.dataset.field;
+        if (field === 'videoUrl') {
+          if (state.lyrics[idx].done) return;
+          state.lyrics[idx].videoUrl = e.target.value;
+          const videoBadge = document.getElementById('video-count-badge');
+          if (videoBadge) {
+            const withVideo = state.lyrics.filter(l => sanitizeVideoUrl(l.videoUrl)).length;
+            videoBadge.textContent = `Wideo: ${withVideo}/${state.lyrics.length}`;
+          }
+          scheduleAutosave();
+          return;
+        }
+        if (state.lyrics[idx].done) return;
         if (field === 'text') {
           state.lyrics[idx].text = e.target.value;
           updateAllVideoPrompts();
@@ -6565,8 +7073,15 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
         if (!row) return;
         const idx = state.lyrics.findIndex(l => l.id === row.dataset.lineId);
         if (idx === -1) return;
-        if (state.lyrics[idx].done) return;
         const field = e.target.dataset.field;
+        if (field === 'videoUrl') {
+          if (state.lyrics[idx].done) return;
+          state.lyrics[idx].videoUrl = sanitizeVideoUrl(e.target.value);
+          renderLyricsList();
+          scheduleAutosave();
+          return;
+        }
+        if (state.lyrics[idx].done) return;
         if (field === 'selected') {
           state.lyrics[idx].selected = e.target.checked;
           updateAllVideoPrompts();
@@ -6820,6 +7335,7 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
           sceneArtPrompt: '',
           cameraMotion: '',
           manualArtPrompt: false,
+          onAir: false,
           imageDataUrl: ''
         });
         renderSceneRefsGrid();
@@ -6831,13 +7347,26 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
       const sceneUploadInput = document.getElementById('scene-ref-upload-input');
 
       sceneGrid?.addEventListener('click', (e) => {
+        const target = e.target.closest('[data-ref-action]');
+        const action = target?.dataset.refAction;
+        const refId = target?.dataset.refId;
+
+        // v3.67: On Air działa niezależnie od Done, także na zwiniętej karcie,
+        // bez odblokowywania edycji sceny.
+        if (action === 'toggle-on-air') {
+          const onAirIdx = state.sceneRefs.findIndex(r => r.id === refId);
+          if (onAirIdx === -1) return;
+          state.sceneRefs[onAirIdx].onAir = state.sceneRefs[onAirIdx].onAir !== true;
+          renderSceneRefsGrid();
+          renderLyricsList();
+          scheduleAutosave();
+          return;
+        }
+
         const card = e.target.closest('[data-scene-ref-id]');
         if (card?.dataset.sceneDone === 'true') return;
 
-        const target = e.target.closest('[data-ref-action]');
         if (!target) return;
-        const action = target.dataset.refAction;
-        const refId = target.dataset.refId;
         const idx = state.sceneRefs.findIndex(r => r.id === refId);
         if (idx === -1) return;
         if (isSceneRefDone(idx, state.sceneRefs[idx])) return;
@@ -7712,6 +8241,169 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
     }
 
 
+    // =========================================================================
+    // v3.71: WYKRYWANIE SPRZECZNOŚCI TAGÓW STYLU PRZED GENEROWANIEM AI
+    // Tag stylu kontra [no ...] / wpis w excluded styles = sprzeczność twarda
+    // (przy kontynuacji wykluczenie wygrywa: tag wypada ze stylu i trafia do
+    // excluded). Sprzeczne tagi między sobą (np. [acoustic] i [nu metal]) =
+    // ostrzeżenie miękkie. Bez decyzji użytkownika brak zapytania do AI.
+    // =========================================================================
+    const STYLE_TERM_SYNONYMS = {
+      vocals: 'vocal', voice: 'vocal', voices: 'vocal',
+      wokal: 'vocal', wokale: 'vocal',
+      akustyka: 'acoustic', akustyczny: 'acoustic', akustyczna: 'acoustic', akustyczne: 'acoustic',
+      metallic: 'metal', orchestra: 'orchestral', hiphop: 'hip hop'
+    };
+
+    function normalizeStyleTerm(term) {
+      return String(term ?? '')
+        .toLowerCase()
+        .replace(/[-_/]+/g, ' ')
+        .replace(/[^a-z0-9ąćęłńóśźż ]+/g, ' ')
+        .split(/\s+/)
+        .filter(Boolean)
+        .map(word => {
+          const mapped = STYLE_TERM_SYNONYMS[word] || word;
+          return mapped.length > 3 && mapped.endsWith('s') && !mapped.endsWith('ss')
+            ? mapped.slice(0, -1)
+            : mapped;
+        })
+        .join(' ')
+        .trim();
+    }
+
+    const STYLE_TERM_STOPWORDS = new Set(['with', 'and', 'the', 'of', 'a', 'an', 'for', 'to', 'in', 'on', 'i', 'z', 'ze', 'na', 'do']);
+
+    function styleTermWords(term) {
+      return normalizeStyleTerm(term).split(' ').filter(w => w && !STYLE_TERM_STOPWORDS.has(w));
+    }
+
+    // Ścisła sprzeczność: wszystkie słowa jednego terminu zawierają się w drugim
+    // (np. "metal" w "nu metal", "fry vocal" == "fry vocals" po normalizacji).
+    function styleTermsConflictStrict(termA, termB) {
+      const a = styleTermWords(termA);
+      const b = styleTermWords(termB);
+      if (!a.length || !b.length) return false;
+      const setA = new Set(a);
+      const setB = new Set(b);
+      return a.every(w => setB.has(w)) || b.every(w => setA.has(w));
+    }
+
+    // Luźna sprzeczność (tylko walidacja wygenerowanych/istniejących excluded
+    // względem finalnego stylu): dodatkowo wspólne słowo rodziny gatunku,
+    // np. "acoustic ballads" kontra "acoustic guitar", "metallic reverb"
+    // kontra "nu metal".
+    const STYLE_FAMILY_WORDS = new Set(['metal', 'acoustic', 'folk', 'electronic', 'synth', 'fry', 'growl', 'autotune', 'rap', 'opera', 'country', 'jazz', 'blues', 'reggae', 'punk', 'grunge', 'disco', 'funk', 'gospel', 'classical', 'orchestral', 'symphonic', 'edm', 'trap']);
+
+    function styleTermsConflictLoose(termA, termB) {
+      if (styleTermsConflictStrict(termA, termB)) return true;
+      const setB = new Set(styleTermWords(termB));
+      return styleTermWords(termA).some(w => STYLE_FAMILY_WORDS.has(w) && setB.has(w));
+    }
+
+    function parseStyleDraftTags(userDraft) {
+      const text = String(userDraft ?? '');
+      const bracketContents = [...text.matchAll(/\[([^\]]+)\]/g)].map(m => m[1]);
+      const outsideText = text.replace(/\[[^\]]+\]/g, ',');
+      const segments = [...bracketContents, outsideText]
+        .flatMap(part => part.split(/[,;\n]+/))
+        .map(seg => seg.trim())
+        .filter(Boolean);
+      const mandatoryQuality = new Set(MANDATORY_AUDIO_QUALITY_TAGS.map(t => normalizeStyleTerm(t)));
+      const positive = [];
+      const negative = [];
+      const seenPos = new Set();
+      const seenNeg = new Set();
+      for (const segment of segments) {
+        const negMatch = segment.match(/^(?:no|without|exclude|avoid)\s+(.+)$/i);
+        if (negMatch) {
+          const term = negMatch[1].trim();
+          const key = normalizeStyleTerm(term);
+          if (key && !seenNeg.has(key)) {
+            seenNeg.add(key);
+            negative.push(term);
+          }
+          continue;
+        }
+        if (mandatoryQuality.has(normalizeStyleTerm(segment))) continue;
+        if (styleTermWords(segment).length > 6) continue; // proza, nie tag stylu
+        const key = normalizeStyleTerm(segment);
+        if (key && !seenPos.has(key)) {
+          seenPos.add(key);
+          positive.push(segment);
+        }
+      }
+      return { positive, negative };
+    }
+
+    function parseExcludedEntries(rawExcluded) {
+      const mandatory = new Set(MANDATORY_EXCLUDED_QUALITY_TAGS.map(t => normalizeStyleTerm(t)));
+      return String(rawExcluded ?? '')
+        .split(',')
+        .map(entry => entry.trim().replace(/^(?:no|without|exclude|avoid)\s+/i, '').trim())
+        .filter(Boolean)
+        .filter(entry => !mandatory.has(normalizeStyleTerm(entry)));
+    }
+
+    function detectStyleTagConflicts({ userDraft, existingExcluded = '', activeStyle = null }) {
+      const draft = parseStyleDraftTags(userDraft);
+      const positives = draft.positive.map(tag => ({ tag, source: 'draft' }));
+      if (activeStyle && activeStyle.prompt) {
+        const mandatoryQuality = new Set(MANDATORY_AUDIO_QUALITY_TAGS.map(t => normalizeStyleTerm(t)));
+        for (const tag of String(activeStyle.prompt).split(',').map(t => t.trim()).filter(Boolean)) {
+          if (/^(?:no|without|exclude|avoid)\s+/i.test(tag)) continue;
+          if (mandatoryQuality.has(normalizeStyleTerm(tag))) continue;
+          if (styleTermWords(tag).length > 8) continue;
+          if (!positives.some(p => normalizeStyleTerm(p.tag) === normalizeStyleTerm(tag))) {
+            positives.push({ tag, source: 'active' });
+          }
+        }
+      }
+      const negatives = [
+        ...draft.negative.map(term => ({ term, source: 'no' })),
+        ...parseExcludedEntries(existingExcluded).map(term => ({ term, source: 'excluded' }))
+      ];
+      const hard = [];
+      const seenHard = new Set();
+      for (const pos of positives) {
+        for (const neg of negatives) {
+          if (!styleTermsConflictStrict(pos.tag, neg.term)) continue;
+          const key = `${normalizeStyleTerm(pos.tag)}|${normalizeStyleTerm(neg.term)}`;
+          if (seenHard.has(key)) continue;
+          seenHard.add(key);
+          hard.push({ positive: pos.tag, positiveSource: pos.source, negative: neg.term, negativeSource: neg.source });
+        }
+      }
+      const soft = [];
+      const softGroups = [
+        { a: ['acoustic', 'unplugged'], b: ['metal', 'edm', 'trap', 'electronic', 'synthwave', 'dubstep', 'techno'] },
+        { a: ['a cappella', 'acappella'], b: ['guitar', 'drums', 'piano', 'synth', 'orchestra', 'bass'] }
+      ];
+      for (const group of softGroups) {
+        const tagA = draft.positive.find(tag => group.a.some(term => styleTermsConflictStrict(tag, term)));
+        const tagB = draft.positive.find(tag => tag !== tagA && group.b.some(term => styleTermsConflictStrict(tag, term)));
+        if (tagA && tagB) soft.push({ tagA, tagB });
+      }
+      return { hard, soft };
+    }
+
+    function buildStyleConflictMessage(conflicts) {
+      const parts = ['Wykryto sprzeczności w tagach stylu.'];
+      for (const c of conflicts.hard) {
+        const posLabel = c.positiveSource === 'active' ? `Tag „${c.positive}” z aktywnego wzorca` : `[${c.positive}]`;
+        if (c.negativeSource === 'no') {
+          parts.push(`• ${posLabel} koliduje z [no ${c.negative}]: przy kontynuacji „${c.positive}” wypadnie ze stylu i trafi do excluded styles.`);
+        } else {
+          parts.push(`• ${posLabel} koliduje z wpisem „${c.negative}” w excluded styles: przy kontynuacji „${c.positive}” wypadnie ze stylu, a „${c.negative}” zostanie w excluded styles.`);
+        }
+      }
+      for (const sItem of conflicts.soft) {
+        parts.push(`• [${sItem.tagA}] i [${sItem.tagB}] zwykle się wykluczają: przy kontynuacji AI spróbuje je pogodzić albo wybierze jeden kierunek.`);
+      }
+      parts.push('Kontynuować mimo sprzeczności, czy wrócić do edycji tagów? Bez Twojej decyzji nic nie wysyłam do AI.');
+      return parts.join(' ');
+    }
+
     // Wspólne wywołanie AI głównego toola: callGeminiWithFallback
     // (kolejność modeli, fallback 503/429/404, stop 401/403, pomijanie modelu po 429,
     //  klucz tylko w nagłówku x-goog-api-key, logi konsoli, licznik tokenów).
@@ -7738,7 +8430,8 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
       onProgress,
       onError,
       onSuccess,
-      buttonEl = null
+      buttonEl = null,
+      focusEl = null
     }) {
       const apiKey = String(document.getElementById('gemini-api-key')?.value ?? localStorage.getItem(GEMINI_API_KEY_STORAGE) ?? '').trim();
       if (!apiKey) {
@@ -7757,6 +8450,26 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
         return;
       }
 
+      // v3.71: sprzeczności tagów wykrywane PRZED zapytaniem do AI.
+      // Bez decyzji użytkownika (kontynuuj / wróć do edycji) brak zapytania.
+      const tagConflicts = detectStyleTagConflicts({ userDraft, existingExcluded, activeStyle });
+      if (tagConflicts.hard.length > 0 || tagConflicts.soft.length > 0) {
+        const decision = await showConfirmDialog({
+          title: 'Sprzeczne tagi stylu',
+          message: buildStyleConflictMessage(tagConflicts),
+          okLabel: 'Kontynuuj mimo sprzeczności',
+          cancelLabel: 'Wróć do edycji tagów',
+          danger: tagConflicts.hard.length > 0
+        });
+        if (decision !== true) {
+          showToast('Wrócono do edycji tagów — nie wysłano zapytania do AI.', 'info');
+          appendConsoleLog('INFO', 'Generowanie stylu wstrzymane: sprzeczne tagi, użytkownik wrócił do edycji (brak zapytania do AI).');
+          if (focusEl) focusEl.focus();
+          return;
+        }
+        appendConsoleLog('WARN', `Generowanie stylu mimo sprzeczności tagów (decyzja użytkownika): ${buildStyleConflictMessage(tagConflicts)}`);
+      }
+
       if (buttonEl) buttonEl.disabled = true;
 
       const safeLimit = Math.max(250, Math.min(MAIN_STYLE_MAX_CHARS, maxChars));
@@ -7769,11 +8482,12 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
         'Transform the user style notes (often written in square brackets like [symphonic nu metal, female vocal, no rap, no hiphop]) into a JSON object with THREE fields: "prompt", "excludedStyles", and "tldr".',
         'STRICT RULES:',
         '1. Return ONLY valid JSON with exact keys: {"prompt": "...", "excludedStyles": "...", "tldr": "..."}. No markdown, no explanations.',
-        `2. "prompt": English comma-separated musical style tags ordered by importance, starting with the lead genre/style and core defining traits (lead genre, subgenre, vocal timbre/gender, signature instruments, rhythm/tempo BPM, mood/production). DO NOT include any negative words or "no ..." tags (e.g., never write "no rap" or "no hiphop" in "prompt"). Keep your custom musical tags concise (<= ${availableCustomChars} characters) so the total length including the mandatory audio quality suffix ("${mandatoryQualityStr}") fits strictly within ${safeLimit} characters without cutting off lead genre traits.`,
-        '3. "excludedStyles": English comma-separated negative style tags constructed from TWO sources:',
-        '   a) Opposites and conflicting genres/traits of the lead musical style (for example, if the lead style is symphonic nu metal, exclude opposite genres/traits like: pop, dance, EDM, trap, country, lo-fi, acoustic ballads, unless explicitly requested by the user notes).',
+        `2. "prompt": English comma-separated musical style tags ordered by importance, starting with the lead genre/style and core defining traits (lead genre, subgenre, vocal timbre/gender, signature instruments, rhythm/tempo BPM, mood/production). DO NOT include any negative words or "no ..." tags (e.g., never write "no rap" or "no hiphop" in "prompt"). Keep your custom musical tags concise (<= ${availableCustomChars} characters) so the total length including the mandatory audio quality suffix ("${mandatoryQualityStr}") fits strictly within ${safeLimit} characters without cutting off lead genre traits. NEVER include in "prompt" anything the user excluded with a "no ..." constraint.`,
+        '3. "excludedStyles": English comma-separated negative tags that are the OPPOSITES of THIS specific generated style — derive them from the lead genre, vocal style and production you put in "prompt", never from one fixed genre list:',
+        '   a) Genres, vocal styles and sounds that contradict this style. Logic examples (not a list to copy): a folk rock / acoustic style excludes things like metal, nu metal, fry vocals, autotune, bright cymbals, metallic reverb, pop, EDM, trap; a metal / nu metal style must NEVER exclude metal, nu metal or fry vocals — it excludes only what truly contradicts metal (e.g. acoustic ballads, lo-fi, country, pop, dance).',
         '   b) Every constraint in the user notes starting with "no" (such as [no rap] [no hiphop] or [no autotune]), stripped of the word "no" (i.e., "rap, hiphop, autotune").',
-        `   (Note: The application will also append mandatory audio quality exclusions: ${mandatoryExcludedStr}.)`,
+        '   c) NEVER put in "excludedStyles" anything that appears in or matches "prompt" (same genre, vocal style, instrument or production trait) — excluded must not contradict the style itself.',
+        `   d) Do not add audio-quality exclusions (${mandatoryExcludedStr}) — the application appends those itself.`,
         '4. "tldr": Short, natural summary in ENGLISH (1–2 sentences) explaining what musical style this is, its atmosphere/mood, vocal type, and tempo (e.g. "Dark symphonic nu-metal blending heavy down-tuned guitars with sweeping orchestral arrangements. Driven by powerful female vocals and a mid-fast, dynamic tempo with punchy percussion.").',
         '5. Never use square brackets or newlines inside "prompt", "excludedStyles", or "tldr".'
       ].join('\n');
@@ -7784,15 +8498,21 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
           `Active reference style template ("${activeStyle.name}"): ${activeStyle.prompt}`,
           activeStyle.excludedStyles ? `Active reference excluded styles: ${activeStyle.excludedStyles}` : '',
           `User style notes / bracketed instructions: ${userDraft || '(expand and refine the active reference style)'}`,
-          existingExcluded ? `Existing excluded styles to preserve/refine: ${existingExcluded}` : '',
+          existingExcluded ? `Existing excluded styles (keep only those that still contradict the generated style; drop any that match the style): ${existingExcluded}` : '',
           'Use the active reference style as the sonic/mood baseline, UNLESS the user notes explicitly request a different lead genre, tempo, vocal, or mood—in which case prioritize the user notes and generate opposites for the user lead genre.'
         ].filter(Boolean).join('\n');
       } else {
         userPromptText = [
           'No active reference style is selected (operate without a reference mood template; derive everything from the user notes).',
           `User style notes / bracketed instructions: ${userDraft}`,
-          existingExcluded ? `Existing excluded styles to preserve/refine: ${existingExcluded}` : ''
+          existingExcluded ? `Existing excluded styles (keep only those that still contradict the generated style; drop any that match the style): ${existingExcluded}` : ''
         ].filter(Boolean).join('\n');
+      }
+
+      if (tagConflicts.hard.length > 0) {
+        const winningList = [...new Set(tagConflicts.hard.map(c => c.negative))].join(', ');
+        const losingList = [...new Set(tagConflicts.hard.map(c => c.positive))].join(', ');
+        userPromptText += `\nUser confirmed these exclusions win over conflicting style tags: exclude ${winningList}; do NOT put ${losingList} (or anything matching the exclusions) in "prompt" — those belong only in "excludedStyles".`;
       }
 
       let generatedRawText = '';
@@ -7842,13 +8562,49 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
         return;
       }
 
-      const finalPrompt = enforceMandatoryPromptQualityTags(rawPromptPart, safeLimit);
-
+      // v3.71: wykluczenia użytkownika ([no ...] oraz sprzeczności potwierdzone
+      // w dialogu) wygrywają z tagami stylu — sprzeczny tag wypada z promptu
+      // i trafia do excluded. Wygenerowane/istniejące excluded sprzeczne
+      // z finalnym stylem są usuwane w kodzie (walidacja, nie tylko prompt AI),
+      // duplikaty i twarde pozycje jakości ogarnia enforceMandatoryExcludedQualityTags.
       const userExplicitExclusions = extractBracketedExclusions(userDraft);
+      const winningExclusions = [...new Set([
+        ...userExplicitExclusions,
+        ...tagConflicts.hard.map(c => c.negative)
+      ])];
+      const promptTagsKept = rawPromptPart
+        .split(',')
+        .map(t => t.trim())
+        .filter(Boolean)
+        .filter(tag => !winningExclusions.some(ex => styleTermsConflictStrict(tag, ex)));
+      const finalPrompt = enforceMandatoryPromptQualityTags(promptTagsKept.join(', '), safeLimit);
+
+      const mandatoryQualityNorm = new Set(MANDATORY_AUDIO_QUALITY_TAGS.map(t => normalizeStyleTerm(t)));
+      const finalPromptTags = finalPrompt
+        .split(',')
+        .map(t => t.trim())
+        .filter(Boolean)
+        .filter(tag => !mandatoryQualityNorm.has(normalizeStyleTerm(tag)));
+      const confirmedExcludedNorm = new Set(tagConflicts.hard.map(c => normalizeStyleTerm(c.negative)));
+      const removedContradictoryExcluded = [];
+      const filterContradictoryExcluded = (entries, keepConfirmed) => entries.filter(entry => {
+        if (keepConfirmed && confirmedExcludedNorm.has(normalizeStyleTerm(entry))) return true;
+        const contradicts = finalPromptTags.some(tag => styleTermsConflictLoose(entry, tag));
+        if (contradicts) removedContradictoryExcluded.push(entry);
+        return !contradicts;
+      });
+      const aiExcludedEntries = filterContradictoryExcluded(
+        parseExcludedEntries(String(parsedResult.excludedStyles ?? '').replace(/[\[\]]+/g, '')), false);
+      const existingExcludedEntries = filterContradictoryExcluded(parseExcludedEntries(existingExcluded), true);
+      if (removedContradictoryExcluded.length > 0) {
+        appendConsoleLog('INFO', `Excluded styles: usunięto pozycje sprzeczne z wygenerowanym stylem: ${[...new Set(removedContradictoryExcluded)].join(', ')}.`);
+      }
+
       const rawExcludedCombined = [
         ...userExplicitExclusions,
-        parsedResult.excludedStyles,
-        existingExcluded
+        ...tagConflicts.hard.map(c => c.positive),
+        ...aiExcludedEntries,
+        ...existingExcludedEntries
       ]
         .filter(Boolean)
         .join(', ')
@@ -7938,6 +8694,7 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
         existingExcluded,
         maxChars: MAIN_STYLE_MAX_CHARS,
         buttonEl: btn,
+        focusEl: promptTa,
         onProgress: setFormAiProgress,
         onError: showFormAiError,
         onSuccess: ({ prompt: generatedPrompt, excludedStyles: generatedExcluded, tldr: generatedTldr }, usedModel) => {
@@ -8121,6 +8878,7 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
     function syncLyricsLockUI() {
       const insertBtn = document.getElementById('insert-lyrics-btn');
       const tailorBtn = document.getElementById('tailor-suno-prompt-btn');
+      const removeInstructionsBtn = document.getElementById('remove-lyrics-instructions-btn');
       const reTailorBtn = document.getElementById('re-tailor-lyrics-btn');
       const lockBtn = document.getElementById('toggle-lyrics-lock-btn');
       const statusText = document.getElementById('lyrics-lock-status-text');
@@ -8131,6 +8889,9 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
       }
       if (tailorBtn) {
         tailorBtn.disabled = Boolean(state.lyricsLocked);
+      }
+      if (removeInstructionsBtn) {
+        removeInstructionsBtn.disabled = Boolean(state.lyricsLocked);
       }
       if (reTailorBtn) {
         reTailorBtn.disabled = Boolean(state.lyricsLocked);
@@ -8213,6 +8974,74 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
       updateLyricsCharCounter();
       showToast(`Pobrano Lyrics ze źródła: ${sourceDesc} (${fetchedLyrics.length}/${LYRICS_TOTAL_MAX_CHARS} zn.).`, 'success');
       appendConsoleLog('INFO', `Insert Lyrics: wstawiono ${fetchedLyrics.length} znaków z ${sourceDesc} (${fetchedLyrics.length}/${LYRICS_TOTAL_MAX_CHARS}).`);
+    }
+
+    // v3.71: lokalne czyszczenie instrukcji Suno () z okna Lyrics (bez AI),
+    // np. przed ponownym Tailor. Linijki tekstu i sekcje [] bez zmian,
+    // linie tylko z instrukcją znikają bez łączenia linijek tekstu.
+    function countLyricsInstructions(rawText) {
+      return (String(rawText ?? '').match(/\([^()]*\)/g) || []).length;
+    }
+
+    function stripLyricsInstructions(rawText) {
+      const lines = String(rawText ?? '').split('\n');
+      const outLines = [];
+      let removed = 0;
+      for (const line of lines) {
+        const matches = line.match(/\([^()]*\)/g);
+        if (!matches) {
+          outLines.push(line);
+          continue;
+        }
+        removed += matches.length;
+        let cleaned = line.replace(/[ \t]*\([^()]*\)[ \t]*/g, (match, offset, whole) => {
+          const before = whole.slice(0, offset).replace(/\([^()]*\)/g, '');
+          const after = whole.slice(offset + match.length).replace(/\([^()]*\)/g, '');
+          return before.trim() && after.trim() ? ' ' : '';
+        });
+        cleaned = cleaned.replace(/(\S) {2,}(\S)/g, '$1 $2');
+        if (line.trimStart().startsWith('(')) {
+          cleaned = cleaned.replace(/^[ \t]+/, '');
+        }
+        cleaned = cleaned.replace(/[ \t]+$/, '');
+        if (cleaned.trim() === '') continue; // linia tylko z instrukcją — pusta linia posprzątana
+        outLines.push(cleaned);
+      }
+      const text = outLines.join('\n').replace(/^\n+/, '').replace(/\n+$/, '');
+      return { text, removed };
+    }
+
+    async function removeLyricsInstructions() {
+      if (state.lyricsLocked) {
+        showToast('Okno Lyrics jest zablokowane (Lock ON). Wyłącz Lock, aby usunąć instrukcje ().', 'info');
+        return;
+      }
+      const lyricsTa = document.getElementById('module4-lyrics-textarea');
+      const rawText = String(lyricsTa?.value ?? '');
+      const count = countLyricsInstructions(rawText);
+      if (count === 0) {
+        showToast('W oknie Lyrics nie ma instrukcji () do usunięcia.', 'info');
+        return;
+      }
+      const noun = count === 1 ? 'instrukcję' : (count >= 2 && count <= 4 ? 'instrukcje' : 'instrukcji');
+      const confirmed = await showConfirmDialog({
+        title: 'Usunąć instrukcje () z Lyrics?',
+        message: `Usunąć ${count} ${noun} Suno w nawiasach okrągłych () z okna Lyrics? Linijki tekstu i sekcje [] zostaną bez zmian. Potem możesz ponownie użyć „Tailor Suno Prompt”.`,
+        okLabel: 'Usuń instrukcje ()',
+        cancelLabel: 'Anuluj',
+        danger: true
+      });
+      if (!confirmed) return;
+      const { text, removed } = stripLyricsInstructions(rawText);
+      if (lyricsTa) {
+        lyricsTa.value = text;
+      }
+      state.pendingReTailorCandidate = '';
+      hideTailorLyricsError();
+      updateLyricsCharCounter();
+      const stats = calculateLyricsCharacterBudget(text);
+      showToast(`Usunięto ${removed} ${removed === 1 ? 'instrukcję' : 'instrukcji'} () z Lyrics — budżet na instrukcje: ${stats.instructionBudget} znaków. Możesz ponownie użyć „Tailor Suno Prompt”.`, 'success');
+      appendConsoleLog('INFO', `Usuń instrukcje (): usunięto ${removed} instrukcji z okna Lyrics (${rawText.length} -> ${text.length} znaków, budżet na instrukcje: ${stats.instructionBudget} znaków).`);
     }
 
     function setTailorLyricsProgress(visible, pct = 0, label = '') {
@@ -9285,6 +10114,7 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
       // Lyrics on demand + Tailor Suno Prompt + Re-Tailoring + Lock + Copy + 5000 char counter events
       document.getElementById('insert-lyrics-btn')?.addEventListener('click', insertLyricsOnDemand);
       document.getElementById('tailor-suno-prompt-btn')?.addEventListener('click', tailorSunoPromptInLyrics);
+      document.getElementById('remove-lyrics-instructions-btn')?.addEventListener('click', removeLyricsInstructions);
       document.getElementById('re-tailor-lyrics-btn')?.addEventListener('click', reTailorLyricsInSunoPrompt);
       document.getElementById('tailor-lyrics-error-close')?.addEventListener('click', () => {
         state.pendingReTailorCandidate = '';

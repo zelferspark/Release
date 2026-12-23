@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
-  <title>LyricSync Studio v3.82</title>
+  <title>LyricSync Studio v3.83</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -151,7 +151,7 @@
           <div>
             <div class="flex items-center gap-2 flex-wrap">
               <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white">LyricSync Studio</h1>
-              <span id="app-version-badge" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-lg bg-volt-500/15 text-volt-400 border border-volt-500/40">v3.82</span>
+              <span id="app-version-badge" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-lg bg-volt-500/15 text-volt-400 border border-volt-500/40">v3.83</span>
             </div>
             <p class="text-[11px] text-zinc-400">Synchronizacja audio, promptów wideo, okładek/scen AI oraz songwriting</p>
           </div>
@@ -1835,7 +1835,7 @@
   </div>
 
   <script>
-    const APP_VERSION = 'v3.82';
+    const APP_VERSION = 'v3.83';
 
     // v3.82: modale na mobile — tło zablokowane, modal dopasowany do
     // widocznego ekranu (klawiatura), aktywne pole podjeżdża w widok.
@@ -1926,6 +1926,8 @@
       visualStyle: 'Dark medieval fairytale cinematic animation, atmospheric volumetric lighting, vertical 9:16 framing, synced kinetic typography',
       artSongTitle: '',
       artSongDescription: '',
+      songDescriptionEssence: '',
+      songDescriptionEssenceSource: '',
       songLiteraryAnalysis: '',
       songAnalysisCollapsed: false,
       songDescriptionCollapsed: false,
@@ -3086,6 +3088,76 @@
       }
     }
 
+
+    // v3.83: esencja opisu utworu do promptu wideo. Generowana raz
+    // z zaakceptowanego opisu (Regenerate Prompt with AI) i zapisywana
+    // w projekcie razem z opisem źródłowym; ręczna edycja opisu sprawia,
+    // że esencja jest nieaktualna (źródło != bieżący opis) i prompt wideo
+    // używa przyciętego opisu do następnej regeneracji. Pełny opis nadal
+    // działa w module 2 i przy generowaniu scen.
+    const SONG_DESCRIPTION_ESSENCE_LIMIT = 550;
+
+    function trimTextAtSentence(text, limit) {
+      const clean = String(text || '').replace(/\s+/g, ' ').trim();
+      if (clean.length <= limit) return clean;
+      const cut = clean.slice(0, limit);
+      const sentenceEnd = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! '), cut.lastIndexOf('? '));
+      if (sentenceEnd >= limit * 0.5) return cut.slice(0, sentenceEnd + 1).trim();
+      const wordEnd = cut.lastIndexOf(' ');
+      return (wordEnd > 0 ? cut.slice(0, wordEnd) : cut).trim();
+    }
+
+    // Brak (aktualnej) esencji, np. stary projekt: początek sekcji
+    // Characters i World, bez Story progression, do limitu znaków.
+    function buildTrimmedSongDescriptionContext(description) {
+      const desc = String(description || '').trim();
+      if (!desc) return '';
+      if (desc.length <= SONG_DESCRIPTION_ESSENCE_LIMIT) return desc;
+      const sectionStart = (name) => {
+        const match = new RegExp(`(^|\\n)\\s*${name}\\s*:`, 'i').exec(desc);
+        return match ? match.index + match[0].length : -1;
+      };
+      const headings = ['Characters', 'World', 'Recurring symbolism', 'Story progression by section'];
+      const starts = headings.map(name => ({ name, at: sectionStart(name) })).filter(h => h.at >= 0);
+      const sectionText = (name) => {
+        const found = starts.find(h => h.name === name);
+        if (!found) return '';
+        const next = starts.filter(h => h.at > found.at).sort((a, b) => a.at - b.at)[0];
+        return desc.slice(found.at, next ? desc.lastIndexOf('\n', next.at) : desc.length).trim();
+      };
+      const characters = sectionText('Characters');
+      const world = sectionText('World');
+      if (!characters && !world) return trimTextAtSentence(desc, SONG_DESCRIPTION_ESSENCE_LIMIT);
+      const half = Math.floor(SONG_DESCRIPTION_ESSENCE_LIMIT / 2);
+      const parts = [];
+      if (characters) parts.push(`Characters: ${trimTextAtSentence(characters, half)}`);
+      if (world) parts.push(`World: ${trimTextAtSentence(world, SONG_DESCRIPTION_ESSENCE_LIMIT - parts.join(' ').length - 8)}`);
+      return parts.join(' ');
+    }
+
+    function getSongDescriptionEssenceForVideoPrompt() {
+      const desc = getSongDescription().trim();
+      if (!desc) return '';
+      const essence = String(state.songDescriptionEssence || '').trim();
+      const source = String(state.songDescriptionEssenceSource || '').trim();
+      if (essence && source === desc) return essence;
+      return buildTrimmedSongDescriptionContext(desc);
+    }
+
+    function validateSongDescriptionEssence(rawEssence) {
+      const essence = String(rawEssence || '').replace(/\s+/g, ' ').trim();
+      if (!essence) {
+        throw new Error('Pusta esencja opisu utworu w odpowiedzi AI. Poprzednie prompty scen i esencja zostają bez zmian.');
+      }
+      if (/story progression/i.test(essence)) {
+        throw new Error('Esencja opisu utworu zawiera sekcję Story progression. Poprzednie prompty scen i esencja zostają bez zmian.');
+      }
+      if (essence.length > SONG_DESCRIPTION_ESSENCE_LIMIT) {
+        throw new Error(`Esencja opisu utworu ma ${essence.length}/${SONG_DESCRIPTION_ESSENCE_LIMIT} znaków — ponad limit. Poprzednie prompty scen i esencja zostają bez zmian.`);
+      }
+      return essence;
+    }
+
     // v3.77: ostrzeżenie o braku opisu piosenki w module 2. Bez decyzji
     // użytkownika zwraca false: brak zapytania do AI i brak kopiowania.
     async function confirmMissingSongDescription(actionLabel) {
@@ -3267,6 +3339,8 @@
       // Reset Module 2 Art Cover & scenes
       state.artSongTitle = '';
       state.artSongDescription = '';
+      state.songDescriptionEssence = '';
+      state.songDescriptionEssenceSource = '';
       state.songLiteraryAnalysis = '';
       state.songAnalysisCollapsed = false;
       state.songDescriptionCollapsed = false;
@@ -3384,6 +3458,8 @@
         visualStyle: state.visualStyle,
         artSongTitle: state.artSongTitle,
         artSongDescription: state.artSongDescription,
+        songDescriptionEssence: state.songDescriptionEssence || '',
+        songDescriptionEssenceSource: state.songDescriptionEssenceSource || '',
         songLiteraryAnalysis: state.songLiteraryAnalysis || '',
         songAnalysisCollapsed: Boolean(state.songAnalysisCollapsed),
         songDescriptionCollapsed: Boolean(state.songDescriptionCollapsed),
@@ -3442,6 +3518,8 @@
             visualStyle: state.visualStyle,
             artSongTitle: state.artSongTitle,
             artSongDescription: state.artSongDescription,
+            songDescriptionEssence: state.songDescriptionEssence || '',
+            songDescriptionEssenceSource: state.songDescriptionEssenceSource || '',
             songLiteraryAnalysis: state.songLiteraryAnalysis || '',
             songAnalysisCollapsed: Boolean(state.songAnalysisCollapsed),
             songDescriptionCollapsed: Boolean(state.songDescriptionCollapsed),
@@ -4080,7 +4158,8 @@ RULES:
 6. Make each scene distinct from its neighbors: different framing, action and main visual element, following the timeline order.
 7. ${CAMERA_VARIETY_RULE}
 8. Keep the visual style and song description below. Keep graphic detail (e.g. blood) exactly as the context implies; do not soften it.
-9. Output ONLY a JSON array, one object per selected position, in the same order: [{"index": <position index>, "scene": "<2-3 sentences>"}]. Cover every selected position exactly once. No markdown, no commentary.
+9. Also write the essence of the song description above for the copied video prompt: 3-4 short English sentences, at most 550 characters, covering only the characters (exact appearance and costume, identical across the whole video), the world (places, colour palette, light) and recurring symbolism that can actually appear on screen. No story progression, no section-by-section plot, no ending.
+10. Output ONLY a JSON object: {"essence": "<song description essence>", "scenes": [{"index": <position index>, "scene": "<2-3 sentences>"}]}. Cover every selected position exactly once, in the same order. No markdown, no commentary.
 
 ${buildSongContextBlock(selectedIndices)}
 
@@ -4109,12 +4188,16 @@ ${JSON.stringify(positionsPayload, null, 2)}`;
         } catch (parseErr) {
           throw new Error('Nie udało się sparsować odpowiedzi AI jako JSON. Poprzednie prompty scen zostają bez zmian.');
         }
-        if (!Array.isArray(parsed)) {
-          throw new Error('Odpowiedź AI nie jest listą scen. Poprzednie prompty scen zostają bez zmian.');
+        // v3.83: odpowiedź to obiekt {essence, scenes}; stara lista scen
+        // bez esencji jest odrzucana jako częściowa, żeby esencja zawsze
+        // odświeżała się razem ze scenami.
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) || !Array.isArray(parsed.scenes)) {
+          throw new Error('Odpowiedź AI nie zawiera esencji opisu i listy scen. Poprzednie prompty scen i esencja zostają bez zmian.');
         }
+        const essence = validateSongDescriptionEssence(parsed.essence);
 
         const sceneByIndex = new Map();
-        for (const entry of parsed) {
+        for (const entry of parsed.scenes) {
           const idx = Number(entry?.index);
           const scene = String(entry?.scene || '').trim();
           if (Number.isInteger(idx) && scene && !sceneByIndex.has(idx)) {
@@ -4130,13 +4213,15 @@ ${JSON.stringify(positionsPayload, null, 2)}`;
           items[idx].shotEn = sceneByIndex.get(idx);
           items[idx].manualShotEn = false;
         }
+        state.songDescriptionEssence = essence;
+        state.songDescriptionEssenceSource = getSongDescription().trim();
         renderLyricsList();
         updateAllVideoPrompts();
         scheduleAutosave();
-        appendConsoleLog('INFO', `Regenerate Prompt with AI: odświeżono prompty scen ${selectedIndices.length} zaznaczonych pozycji i przebudowano prompt wideo.`);
+        appendConsoleLog('INFO', `Regenerate Prompt with AI (${APP_VERSION}): tekst został nadpisany — prompty scen ${selectedIndices.length} zaznaczonych pozycji nadpisane, esencja opisu utworu odświeżona (${essence.length} znaków), prompt wideo przebudowany.`);
         showToast(`Odświeżono prompt wideo dla ${selectedIndices.length} zaznaczonych pozycji.`, 'success');
       } catch (err) {
-        appendConsoleLog('ERROR', `Regenerate Prompt with AI: ${err.message || err}`);
+        appendConsoleLog('ERROR', `Regenerate Prompt with AI (${APP_VERSION}): ${err.message || err} Poprzedni tekst został bez zmian — nic nie nadpisano.`);
         showToast(err.message || 'Błąd regeneracji promptu wideo.', 'error');
       } finally {
         hideAiProgress(btnId);
@@ -4258,12 +4343,14 @@ ${JSON.stringify(positionsPayload, null, 2)}`;
 
     // v3.78: kontekst opisu piosenki zawsze w nagłówku promptu wideo,
     // bez przełączników i bez Art Covera / opisów kart scen.
+    // v3.83: do promptu wideo trafia esencja opisu (albo przycięty opis
+    // przy braku aktualnej esencji), nie pełny opis z modułu 2.
     function buildSongDescriptionContextBlock() {
       const songTitle = (document.getElementById('art-song-title')?.value ?? state?.artSongTitle ?? '').trim();
-      const songDesc = getSongDescription().trim();
+      const songDescEssence = getSongDescriptionEssenceForVideoPrompt();
       const lines = [];
       if (songTitle) lines.push(`Song title: ${songTitle}`);
-      if (songDesc) lines.push(`Song description: ${songDesc}`);
+      if (songDescEssence) lines.push(`Song description: ${songDescEssence}`);
       if (!lines.length) return '';
       return `Song context (continuity for every segment below):\n${lines.join('\n')}`;
     }
@@ -6642,6 +6729,8 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
         visualStyle: state.visualStyle,
         artSongTitle: state.artSongTitle,
         artSongDescription: state.artSongDescription,
+        songDescriptionEssence: state.songDescriptionEssence || '',
+        songDescriptionEssenceSource: state.songDescriptionEssenceSource || '',
         songLiteraryAnalysis: state.songLiteraryAnalysis || '',
         songAnalysisCollapsed: Boolean(state.songAnalysisCollapsed),
         songDescriptionCollapsed: Boolean(state.songDescriptionCollapsed),
@@ -6749,6 +6838,10 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
         state.artSongDescription = (typeof data.artSongDescription === 'string' && data.artSongDescription.trim())
           ? data.artSongDescription
           : rawModule5Description;
+        state.songDescriptionEssence = typeof data.songDescriptionEssence === 'string'
+          ? data.songDescriptionEssence : '';
+        state.songDescriptionEssenceSource = typeof data.songDescriptionEssenceSource === 'string'
+          ? data.songDescriptionEssenceSource : '';
         state.songLiteraryAnalysis = typeof data.songLiteraryAnalysis === 'string'
           ? data.songLiteraryAnalysis : '';
         // v3.80: stare projekty bez pól zwinięcia/Caption wczytują się

@@ -1,53 +1,85 @@
 <!DOCTYPE html>
 <html lang="pl" class="dark">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>LyricSync Studio v3.80</title>
-</head>
-<body class="bg-ink-950 text-zinc-100 font-sans antialiased min-h-screen selection:bg-volt-500 selection:text-ink-950">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script src="https://cdn.tailwindcss.com"></script>
-<script>
-  tailwind.config = {
-    darkMode: 'class',
-    theme: {
-      extend: {
-        fontFamily: {
-          sans: ['Inter', 'sans-serif'],
-          mono: ['JetBrains Mono', 'monospace']
-        },
-        colors: {
-          ink: {
-            950: '#09090b',
-            900: '#111115',
-            850: '#16161c',
-            800: '#1e1e26',
-            700: '#2c2c38'
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LyricSync Studio v3.81</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
           },
-          volt: {
-            400: '#d9f99d',
-            500: '#bef264'
+          colors: {
+            ink: {
+              950: '#09090b',
+              900: '#111115',
+              850: '#16161c',
+              800: '#1e1e26',
+              700: '#2c2c38'
+            },
+            volt: {
+              400: '#d9f99d',
+              500: '#bef264'
+            },
+            cyanpop: {
+              400: '#22d3ee',
+              500: '#06b6d4'
+            },
+            rosepop: {
+              400: '#fb7185',
+              500: '#f43f5e'
+            }
           },
-          cyanpop: {
-            400: '#22d3ee',
-            500: '#06b6d4'
-          },
-          rosepop: {
-            400: '#fb7185',
-            500: '#f43f5e'
+          boxShadow: {
+            comic: '0 4px 20px -2px rgba(190, 242, 100, 0.25)',
+            'comic-sm': '0 2px 12px -2px rgba(190, 242, 100, 0.22)'
           }
-        },
-        boxShadow: {
-          comic: '0 4px 20px -2px rgba(190, 242, 100, 0.25)',
-          'comic-sm': '0 2px 12px -2px rgba(190, 242, 100, 0.22)'
         }
       }
+    };
+  </script>
+  <style>
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #111115; }
+    ::-webkit-scrollbar-thumb { background: #2c2c38; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3f3f52; }
+
+    .m3-sync-font {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      line-height: 24px;
     }
-  };
-</script>
+    .m3-ruled-lines {
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 23px,
+        rgba(44, 44, 56, 0.45) 23px,
+        rgba(44, 44, 56, 0.45) 24px
+      );
+      background-size: 100% 24px;
+      background-attachment: local;
+    }
+    .m3-gutter-row {
+      height: 24px;
+      line-height: 24px;
+      text-align: right;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  </style>
+</head>
+<body class="bg-ink-950 text-zinc-100 font-sans antialiased min-h-screen selection:bg-volt-500 selection:text-ink-950">
+
   <!-- Toast Notification Container -->
   <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
@@ -68,7 +100,7 @@
           <div>
             <div class="flex items-center gap-2 flex-wrap">
               <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white">LyricSync Studio</h1>
-              <span id="app-version-badge" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-lg bg-volt-500/15 text-volt-400 border border-volt-500/40">v3.80</span>
+              <span id="app-version-badge" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-lg bg-volt-500/15 text-volt-400 border border-volt-500/40">v3.81</span>
             </div>
             <p class="text-[11px] text-zinc-400">Synchronizacja audio, promptów wideo, okładek/scen AI oraz songwriting</p>
           </div>
@@ -356,12 +388,16 @@
             <div>
               <div class="flex items-center justify-between mb-1.5">
                 <label for="reference-lyrics" class="text-xs font-semibold text-zinc-300">
-                  Tekst utworu (Lyrics) <span class="text-zinc-500 font-normal">(Współdzielony z Modułem 2 i 3)</span>
+                  Tekst utworu (Lyrics) <span class="text-zinc-500 font-normal">(Inject Lyrics z modułu 3: PL albo EN)</span>
                 </label>
                 <div class="flex items-center gap-2">
+                  <button id="inject-lyrics-module1-btn" type="button" title="Inject Lyrics: wybierz tekst PL albo EN z modułu 3"
+                    class="text-[11px] font-mono px-2 py-0.5 rounded bg-volt-500 hover:bg-volt-400 text-ink-950 font-bold border border-volt-400 transition cursor-pointer">
+                    Inject Lyrics
+                  </button>
                   <button id="split-lines-local-btn" type="button" title="Podziel tekst na ponumerowane wersy bez zużycia tokenów AI"
                     class="text-[11px] font-mono px-2 py-0.5 rounded bg-ink-800 hover:bg-ink-700 text-volt-400 border border-ink-700 transition cursor-pointer">
-                    Rozbij lokalnie (0 tok.)
+                    Inject Lyrics + Rozbij (0 tok.)
                   </button>
                   <button id="clear-ref-btn" type="button" class="text-[11px] text-zinc-400 hover:text-rose-400 transition cursor-pointer">
                     Wyczyść
@@ -369,7 +405,7 @@
                 </div>
               </div>
               <textarea id="reference-lyrics" rows="6"
-                placeholder="Wklej tekst utworu (zsynchronizowany automatycznie z Modułem 2 i Modułem 3)..."
+                placeholder="Kliknij Inject Lyrics i wybierz PL albo EN z modułu 3, albo wklej tekst ręcznie..."
                 class="w-full bg-ink-950 border border-ink-700 focus:border-cyanpop-400 rounded-xl p-3 text-xs sm:text-sm text-zinc-200 placeholder-zinc-600 focus:outline-none resize-none leading-relaxed"></textarea>
             </div>
 
@@ -612,11 +648,17 @@
           </div>
 
           <div>
-            <label for="art-reference-lyrics" class="block text-xs font-semibold text-zinc-300 mb-1">
-              Tekst utworu (Lyrics — zsynchronizowany z Modułem 1 i 3)
-            </label>
+            <div class="flex items-center justify-between mb-1">
+              <label for="art-reference-lyrics" class="block text-xs font-semibold text-zinc-300">
+                Tekst utworu (Lyrics — Inject Lyrics z modułu 3: PL albo EN)
+              </label>
+              <button id="inject-lyrics-module2-btn" type="button" title="Inject Lyrics: wybierz tekst PL albo EN z modułu 3"
+                class="text-[11px] font-mono px-2 py-0.5 rounded bg-volt-500 hover:bg-volt-400 text-ink-950 font-bold border border-volt-400 transition cursor-pointer">
+                Inject Lyrics
+              </button>
+            </div>
             <textarea id="art-reference-lyrics" rows="4"
-              placeholder="Wklej tekst utworu..."
+              placeholder="Kliknij Inject Lyrics i wybierz PL albo EN z modułu 3, albo wklej tekst ręcznie..."
               class="w-full bg-ink-950 border border-ink-700 focus:border-rosepop-400 rounded-xl p-3 text-xs text-zinc-200 focus:outline-none resize-none"></textarea>
           </div>
 
@@ -817,13 +859,13 @@
               <span class="w-2 h-2 rounded-full bg-cyanpop-400"></span>
               Multi-Scene Visual References (Karty scen 9:16 + Vision AI)
             </h3>
-            <p class="text-xs text-zinc-400 mt-0.5">Karty scen generują się automatycznie na podstawie wersów w tekście — wczytaj kadr i wygeneruj opis Vision AI</p>
+            <p class="text-xs text-zinc-400 mt-0.5">Karty scen synchronizuj przyciskiem Inject Lyrics + Synchronizuj z wersami — wczytaj kadr i wygeneruj opis Vision AI</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <span id="on-air-counter" class="text-[11px] font-mono font-bold px-2.5 py-2 rounded-xl bg-ink-800 text-zinc-400 border border-ink-700" title="Sceny oznaczone On Air (poszły na platformy)">On Air: 0/0</span>
             <button id="sync-scene-refs-btn" type="button" title="Zsynchronizuj karty scen 1:1 z aktualną liczbą wersów w tekście"
               class="text-xs font-semibold px-3 py-2 rounded-xl bg-ink-800 hover:bg-ink-700 text-cyanpop-400 border border-cyanpop-400/40 transition cursor-pointer">
-              ↻ Synchronizuj z wersami
+              ↻ Inject Lyrics + Synchronizuj z wersami
             </button>
             <button id="add-scene-ref-btn" type="button"
               class="text-xs font-bold px-3.5 py-2 rounded-xl bg-volt-500 hover:bg-volt-400 text-ink-950 transition cursor-pointer">
@@ -860,15 +902,18 @@
       </div>
 
       <!-- Main Songwriter Workspace -->
-      <!-- v3.79: edytor na górze; pod nim słownik i ocena w dwóch kolumnach;
-           tłumaczenie EN pod nimi w formie okna Lyrics. -->
+      <!-- v3.81: PL | EN obok siebie (wąski ekran: EN pod PL);
+           pod parą słownik i ocena w dwóch kolumnach. -->
       <div id="m3-workspace-grid" class="space-y-6">
-        <!-- v3.79: edytor na górze, pełna szerokość -->
+        <!-- v3.81: para PL | EN obok siebie na szerokim ekranie, EN pod PL na wąskim;
+             słownik i ocena pod parą PL/EN w dwóch kolumnach. -->
+        <div id="m3-pl-en-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+        <!-- v3.81: okno PL -->
         <div class="w-full bg-ink-900 border border-ink-700 rounded-2xl p-4 sm:p-6 space-y-4 shadow-xl">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h2 class="text-sm font-bold uppercase tracking-wider text-zinc-300 flex items-center gap-2">
               <span class="w-2 h-2 rounded-full bg-volt-400"></span>
-              Edytor tekstu, sekcje i licznik sylab / akcentów
+              Edytor tekstu, sekcje i licznik sylab / akcentów — Tekst utworu PL
             </h2>
             <select id="m3-lang-select" aria-label="Język analizy sylab" class="bg-ink-950 border border-ink-700 rounded-lg px-2.5 py-1 text-xs font-mono text-zinc-200">
               <option value="pl" selected>Polski (sylaby + akcent)</option>
@@ -896,7 +941,7 @@
                 <span class="text-[10px] font-mono uppercase text-volt-400 font-semibold">Sylaby / Akcent</span>
               </div>
               <div class="flex-1 pl-3 border-l border-ink-800">
-                <label for="m3-lyrics-textarea" class="block text-[10px] font-mono uppercase text-zinc-500">Tekst utworu (zsynchronizowany)</label>
+                <label for="m3-lyrics-textarea" class="block text-[10px] font-mono uppercase text-zinc-500">Tekst utworu PL</label>
               </div>
             </div>
 
@@ -906,7 +951,7 @@
 
               <div class="flex-1 pl-3 border-l border-ink-800 flex">
                 <textarea id="m3-lyrics-textarea" wrap="off"
-                  placeholder="Pisz lub edytuj tekst utworu..."
+                  placeholder="Pisz lub edytuj tekst utworu PL..."
                   class="w-full h-full bg-transparent m3-sync-font m3-ruled-lines text-zinc-100 placeholder-zinc-600 focus:outline-none resize-none overflow-y-auto overflow-x-auto whitespace-pre p-0 m-0 border-0"></textarea>
               </div>
             </div>
@@ -946,6 +991,34 @@
             </div>
           </div>
         </div>
+          <!-- Faithful 1:1 EN Translation -->
+          <div class="bg-ink-900 border border-ink-700 rounded-2xl p-4 sm:p-5 space-y-2.5 shadow-xl">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-volt-400">Wierne tłumaczenie 1:1 (EN)</h3>
+              <button id="m3-copy-en-btn" type="button" class="text-[11px] font-mono text-zinc-400 hover:text-volt-400 cursor-pointer">Kopiuj EN</button>
+            </div>
+            <!-- v3.79: tłumaczenie EN w formie okna Lyrics (rynna sylab + linie) -->
+            <div class="bg-ink-950 border border-ink-700 rounded-2xl p-3">
+              <div class="flex items-center border-b border-ink-800 pb-1.5 mb-2">
+                <div class="w-40 sm:w-48 shrink-0 pr-3 text-right">
+                  <span class="text-[10px] font-mono uppercase text-volt-400 font-semibold">Sylaby / Akcent</span>
+                </div>
+                <div class="flex-1 pl-3 border-l border-ink-800">
+                  <label for="m3-en-translation-output" class="block text-[10px] font-mono uppercase text-zinc-500">Tekst utworu EN (1:1)</label>
+                </div>
+              </div>
+              <div class="flex items-stretch h-[360px] overflow-hidden">
+                <div id="m3-en-syllable-mirror"
+                  class="w-40 sm:w-48 shrink-0 pr-3 m3-sync-font m3-ruled-lines text-zinc-400 overflow-hidden select-none"></div>
+                <div class="flex-1 pl-3 border-l border-ink-800 flex">
+                  <textarea id="m3-en-translation-output" wrap="off" readonly
+                    placeholder="Tutaj pojawi się wierne tłumaczenie utworu 1:1 na język angielski..."
+                    class="w-full h-full bg-transparent m3-sync-font m3-ruled-lines text-zinc-100 placeholder-zinc-600 focus:outline-none resize-none overflow-y-auto overflow-x-auto whitespace-pre p-0 m-0 border-0"></textarea>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
         <!-- v3.79: słownik rymów i ocena redaktorska jako dwie kolumny -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
           <!-- AI Rhyme Dictionary -->
@@ -980,33 +1053,6 @@
             </div>
           </div>
         </div>
-          <!-- Faithful 1:1 EN Translation -->
-          <div class="bg-ink-900 border border-ink-700 rounded-2xl p-4 sm:p-5 space-y-2.5 shadow-xl">
-            <div class="flex items-center justify-between">
-              <h3 class="text-xs font-bold uppercase tracking-wider text-volt-400">Wierne tłumaczenie 1:1 (EN)</h3>
-              <button id="m3-copy-en-btn" type="button" class="text-[11px] font-mono text-zinc-400 hover:text-volt-400 cursor-pointer">Kopiuj EN</button>
-            </div>
-            <!-- v3.79: tłumaczenie EN w formie okna Lyrics (rynna sylab + linie) -->
-            <div class="bg-ink-950 border border-ink-700 rounded-2xl p-3">
-              <div class="flex items-center border-b border-ink-800 pb-1.5 mb-2">
-                <div class="w-40 sm:w-48 shrink-0 pr-3 text-right">
-                  <span class="text-[10px] font-mono uppercase text-volt-400 font-semibold">Sylaby / Akcent</span>
-                </div>
-                <div class="flex-1 pl-3 border-l border-ink-800">
-                  <label for="m3-en-translation-output" class="block text-[10px] font-mono uppercase text-zinc-500">Tłumaczenie EN (1:1)</label>
-                </div>
-              </div>
-              <div class="flex items-stretch h-[360px] overflow-hidden">
-                <div id="m3-en-syllable-mirror"
-                  class="w-40 sm:w-48 shrink-0 pr-3 m3-sync-font m3-ruled-lines text-zinc-400 overflow-hidden select-none"></div>
-                <div class="flex-1 pl-3 border-l border-ink-800 flex">
-                  <textarea id="m3-en-translation-output" wrap="off" readonly
-                    placeholder="Tutaj pojawi się wierne tłumaczenie utworu 1:1 na język angielski..."
-                    class="w-full h-full bg-transparent m3-sync-font m3-ruled-lines text-zinc-100 placeholder-zinc-600 focus:outline-none resize-none overflow-y-auto overflow-x-auto whitespace-pre p-0 m-0 border-0"></textarea>
-                </div>
-              </div>
-            </div>
-          </div>
       </div>
     </div>
 
@@ -1142,7 +1188,7 @@
         </section>
 
         <!-- =================================================================== -->
-        <!-- OKNO LYRICS NA ŻĄDANIE (Insert Lyrics + Tailor Suno Prompt + Lock + Kopiuj + Limit 5000) -->
+        <!-- OKNO LYRICS NA ŻĄDANIE (Inject Lyrics + Tailor Suno Prompt + Lock + Kopiuj + Limit 5000) -->
         <!-- =================================================================== -->
         <section id="lyrics-on-demand-panel" class="bg-ink-900 border border-ink-700 rounded-2xl p-4 sm:p-5 shadow-xl space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-ink-800 pb-2.5">
@@ -1152,14 +1198,14 @@
                 <span>Lyrics (Tekst piosenki dla Suno)</span>
               </h2>
               <p class="text-[11px] font-mono text-zinc-400 mt-0.5">
-                Źródło: Moduł 3 (1:1 EN) / <code class="text-zinc-300">lyricsync_lyrics_text</code> • Limit: 5000 zn.
+                Źródło: Inject Lyrics z modułu 3 (PL albo EN) / <code class="text-zinc-300">lyricsync_lyrics_text</code> • Limit: 5000 zn.
               </p>
             </div>
 
             <div class="flex flex-wrap items-center gap-1.5">
               <button id="insert-lyrics-btn" type="button"
                 class="text-xs font-extrabold px-2.5 py-1.5 rounded-xl bg-cyanpop-400 hover:bg-cyanpop-500 text-ink-950 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
-                Insert Lyrics
+                Inject Lyrics
               </button>
               <button id="tailor-suno-prompt-btn" type="button"
                 class="text-xs font-extrabold px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-cyanpop-500 to-volt-500 hover:from-cyanpop-400 hover:to-volt-400 text-ink-950 transition shadow-comic-sm cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
@@ -1210,7 +1256,7 @@
 
 
           <textarea id="module4-lyrics-textarea" rows="10"
-            placeholder="Kliknij „Insert Lyrics” i wybierz PL (tekst z edytora modułu 3) albo ENG (wierne tłumaczenie 1:1)..."
+            placeholder="Kliknij „Inject Lyrics” i wybierz PL (Tekst utworu PL) albo EN (wierne tłumaczenie 1:1)..."
             class="w-full bg-ink-950 border border-ink-700 focus:border-cyanpop-400 rounded-xl p-3 font-mono text-xs text-zinc-100 placeholder-zinc-600 focus:outline-none resize-y leading-relaxed transition"></textarea>
 
           <p id="lyrics-limit-warning" class="hidden text-[11px] font-mono text-rosepop-400 bg-rose-950/70 border border-rose-500/50 rounded-xl px-3 py-2">
@@ -1443,10 +1489,10 @@
           <div>
             <div class="flex items-center justify-between mb-1">
               <label for="m5-fragment" class="text-xs font-semibold text-zinc-300">Fragment tekstu <span id="m5-fragment-source" class="text-zinc-500 font-normal"></span></label>
-              <button id="m5-refresh-fragment-btn" type="button" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-ink-800 hover:bg-ink-700 text-violet-300 border border-violet-400/40 cursor-pointer">Odśwież z zaznaczenia</button>
+              <button id="m5-refresh-fragment-btn" type="button" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-ink-800 hover:bg-ink-700 text-violet-300 border border-violet-400/40 cursor-pointer">Inject Lyrics</button>
             </div>
-            <textarea id="m5-fragment" rows="4" placeholder="Zaznacz pozycje checkboxem w module 1, fragment zaciągnie się automatycznie. Możesz też edytować ręcznie." class="w-full bg-ink-950 border border-ink-700 focus:border-violet-400 rounded-xl p-2.5 text-xs text-zinc-200 placeholder-zinc-600 focus:outline-none resize-y leading-relaxed"></textarea>
-            <p class="text-[11px] text-zinc-500 mt-1">Fragment pochodzi z pozycji z odhaczonym checkboxem w module 1, w kolejności. Format publikacji: 4 linijki.</p>
+            <textarea id="m5-fragment" rows="4" placeholder="Zaznacz pozycje checkboxem w module 1 i kliknij Inject Lyrics (wybór PL albo EN). Możesz też edytować ręcznie." class="w-full bg-ink-950 border border-ink-700 focus:border-violet-400 rounded-xl p-2.5 text-xs text-zinc-200 placeholder-zinc-600 focus:outline-none resize-y leading-relaxed"></textarea>
+            <p class="text-[11px] text-zinc-500 mt-1">Fragment wstrzykujesz przyciskiem Inject Lyrics z pozycji z odhaczonym checkboxem w module 1, w kolejności. Format publikacji: 4 linijki.</p>
           </div>
 
           <div class="border-t border-ink-800 pt-3 space-y-3">
@@ -1719,7 +1765,7 @@
         <h3 class="text-sm sm:text-base font-extrabold text-white">Który tekst zaciągnąć?</h3>
         <button id="lyrics-language-close-btn" type="button" class="text-zinc-400 hover:text-white text-lg leading-none cursor-pointer">✕</button>
       </div>
-      <p id="lyrics-language-message" class="text-xs sm:text-sm text-zinc-200 leading-relaxed">PL to tekst z edytora modułu 3, ENG to wierne tłumaczenie 1:1 (EN).</p>
+      <p id="lyrics-language-message" class="text-xs sm:text-sm text-zinc-200 leading-relaxed">PL to Tekst utworu PL z modułu 3, EN to wierne tłumaczenie 1:1 (EN).</p>
       <div class="flex items-center justify-end gap-2 pt-2 border-t border-ink-800">
         <button id="lyrics-language-cancel-btn" type="button"
           class="text-xs font-semibold px-3.5 py-2 rounded-xl bg-ink-800 hover:bg-ink-700 text-zinc-300 border border-ink-700 transition cursor-pointer">
@@ -1736,41 +1782,9 @@
       </div>
     </div>
   </div>
-<style>
 
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #111115; }
-    ::-webkit-scrollbar-thumb { background: #2c2c38; border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #3f3f52; }
-
-    .m3-sync-font {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 12px;
-      line-height: 24px;
-    }
-    .m3-ruled-lines {
-      background-image: repeating-linear-gradient(
-        to bottom,
-        transparent 0px,
-        transparent 23px,
-        rgba(44, 44, 56, 0.45) 23px,
-        rgba(44, 44, 56, 0.45) 24px
-      );
-      background-size: 100% 24px;
-      background-attachment: local;
-    }
-    .m3-gutter-row {
-      height: 24px;
-      line-height: 24px;
-      text-align: right;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-  
-</style>
-<script>
-    const APP_VERSION = 'v3.80';
+  <script>
+    const APP_VERSION = 'v3.81';
     const DEFAULT_STYLES_FILE_NAME = 'suno_styles_library.json';
     const API_KEY_STORAGE_KEY = 'lyricsync_gemini_api_key';
     const LEGACY_API_KEY_STORAGE_KEYS = ['lyricsync_gemini_api_key_v321', 'lyricsync_gemini_api_key_v1'];
@@ -1796,6 +1810,8 @@
       activeTab: 1,
       projectName: '',
       sharedLyricsText: '',
+      module1LyricsText: '',
+      module2LyricsText: '',
       lyrics: [],
       exportFormat: 'range',
       visualStyle: 'Dark medieval fairytale cinematic animation, atmospheric volumetric lighting, vertical 9:16 framing, synced kinetic typography',
@@ -1976,7 +1992,7 @@
       });
     }
 
-    // v3.79: wybór języka tekstu przy zaciąganiu (PL z edytora modułu 3
+    // v3.81: Inject Lyrics — wybór języka tekstu przy zaciąganiu (PL z okna Tekst utworu PL
     // albo ENG z wiernego tłumaczenia 1:1). Dialog pamięta ostatni wybór
     // jako domyślny (podświetlenie + fokus), ale zawsze pyta. Brak wyboru
     // (Anuluj / ✕) zwraca null i nic nie jest zaciągane.
@@ -1997,7 +2013,7 @@
         const closeBtn = document.getElementById('lyrics-language-close-btn');
         if (!modal || !plBtn || !engBtn || !cancelBtn || !closeBtn) { resolve(null); return; }
         if (msgEl) {
-          msgEl.textContent = `${actionLabel ? actionLabel + ': ' : ''}PL to tekst z edytora modułu 3, ENG to wierne tłumaczenie 1:1 (EN).`;
+          msgEl.textContent = `${actionLabel ? actionLabel + ': ' : ''}PL to Tekst utworu PL z modułu 3, EN to wierne tłumaczenie 1:1 (EN).`;
         }
         const last = lastLyricsLanguageChoice();
         const activeCls = 'text-xs font-bold px-4 py-2 rounded-xl bg-volt-500 hover:bg-volt-400 text-ink-950 transition cursor-pointer';
@@ -2030,7 +2046,7 @@
       if (lang === 'pl') {
         return {
           text: (document.getElementById('m3-lyrics-textarea')?.value || state.sharedLyricsText || '').trim(),
-          sourceDesc: 'Moduł 3: tekst z edytora (PL)'
+          sourceDesc: 'Moduł 3: Tekst utworu PL'
         };
       }
       return {
@@ -2045,8 +2061,8 @@
       const { text, sourceDesc } = songLyricsByLanguage(lang);
       if (!text) {
         showToast(lang === 'pl'
-          ? 'Brak tekstu PL w edytorze modułu 3. Wpisz tekst i spróbuj ponownie — nic nie nadpisano.'
-          : 'Brak tłumaczenia ENG w module 3. Wygeneruj tłumaczenie 1:1 (EN) i spróbuj ponownie — nic nie nadpisano.', 'info');
+          ? 'Brak tekstu PL w oknie Tekst utworu PL (moduł 3). Wpisz tekst i spróbuj ponownie — nic nie nadpisano.'
+          : 'Brak tłumaczenia EN w module 3. Wygeneruj tłumaczenie 1:1 (EN) i spróbuj ponownie — nic nie nadpisano.', 'info');
         return null;
       }
       return { lang, text, sourceDesc };
@@ -2803,16 +2819,15 @@
       }
     }
 
+    // v3.81: okno PL modułu 3 jest jedynym źródłem polskiego oryginału.
+    // Pola lyrics modułów 1 i 2 NIE synchronizują się automatycznie —
+    // wypełnia je wyłącznie jawny przycisk Inject Lyrics (wybór PL/EN)
+    // albo ręczne wklejenie, więc wstrzyknięty EN nie nadpisuje oryginału PL.
     function syncLyricsTextareas(newText) {
       const value = String(newText ?? '');
       state.sharedLyricsText = value;
 
-      const refEl = document.getElementById('reference-lyrics');
-      const artEl = document.getElementById('art-reference-lyrics');
       const m3El = document.getElementById('m3-lyrics-textarea');
-
-      if (refEl && refEl.value !== value) refEl.value = value;
-      if (artEl && artEl.value !== value) artEl.value = value;
       if (m3El && m3El.value !== value) m3El.value = value;
 
       if (typeof renderM3SyllableMirror === 'function') {
@@ -2830,6 +2845,30 @@
       }
     }
 
+
+    // v3.81: Inject Lyrics do pola lyrics modułu 1 albo 2. Dialog pyta
+    // PL czy EN zawsze; brak wyboru albo pusty tekst = brak nadpisania.
+    async function injectLyricsIntoModuleField(moduleNum) {
+      const isModule1 = moduleNum === 1;
+      const fetched = await fetchSongLyricsWithLanguageChoice(
+        isModule1 ? 'Inject Lyrics (moduł 1)' : 'Inject Lyrics (moduł 2)');
+      if (!fetched) return;
+      const fieldId = isModule1 ? 'reference-lyrics' : 'art-reference-lyrics';
+      const el = document.getElementById(fieldId);
+      if (el) el.value = fetched.text;
+      if (isModule1) state.module1LyricsText = fetched.text;
+      else state.module2LyricsText = fetched.text;
+      if (!isModule1 && typeof getSceneSectionsForRefs === 'function' && typeof renderSceneRefsGrid === 'function') {
+        const sectionSignature = getSceneSectionsForRefs(state.sceneRefs).join('|');
+        if (sectionSignature !== lastSceneSectionSignature) {
+          lastSceneSectionSignature = sectionSignature;
+          renderSceneRefsGrid();
+        }
+      }
+      scheduleAutosave();
+      appendConsoleLog('INFO', `Inject Lyrics: wstrzyknięto ${fetched.lang.toUpperCase()} do modułu ${moduleNum} ze źródła: ${fetched.sourceDesc}.`);
+      showToast(`Inject Lyrics: wstrzyknięto ${fetched.lang.toUpperCase()} do modułu ${moduleNum}.`, 'success');
+    }
 
     // =========================================================================
     // PODSTAWOWY PROMPT ART SCENY BEZ TYTUŁU + PODMIANA PLACEHOLDERA "TITLE"
@@ -2965,7 +3004,7 @@
     function buildFullLyricsContext(markedIndices) {
       const marked = new Set(Array.isArray(markedIndices) ? markedIndices : []);
       const items = Array.isArray(state.lyrics) ? state.lyrics : [];
-      const structureTags = String(state.sharedLyricsText || '').match(/\[[^\]\n]+\]/g) || [];
+      const structureTags = String(state.module1LyricsText || '').match(/\[[^\]\n]+\]/g) || [];
       const lines = items.map((item, idx) => {
         const text = String(item?.text || '').trim() || '(instrumental / visual transition)';
         const label = `#${String(idx + 1).padStart(2, '0')}`;
@@ -3140,6 +3179,8 @@
 
       // Reset Module 3 lyrics, translation & status
       state.sharedLyricsText = '';
+      state.module1LyricsText = '';
+      state.module2LyricsText = '';
       const refEl = document.getElementById('reference-lyrics');
       const artEl = document.getElementById('art-reference-lyrics');
       const m3El = document.getElementById('m3-lyrics-textarea');
@@ -3227,6 +3268,8 @@
         appVersion: APP_VERSION,
         projectName: state.projectName,
         sharedLyricsText: state.sharedLyricsText,
+        module1LyricsText: state.module1LyricsText || '',
+        module2LyricsText: state.module2LyricsText || '',
         lyrics: state.lyrics,
         exportFormat: state.exportFormat,
         visualStyle: state.visualStyle,
@@ -3273,6 +3316,8 @@
             appVersion: APP_VERSION,
             projectName: state.projectName,
             sharedLyricsText: state.sharedLyricsText,
+        module1LyricsText: state.module1LyricsText || '',
+        module2LyricsText: state.module2LyricsText || '',
             lyrics: (Array.isArray(state.lyrics) ? state.lyrics : []).map(l => ({
               id: l.id,
               startSec: l.startSec,
@@ -3560,7 +3605,7 @@
 
     async function splitLyricsLocally() {
       // v3.79: pytanie PL czy ENG przed zaciągnięciem wersów do pozycji.
-      const fetched = await fetchSongLyricsWithLanguageChoice('Rozdziel wersy');
+      const fetched = await fetchSongLyricsWithLanguageChoice('Inject Lyrics + Rozbij wersy');
       if (!fetched) return;
       const raw = fetched.text;
       const lines = raw
@@ -4364,9 +4409,8 @@ ${JSON.stringify(positionsPayload, null, 2)}`;
       if (lyricsArr[index] && String(lyricsArr[index].text || '').trim()) {
         return String(lyricsArr[index].text).trim();
       }
-      const rawLines = (document.getElementById('m3-lyrics-textarea')?.value ??
-        document.getElementById('reference-lyrics')?.value ??
-        state.sharedLyricsText ??
+      const rawLines = (document.getElementById('art-reference-lyrics')?.value ??
+        state.module2LyricsText ??
         '')
         .split(/\r?\n/)
         .map(l => l.trim())
@@ -4382,9 +4426,8 @@ ${JSON.stringify(positionsPayload, null, 2)}`;
     }
 
     function syncSceneRefsWithLyrics({ silent = false, sourceText = null } = {}) {
-      const rawLines = (sourceText ?? document.getElementById('m3-lyrics-textarea')?.value ??
-        document.getElementById('reference-lyrics')?.value ??
-        state.sharedLyricsText ??
+      const rawLines = (sourceText ?? document.getElementById('art-reference-lyrics')?.value ??
+        state.module2LyricsText ??
         '')
         .split(/\r?\n/)
         .map(l => l.trim())
@@ -4461,10 +4504,8 @@ ${JSON.stringify(positionsPayload, null, 2)}`;
 
     function getSceneSectionEntries() {
       const candidates = [
-        document.getElementById('m3-lyrics-textarea')?.value,
-        document.getElementById('reference-lyrics')?.value,
         document.getElementById('art-reference-lyrics')?.value,
-        state.sharedLyricsText
+        state.module2LyricsText
       ];
       // Źródło z największą liczbą tagów sekcji wygrywa, nie pierwsze niepuste pole.
       let best = { entries: [], tagCount: -1 };
@@ -5291,9 +5332,9 @@ ${description}`;
       const btnId = 'generate-song-desc-btn';
       const title = (document.getElementById('art-song-title')?.value || state.artSongTitle || '').trim();
       const album = getSongAlbumForAnalysis();
-      const lyrics = (document.getElementById('art-reference-lyrics')?.value || state.sharedLyricsText || '').trim();
+      const lyrics = (document.getElementById('art-reference-lyrics')?.value || state.module2LyricsText || '').trim();
       if (!lyrics) {
-        showToast('Wpisz tekst piosenki, aby wykonać analizę literacką.', 'info');
+        showToast('Brak tekstu w module 2. Kliknij Inject Lyrics (PL albo EN), aby wykonać analizę literacką.', 'info');
         return;
       }
 
@@ -5415,7 +5456,7 @@ ${analysis}`;
       if (state.artCoverDone) return;
       const btnId = 'generate-art-cover-btn';
       const title = (document.getElementById('art-song-title')?.value || '').trim();
-      const lyrics = (document.getElementById('art-reference-lyrics')?.value || state.sharedLyricsText || '').trim();
+      const lyrics = (document.getElementById('art-reference-lyrics')?.value || state.module2LyricsText || '').trim();
       const desc = (document.getElementById('art-song-description')?.value || '').trim();
       const promptText = (document.getElementById('art-cover-prompt')?.value || DEFAULT_ART_TEMPLATE).trim();
       const aspectRatio = document.getElementById('art-aspect-select')?.value || '3:4';
@@ -5787,20 +5828,62 @@ ${lyrics}`;
       }
     }
 
+    // v3.81: walidacja twardego 1:1 — ta sama liczba linijek niepustych
+    // i te same tagi sekcji [] w tej samej kolejności. Zły wynik jest
+    // błędem i nie nadpisuje poprzedniego tłumaczenia.
+    function validateTranslation1to1(original, translated) {
+      const clean = String(translated || '').trim();
+      if (!clean) return 'pusta odpowiedź AI';
+      const nonEmpty = (text) => String(text || '').split(/\r?\n/).filter(l => l.trim());
+      const origLines = nonEmpty(original);
+      const transLines = nonEmpty(clean);
+      if (transLines.length !== origLines.length) {
+        return `inna liczba linijek niepustych (oryginał ${origLines.length}, tłumaczenie ${transLines.length})`;
+      }
+      const sectionTags = (lines) => lines
+        .map(l => l.trim())
+        .filter(l => /^\[[^\]]+\]/.test(l))
+        .map(l => (l.match(/^\[[^\]]+\]/) || [''])[0]);
+      const origTags = sectionTags(origLines);
+      const transTags = sectionTags(transLines);
+      if (origTags.length !== transTags.length || origTags.some((tag, i) => tag !== transTags[i])) {
+        return `brakujące albo zmienione tagi sekcji [] (oryginał: ${origTags.join(' ') || 'brak'}; tłumaczenie: ${transTags.join(' ') || 'brak'})`;
+      }
+      return '';
+    }
+
     async function translateM3LyricsToEn() {
       if (state.m3Status === 'Complete') return;
       const btnId = 'm3-translate-en-btn';
       const lyrics = (document.getElementById('m3-lyrics-textarea')?.value || '').trim();
       if (!lyrics) {
-        showToast('Wpisz tekst utworu do przetłumaczenia.', 'info');
+        showToast('Wpisz tekst utworu PL do przetłumaczenia.', 'info');
         return;
       }
       const out = document.getElementById('m3-en-translation-output');
+      const title = (document.getElementById('art-song-title')?.value || state.artSongTitle || '').trim();
+      const album = typeof getSongAlbumForAnalysis === 'function' ? getSongAlbumForAnalysis() : '';
+      const acceptedAnalysis = state.songAnalysisCollapsed
+        ? String(state.songLiteraryAnalysis || '').trim() : '';
       showAiProgress(btnId, 'Wysyłam do modelu...', 20);
 
       try {
-        const prompt = `Translate the following song lyrics into poetic, singable English, preserving the rhymes, meaning and concept of the song. Keep the section tags ([Verse], [Chorus], etc.) and line structure, keep a similar syllable count so it can be sung to the same melody, and preserve the rhyme scheme, especially AABB couplets. You may rephrase lines where a literal translation would break the rhyme or singability, but do not change the story, add new verses or invent new content. Output only the translated lyrics.
+        const prompt = `You are a professional translator of written literature, poetry and song lyrics, translating from Polish into English. First read the whole song internally and understand it before translating: its theme and conflict, the lyrical subject and characters, how the story progresses through the [] sections, recurring motifs and symbolism, and every metaphor, idiom and poetic image together with what it MEANS. Only then translate. Your internal analysis never appears in the output.
 
+Context (helps you understand the song; it is NOT a source of new content for the translation):
+Song title: ${title || '(untitled)'}
+Album / cycle: ${album || '(none)'}
+${acceptedAnalysis ? `Accepted literary analysis of this song:\n${acceptedAnalysis}` : 'Accepted literary analysis: (none)'}
+
+Hard rules:
+1. Strict 1:1: exactly one English line for every Polish line, in the same order and section. Never merge, split, add or delete lines. Empty lines and [] section tags (including their numbers) stay character for character. An identical Polish chorus produces an identical English chorus.
+2. Rhymes: the author always writes in AABB couplets; do not detect any other rhyme scheme. Every AABB pair must rhyme in English, an exact rhyme before a slant rhyme. You may rephrase a line to save the rhyme, but the meaning and concept of the song never change.
+3. Meaning and image: translate metaphors, idioms and symbols by their meaning and image, never word for word. Keep recurring motifs and proper names consistent across the whole song. Invent no new lines, verses, images, characters or events absent from the original.
+4. Singability: keep a similar syllable count and stress pattern so the English can be sung to the same melody, in natural English word order, without filler words.
+5. Priority when rules conflict: meaning and concept first, then the AABB rhyme, then syllables and stress, literal wording last.
+6. Self-check before output: the number of non-empty lines equals the original, all [] section tags are present unchanged, every AABB pair rhymes, and there is no commentary. Output ONLY the translated lyrics.
+
+Polish lyrics to translate:
 ${lyrics}`;
 
         const { data } = await callGeminiWithFallback({
@@ -5814,9 +5897,10 @@ ${lyrics}`;
         });
 
         const translated = extractAllPartsText(data).trim();
-        if (!translated) {
+        const validationError = validateTranslation1to1(lyrics, translated);
+        if (validationError) {
           const reason = getFinishOrBlockReason(data);
-          const errMsg = `Pusty wynik tłumaczenia${reason ? ` (${reason})` : ''}.`;
+          const errMsg = `Odrzucono wynik tłumaczenia: ${validationError}${reason ? ` (${reason})` : ''}. Poprzednie tłumaczenie zostaje bez zmian.`;
           appendConsoleLog('ERROR', `Tłumaczenie EN: ${errMsg}`);
           throw new Error(errMsg);
         }
@@ -5965,7 +6049,6 @@ ${lyrics}`;
       if (!state.artSongDescription && m5.songDescription) state.artSongDescription = m5.songDescription;
       m5.songDescription = state.artSongDescription || '';
       if (!m5.style) m5.style = m5ActiveStyleName();
-      if (!m5.fragmentManual) m5.fragment = m5SelectedFragment();
       renderModule5();
     }
 
@@ -6066,7 +6149,7 @@ ${lyrics}`;
         const selectedCount = m5SelectedFragment() ? m5SelectedFragment().split('\n').length : 0;
         srcEl.textContent = m5.fragmentManual
           ? '(edytowany ręcznie)'
-          : `(z zaznaczenia w module 1: ${selectedCount} linijek)`;
+          : `(Inject Lyrics z zaznaczenia w module 1: ${selectedCount} linijek)`;
       }
       [['m5-open-spotify-btn', m5.spotifyLink], ['m5-open-ytmusic-btn', m5.ytMusicLink]].forEach(([id, link]) => {
         const btn = document.getElementById(id);
@@ -6199,12 +6282,8 @@ ${lyrics}`;
 
     async function m5GeneratePosts() {
       const m5 = m5ReadInputs();
-      if (!m5.fragmentManual) {
-        const fromSelection = m5SelectedFragment();
-        if (fromSelection) m5.fragment = fromSelection;
-      }
       if (!m5.fragment.trim()) {
-        showToast('Zaznacz co najmniej jedną pozycję.', 'info');
+        showToast('Brak fragmentu. Zaznacz pozycje w module 1 i kliknij Inject Lyrics w module 5.', 'info');
         appendConsoleLog('WARN', 'Moduł 5: brak zaznaczonych pozycji i pusty fragment — nie wysłano zapytania AI.');
         renderModule5();
         return;
@@ -6320,7 +6399,7 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
           .filter(({ l }) => l && !l.done && l.selected !== false && String(l.text || '').trim())
           .map(({ idx }) => idx);
         if (!selectedIdx.length) { showToast('Zaznacz co najmniej jedną pozycję.', 'info'); return; }
-        const fetched = await fetchSongLyricsWithLanguageChoice('Fragment tekstu');
+        const fetched = await fetchSongLyricsWithLanguageChoice('Inject Lyrics (fragment tekstu)');
         if (!fetched) return;
         const m5 = getModule5();
         const fetchedLines = fetched.text.split(/\r?\n/).map(l => l.trim())
@@ -6329,7 +6408,7 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
         if (mapped.some(l => !l)) {
           showToast(fetched.lang === 'pl'
             ? 'Tekst PL nie ma odpowiedników zaznaczonych linijek. Nic nie nadpisano.'
-            : 'Tłumaczenie ENG nie ma odpowiedników zaznaczonych linijek. Nic nie nadpisano.', 'info');
+            : 'Tłumaczenie EN nie ma odpowiedników zaznaczonych linijek. Nic nie nadpisano.', 'info');
           return;
         }
         m5.fragment = mapped.join('\n');
@@ -6424,17 +6503,21 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
     function buildCleanProjectPayload() {
       const liveLyricsText =
         document.getElementById('m3-lyrics-textarea')?.value ??
-        document.getElementById('reference-lyrics')?.value ??
-        document.getElementById('art-reference-lyrics')?.value ??
         state.sharedLyricsText ??
         '';
       state.sharedLyricsText = String(liveLyricsText);
+      state.module1LyricsText = String(
+        document.getElementById('reference-lyrics')?.value ?? state.module1LyricsText ?? '');
+      state.module2LyricsText = String(
+        document.getElementById('art-reference-lyrics')?.value ?? state.module2LyricsText ?? '');
 
       return {
         appVersion: APP_VERSION,
         savedAt: new Date().toISOString(),
         projectName: state.projectName.trim(),
         sharedLyricsText: state.sharedLyricsText,
+        module1LyricsText: state.module1LyricsText || '',
+        module2LyricsText: state.module2LyricsText || '',
         lyrics: state.lyrics.map(l => ({
           id: l.id,
           startSec: Math.max(0, Number(l.startSec) || 0),
@@ -6508,6 +6591,16 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
           resolvedLyricsText = data.lyrics.map(l => String(l?.text || '')).filter(Boolean).join('\n');
         }
         syncLyricsTextareas(resolvedLyricsText);
+        // v3.81: pola modułów 1/2 zapisane osobno; stare projekty bez tych
+        // pól dostają tekst PL jak przy dawnej automatycznej synchronizacji.
+        state.module1LyricsText = typeof data.module1LyricsText === 'string'
+          ? data.module1LyricsText : resolvedLyricsText;
+        state.module2LyricsText = typeof data.module2LyricsText === 'string'
+          ? data.module2LyricsText : resolvedLyricsText;
+        const refLyricsEl = document.getElementById('reference-lyrics');
+        const artLyricsEl = document.getElementById('art-reference-lyrics');
+        if (refLyricsEl) refLyricsEl.value = state.module1LyricsText;
+        if (artLyricsEl) artLyricsEl.value = state.module2LyricsText;
 
         if (Array.isArray(data.lyrics)) {
           state.lyrics = data.lyrics.map((l, idx) => {
@@ -6586,7 +6679,6 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
         state.module5 = normalizeModule5(data.module5);
         state.module5.title = state.artSongTitle;
         state.module5.songDescription = state.artSongDescription;
-        if (!state.module5.fragmentManual) state.module5.fragment = m5SelectedFragment();
         state.m3Status = normalizeM3Status(data.m3Status);
         state.moduleStatus = normalizeModuleStatus(data.moduleStatus, data.moduleCompleted);
         state.m3Lang = data.m3Lang === 'en' ? 'en' : 'pl';
@@ -7657,15 +7749,35 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
         copyTextToClipboard(formatted, `Skopiowano czas pauzy: ${formatted}`);
       });
 
-      // Shared Lyrics Textareas Sync (Module 1, 2, 3)
-      ['reference-lyrics', 'art-reference-lyrics', 'm3-lyrics-textarea'].forEach(id => {
-        document.getElementById(id)?.addEventListener('input', (e) => {
-          syncLyricsTextareas(e.target.value);
-        });
+      // v3.81: brak automatycznej synchronizacji lyrics między modułami.
+      // Okno PL (moduł 3) to oryginał; pola modułów 1/2 wypełnia Inject
+      // Lyrics albo ręczne wklejenie i każde zapisuje się osobno.
+      document.getElementById('m3-lyrics-textarea')?.addEventListener('input', (e) => {
+        syncLyricsTextareas(e.target.value);
       });
+      document.getElementById('reference-lyrics')?.addEventListener('input', (e) => {
+        state.module1LyricsText = e.target.value;
+        scheduleAutosave();
+      });
+      document.getElementById('art-reference-lyrics')?.addEventListener('input', (e) => {
+        state.module2LyricsText = e.target.value;
+        if (typeof getSceneSectionsForRefs === 'function' && typeof renderSceneRefsGrid === 'function') {
+          const sectionSignature = getSceneSectionsForRefs(state.sceneRefs).join('|');
+          if (sectionSignature !== lastSceneSectionSignature) {
+            lastSceneSectionSignature = sectionSignature;
+            renderSceneRefsGrid();
+          }
+        }
+        scheduleAutosave();
+      });
+      document.getElementById('inject-lyrics-module1-btn')?.addEventListener('click', () => injectLyricsIntoModuleField(1));
+      document.getElementById('inject-lyrics-module2-btn')?.addEventListener('click', () => injectLyricsIntoModuleField(2));
 
       document.getElementById('clear-ref-btn')?.addEventListener('click', () => {
-        syncLyricsTextareas('');
+        state.module1LyricsText = '';
+        const refEl = document.getElementById('reference-lyrics');
+        if (refEl) refEl.value = '';
+        scheduleAutosave();
       });
       document.getElementById('split-lines-local-btn')?.addEventListener('click', () => splitLyricsLocally());
       document.getElementById('analyze-btn')?.addEventListener('click', () => alignLyricsWithGemini());
@@ -8075,7 +8187,7 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
       // Module 2 Multi-Scene Refs
       document.getElementById('sync-scene-refs-btn')?.addEventListener('click', async () => {
         // v3.79: pytanie PL czy ENG przed zaciągnięciem linijek do kart scen.
-        const fetched = await fetchSongLyricsWithLanguageChoice('Zsynchronizuj karty scen');
+        const fetched = await fetchSongLyricsWithLanguageChoice('Inject Lyrics + Synchronizuj karty scen');
         if (!fetched) return;
         syncSceneRefsWithLyrics({ silent: false, sourceText: fetched.text });
       });
@@ -8292,8 +8404,9 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
         if (m3EnMirror) m3EnMirror.scrollTop = m3EnTextarea.scrollTop;
       });
     });
+  </script>
 
-
+  <script>
     // =====================================================================
     // MODUŁ 4: BIBLIOTEKA STYLÓW SUNO (z karty testowej v3.48.11)
     // Zamknięty w IIFE: własny state i funkcje nie kolidują z głównym toolem.
@@ -9748,7 +9861,7 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
       }
 
       // v3.79: pytanie PL czy ENG przed zaciągnięciem tekstu do okna Lyrics.
-      const fetched = await fetchSongLyricsWithLanguageChoice('Insert Lyrics');
+      const fetched = await fetchSongLyricsWithLanguageChoice('Inject Lyrics (moduł 4)');
       if (!fetched) return;
       const fetchedLyrics = fetched.text;
       const sourceDesc = fetched.sourceDesc;
@@ -9757,7 +9870,7 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
         const excess = fetchedLyrics.length - LYRICS_TOTAL_MAX_CHARS;
         const msg = `Przekroczono limit ${LYRICS_TOTAL_MAX_CHARS} znaków w oknie Lyrics! Tekst ma ${fetchedLyrics.length} zn. (za dużo o ${excess} zn.). Nie wstawiono tekstu — skróć tekst piosenki.`;
         showToast(msg, 'error');
-        appendConsoleLog('ERROR', `Insert Lyrics przerwane: ${msg}`);
+        appendConsoleLog('ERROR', `Inject Lyrics przerwane: ${msg}`);
         return;
       }
 
@@ -9770,7 +9883,7 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
       }
       updateLyricsCharCounter();
       showToast(`Pobrano Lyrics ze źródła: ${sourceDesc} (${fetchedLyrics.length}/${LYRICS_TOTAL_MAX_CHARS} zn.).`, 'success');
-      appendConsoleLog('INFO', `Insert Lyrics: wstawiono ${fetchedLyrics.length} znaków z ${sourceDesc} (${fetchedLyrics.length}/${LYRICS_TOTAL_MAX_CHARS}).`);
+      appendConsoleLog('INFO', `Inject Lyrics: wstawiono ${fetchedLyrics.length} znaków z ${sourceDesc} (${fetchedLyrics.length}/${LYRICS_TOTAL_MAX_CHARS}).`);
     }
 
     // v3.71: lokalne czyszczenie instrukcji Suno () z okna Lyrics (bez AI),
@@ -9945,7 +10058,7 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
       const lyricsTa = document.getElementById('module4-lyrics-textarea');
       const currentLyrics = String(lyricsTa?.value ?? '').trim();
       if (!currentLyrics) {
-        const emptyLyricsMsg = 'Okno Lyrics jest puste. Wpisz tekst lub kliknij „Insert Lyrics” przed użyciem „Tailor Suno Prompt”.';
+        const emptyLyricsMsg = 'Okno Lyrics jest puste. Wpisz tekst lub kliknij „Inject Lyrics” przed użyciem „Tailor Suno Prompt”.';
         showTailorLyricsError(emptyLyricsMsg, false);
         showToast(emptyLyricsMsg, 'info');
         lyricsTa?.focus();
@@ -11058,8 +11171,6 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
       });
     });
     })();
-
-
-</script>
+  </script>
 </body>
 </html>

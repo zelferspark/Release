@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
-  <title>LyricSync Studio v3.83</title>
+  <title>LyricSync Studio v3.84</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -151,7 +151,7 @@
           <div>
             <div class="flex items-center gap-2 flex-wrap">
               <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white">LyricSync Studio</h1>
-              <span id="app-version-badge" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-lg bg-volt-500/15 text-volt-400 border border-volt-500/40">v3.83</span>
+              <span id="app-version-badge" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-lg bg-volt-500/15 text-volt-400 border border-volt-500/40">v3.84</span>
             </div>
             <p class="text-[11px] text-zinc-400">Synchronizacja audio, promptów wideo, okładek/scen AI oraz songwriting</p>
           </div>
@@ -1046,7 +1046,10 @@
           <div class="bg-ink-900 border border-ink-700 rounded-2xl p-4 sm:p-5 space-y-2.5 shadow-xl">
             <div class="flex items-center justify-between">
               <h3 class="text-xs font-bold uppercase tracking-wider text-volt-400">Wierne tłumaczenie 1:1 (EN)</h3>
-              <button id="m3-copy-en-btn" type="button" class="text-[11px] font-mono text-zinc-400 hover:text-volt-400 cursor-pointer">Kopiuj EN</button>
+              <div class="flex items-center gap-3">
+                <button id="m3-en-lock-btn" type="button" aria-pressed="true" title="Odblokuj, aby ręcznie poprawić tłumaczenie EN" class="text-[11px] font-mono font-bold px-2.5 py-1 rounded-lg bg-ink-800 hover:bg-ink-700 text-zinc-300 border border-ink-700 transition cursor-pointer disabled:cursor-not-allowed disabled:opacity-60">🔒 Zablokowane</button>
+                <button id="m3-copy-en-btn" type="button" class="text-[11px] font-mono text-zinc-400 hover:text-volt-400 cursor-pointer">Kopiuj EN</button>
+              </div>
             </div>
             <!-- v3.79: tłumaczenie EN w formie okna Lyrics (rynna sylab + linie) -->
             <div class="bg-ink-950 border border-ink-700 rounded-2xl p-3">
@@ -1063,7 +1066,7 @@
                   class="w-40 sm:w-48 shrink-0 pr-3 m3-sync-font m3-ruled-lines text-zinc-400 overflow-hidden select-none"></div>
                 <div class="flex-1 pl-3 border-l border-ink-800 flex">
                   <textarea id="m3-en-translation-output" wrap="off" readonly
-                    placeholder="Tutaj pojawi się wierne tłumaczenie utworu 1:1 na język angielski..."
+                    placeholder="Tutaj pojawi się wierne tłumaczenie utworu 1:1 na język angielski. Po odblokowaniu przyciskiem lock możesz je ręcznie poprawić..."
                     class="w-full h-full bg-transparent m3-sync-font m3-ruled-lines text-zinc-100 placeholder-zinc-600 focus:outline-none resize-none overflow-y-auto overflow-x-auto whitespace-pre p-0 m-0 border-0"></textarea>
                 </div>
               </div>
@@ -1835,7 +1838,7 @@
   </div>
 
   <script>
-    const APP_VERSION = 'v3.83';
+    const APP_VERSION = 'v3.84';
 
     // v3.82: modale na mobile — tło zablokowane, modal dopasowany do
     // widocznego ekranu (klawiatura), aktywne pole podjeżdża w widok.
@@ -1942,6 +1945,8 @@
       moduleStatus: { 1: 'Not started', 2: 'Not started', 4: 'Not started', 5: 'Not started' },
       m3Lang: 'pl',
       m3EnTranslation: '',
+      m3EnTranslationLocked: true,
+      m3EnTranslationManual: false,
       tokensUsed: 0,
       copiedPauseSec: 0,
       lastSavedProjectName: '',
@@ -3372,9 +3377,12 @@
       if (m3El) m3El.value = '';
 
       state.m3EnTranslation = '';
+      state.m3EnTranslationLocked = true;
+      state.m3EnTranslationManual = false;
       const enOutEl = document.getElementById('m3-en-translation-output');
       if (enOutEl) enOutEl.value = '';
       renderM3EnTranslationMirror();
+      renderM3EnTranslationLockState();
       const rhymeWordEl = document.getElementById('m3-rhyme-word-input');
       if (rhymeWordEl) rhymeWordEl.value = '';
       const rhymesOutEl = document.getElementById('m3-rhymes-output');
@@ -3484,6 +3492,8 @@
         moduleCompleted: moduleCompletedFromStatus(state.moduleStatus),
         m3Lang: state.m3Lang,
         m3EnTranslation: state.m3EnTranslation,
+        m3EnTranslationLocked: state.m3EnTranslationLocked !== false,
+        m3EnTranslationManual: Boolean(state.m3EnTranslationManual),
         module5: serializeModule5(),
         tokensUsed: state.tokensUsed,
         copiedPauseSec: state.copiedPauseSec,
@@ -3544,6 +3554,8 @@
             moduleCompleted: moduleCompletedFromStatus(state.moduleStatus),
             m3Lang: state.m3Lang,
             m3EnTranslation: '',
+            m3EnTranslationLocked: true,
+            m3EnTranslationManual: false,
             module5: serializeModule5({ trimmed: true }),
             tokensUsed: state.tokensUsed,
             copiedPauseSec: state.copiedPauseSec,
@@ -5743,6 +5755,34 @@ ${analysis}`;
     // =========================================================================
     // MODULE 3: SONGWRITER STATUS, SYLLABLE/STRESS MIRROR & AI TOOLS
     // =========================================================================
+    // v3.84: lock pola EN. Domyślnie zablokowane (readonly); odblokowanie
+    // pozwala ręcznie poprawić tłumaczenie. Complete modułu 3 blokuje pole
+    // i przycisk locka niezależnie od stanu locka.
+    function renderM3EnTranslationLockState() {
+      const textarea = document.getElementById('m3-en-translation-output');
+      const lockBtn = document.getElementById('m3-en-lock-btn');
+      const isComplete = state.m3Status === 'Complete';
+      const locked = state.m3EnTranslationLocked !== false;
+      if (textarea) {
+        textarea.readOnly = locked || isComplete;
+        textarea.disabled = isComplete;
+        textarea.classList.toggle('cursor-not-allowed', isComplete);
+      }
+      if (lockBtn) {
+        lockBtn.disabled = isComplete;
+        lockBtn.setAttribute('aria-pressed', locked ? 'true' : 'false');
+        lockBtn.textContent = locked ? '🔒 Zablokowane' : '🔓 Edycja włączona';
+        lockBtn.title = isComplete
+          ? 'Moduł 3 ma status Complete — edycja EN jest zablokowana'
+          : locked
+            ? 'Odblokuj, aby ręcznie poprawić tłumaczenie EN'
+            : 'Zablokuj pole tłumaczenia EN';
+        lockBtn.className = locked
+          ? 'text-[11px] font-mono font-bold px-2.5 py-1 rounded-lg bg-ink-800 hover:bg-ink-700 text-zinc-300 border border-ink-700 transition cursor-pointer disabled:cursor-not-allowed disabled:opacity-60'
+          : 'text-[11px] font-mono font-bold px-2.5 py-1 rounded-lg bg-volt-500/15 hover:bg-volt-500/25 text-volt-400 border border-volt-500/40 transition cursor-pointer disabled:cursor-not-allowed disabled:opacity-60';
+      }
+    }
+
     function applyM3CompleteLockState() {
       const isLocked = state.m3Status === 'Complete';
       const workspace = document.getElementById('m3-workspace-grid');
@@ -5765,6 +5805,9 @@ ${analysis}`;
       };
 
       setContainerLocked(workspace, isLocked);
+      // v3.84: po zdjęciu blokady Complete pole EN wraca do stanu locka,
+      // a przy Complete lock i pole zostają zablokowane.
+      renderM3EnTranslationLockState();
 
       document.querySelectorAll('.m3-status-btn').forEach(btn => {
         btn.disabled = false;
@@ -6057,6 +6100,21 @@ ${lyrics}`;
         return;
       }
       const out = document.getElementById('m3-en-translation-output');
+      // v3.84: ręcznie poprawione EN wymaga potwierdzenia nadpisania,
+      // zanim pójdzie zapytanie do AI (oszczędza limit przy odmowie).
+      if (state.m3EnTranslationManual && String(state.m3EnTranslation || '').trim()) {
+        const decision = await showConfirmDialog({
+          title: 'Nadpisać ręczne poprawki EN?',
+          message: 'Tłumaczenie EN było ręcznie poprawiane. Nowe tłumaczenie AI nadpisze te poprawki. Kontynuować?',
+          okLabel: 'Nadpisz tłumaczenie',
+          cancelLabel: 'Zostaw moje poprawki',
+          danger: true
+        });
+        if (decision !== true) {
+          appendConsoleLog('WARN', 'Tłumaczenie EN: przerwano — ręczne poprawki EN zostają bez zmian, bez zapytania do AI.');
+          return;
+        }
+      }
       const title = (document.getElementById('art-song-title')?.value || state.artSongTitle || '').trim();
       const album = typeof getSongAlbumForAnalysis === 'function' ? getSongAlbumForAnalysis() : '';
       const acceptedAnalysis = state.songAnalysisCollapsed
@@ -6102,6 +6160,7 @@ ${lyrics}`;
         }
 
         state.m3EnTranslation = translated;
+        state.m3EnTranslationManual = false;
         if (out) out.value = translated;
         renderM3EnTranslationMirror();
         scheduleAutosave();
@@ -6706,6 +6765,9 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
         document.getElementById('reference-lyrics')?.value ?? state.module1LyricsText ?? '');
       state.module2LyricsText = String(
         document.getElementById('art-reference-lyrics')?.value ?? state.module2LyricsText ?? '');
+      // v3.84: ręczne poprawki EN z pola trafiają do payloadu zapisu/eksportu.
+      const liveEnTranslation = document.getElementById('m3-en-translation-output')?.value;
+      if (typeof liveEnTranslation === 'string') state.m3EnTranslation = liveEnTranslation;
 
       return {
         appVersion: APP_VERSION,
@@ -6755,6 +6817,8 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
         moduleCompleted: moduleCompletedFromStatus(state.moduleStatus),
         m3Lang: state.m3Lang,
         m3EnTranslation: state.m3EnTranslation,
+        m3EnTranslationLocked: state.m3EnTranslationLocked !== false,
+        m3EnTranslationManual: Boolean(state.m3EnTranslationManual),
         module5: serializeModule5()
       };
     }
@@ -6885,6 +6949,8 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
         state.moduleStatus = normalizeModuleStatus(data.moduleStatus, data.moduleCompleted);
         state.m3Lang = data.m3Lang === 'en' ? 'en' : 'pl';
         state.m3EnTranslation = typeof data.m3EnTranslation === 'string' ? data.m3EnTranslation : '';
+        state.m3EnTranslationLocked = data.m3EnTranslationLocked !== false;
+        state.m3EnTranslationManual = data.m3EnTranslationManual === true;
 
         if (!fromDb && typeof data.tokensUsed === 'number') {
           state.tokensUsed = data.tokensUsed;
@@ -6917,6 +6983,7 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
         if (m3LangEl) m3LangEl.value = state.m3Lang;
         if (m3EnEl) m3EnEl.value = state.m3EnTranslation;
         renderM3EnTranslationMirror();
+        renderM3EnTranslationLockState();
 
         document.querySelectorAll('.format-btn').forEach(b => {
           const active = b.dataset.format === state.exportFormat;
@@ -8590,6 +8657,24 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
       document.getElementById('m3-copy-en-btn')?.addEventListener('click', () => {
         copyTextToClipboard(document.getElementById('m3-en-translation-output')?.value, 'Skopiowano tłumaczenie EN!');
       });
+      // v3.84: przełącznik locka pola EN; Complete blokuje przełączanie.
+      document.getElementById('m3-en-lock-btn')?.addEventListener('click', () => {
+        if (state.m3Status === 'Complete') return;
+        state.m3EnTranslationLocked = state.m3EnTranslationLocked === false;
+        renderM3EnTranslationLockState();
+        scheduleAutosave();
+        if (!state.m3EnTranslationLocked) {
+          document.getElementById('m3-en-translation-output')?.focus();
+        }
+      });
+      // v3.84: ręczna edycja EN zapisuje się do stanu i autosave.
+      document.getElementById('m3-en-translation-output')?.addEventListener('input', (event) => {
+        if (state.m3Status === 'Complete' || state.m3EnTranslationLocked !== false) return;
+        state.m3EnTranslation = event.target.value;
+        state.m3EnTranslationManual = true;
+        renderM3EnTranslationMirror();
+        scheduleAutosave();
+      });
 
       renderLyricsList();
       renderArtCoverPreview();
@@ -8600,6 +8685,7 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
       setM3Status(state.m3Status, { silent: true, skipSchedule: true });
       renderM3SyllableMirror();
       renderM3EnTranslationMirror();
+      renderM3EnTranslationLockState();
       const m3EnTextarea = document.getElementById('m3-en-translation-output');
       const m3EnMirror = document.getElementById('m3-en-syllable-mirror');
       m3EnTextarea?.addEventListener('scroll', () => {

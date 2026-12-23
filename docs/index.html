@@ -2,8 +2,8 @@
 <html lang="pl" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LyricSync Studio v3.81</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
+  <title>LyricSync Studio v3.82</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -68,6 +68,57 @@
       background-size: 100% 24px;
       background-attachment: local;
     }
+
+    /* v3.82: scroll modali na mobile — akceptacja zawsze osiągalna.
+       Tylko małe ekrany; desktop bez zmian. */
+    @media (max-width: 767px) {
+      #db-settings-modal,
+      #db-load-modal,
+      #lightbox-modal,
+      #custom-confirm-modal,
+      #lyrics-language-modal {
+        height: 100dvh;
+        max-height: 100dvh;
+        overflow: hidden;
+        overscroll-behavior: contain;
+        padding: 12px;
+      }
+      #db-settings-modal > div,
+      #db-load-modal > div,
+      #lightbox-modal > div,
+      #custom-confirm-modal > div,
+      #lyrics-language-modal > div {
+        max-height: 100%;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+        scroll-behavior: smooth;
+      }
+      /* Lista projektów nie łapie gestu osobnym scrollem — scrolluje cały modal. */
+      #db-projects-list {
+        max-height: none;
+        overflow: visible;
+      }
+      #lightbox-img {
+        max-height: calc(100dvh - 120px);
+      }
+      /* Pasek akceptacji/anulowania przyklejony do dołu modala. */
+      #db-settings-modal > div > div:last-child,
+      #custom-confirm-modal > div > div:last-child,
+      #lyrics-language-modal > div > div:last-child {
+        position: sticky;
+        bottom: -20px;
+        z-index: 2;
+        background: #111115;
+        margin-left: -20px;
+        margin-right: -20px;
+        margin-bottom: -20px;
+        padding-left: 20px;
+        padding-right: 20px;
+        padding-bottom: 20px;
+      }
+    }
+
     .m3-gutter-row {
       height: 24px;
       line-height: 24px;
@@ -100,7 +151,7 @@
           <div>
             <div class="flex items-center gap-2 flex-wrap">
               <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white">LyricSync Studio</h1>
-              <span id="app-version-badge" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-lg bg-volt-500/15 text-volt-400 border border-volt-500/40">v3.81</span>
+              <span id="app-version-badge" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-lg bg-volt-500/15 text-volt-400 border border-volt-500/40">v3.82</span>
             </div>
             <p class="text-[11px] text-zinc-400">Synchronizacja audio, promptów wideo, okładek/scen AI oraz songwriting</p>
           </div>
@@ -1784,7 +1835,65 @@
   </div>
 
   <script>
-    const APP_VERSION = 'v3.81';
+    const APP_VERSION = 'v3.82';
+
+    // v3.82: modale na mobile — tło zablokowane, modal dopasowany do
+    // widocznego ekranu (klawiatura), aktywne pole podjeżdża w widok.
+    // Tylko małe ekrany; desktop bez zmian.
+    (() => {
+      const MODAL_IDS = ['db-settings-modal', 'db-load-modal', 'lightbox-modal', 'custom-confirm-modal', 'lyrics-language-modal'];
+      const mobileQuery = window.matchMedia('(max-width: 767px)');
+      const modals = MODAL_IDS.map(id => document.getElementById(id)).filter(Boolean);
+      const isOpen = modal => !modal.classList.contains('hidden');
+
+      const scrollFieldIntoModalView = field => {
+        const modal = field.closest('#' + MODAL_IDS.join(', #'));
+        const panel = modal?.firstElementChild;
+        if (!modal || !panel || !isOpen(modal)) return;
+        const panelRect = panel.getBoundingClientRect();
+        const fieldRect = field.getBoundingClientRect();
+        const top = panel.scrollTop + (fieldRect.top - panelRect.top)
+          - Math.max(0, (panel.clientHeight - fieldRect.height) / 2);
+        panel.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+      };
+
+      const syncModals = () => {
+        const anyOpen = mobileQuery.matches && modals.some(isOpen);
+        document.documentElement.style.overflow = anyOpen ? 'hidden' : '';
+        document.body.style.overflow = anyOpen ? 'hidden' : '';
+        const vv = window.visualViewport;
+        modals.forEach(modal => {
+          if (mobileQuery.matches && isOpen(modal) && vv) {
+            modal.style.height = vv.height + 'px';
+            modal.style.top = vv.offsetTop + 'px';
+          } else {
+            modal.style.height = '';
+            modal.style.top = '';
+          }
+        });
+      };
+
+      const observer = new MutationObserver(syncModals);
+      modals.forEach(modal => observer.observe(modal, { attributes: true, attributeFilter: ['class'] }));
+      mobileQuery.addEventListener?.('change', syncModals);
+      window.visualViewport?.addEventListener('resize', () => {
+        syncModals();
+        const active = document.activeElement;
+        if (active && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName)) {
+          scrollFieldIntoModalView(active);
+        }
+      });
+      modals.forEach(modal => {
+        modal.addEventListener('focusin', event => {
+          if (!mobileQuery.matches) return;
+          const field = event.target;
+          if (!/^(INPUT|TEXTAREA|SELECT)$/.test(field.tagName)) return;
+          // Klawiatura potrzebuje chwili na otwarcie, potem pole podjeżdża w widok.
+          setTimeout(() => scrollFieldIntoModalView(field), 300);
+        });
+      });
+      syncModals();
+    })();
     const DEFAULT_STYLES_FILE_NAME = 'suno_styles_library.json';
     const API_KEY_STORAGE_KEY = 'lyricsync_gemini_api_key';
     const LEGACY_API_KEY_STORAGE_KEYS = ['lyricsync_gemini_api_key_v321', 'lyricsync_gemini_api_key_v1'];

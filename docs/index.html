@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
-  <title>LyricSync Studio v3.84</title>
+  <title>LyricSync Studio v3.85</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -151,7 +151,7 @@
           <div>
             <div class="flex items-center gap-2 flex-wrap">
               <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white">LyricSync Studio</h1>
-              <span id="app-version-badge" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-lg bg-volt-500/15 text-volt-400 border border-volt-500/40">v3.84</span>
+              <span id="app-version-badge" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-lg bg-volt-500/15 text-volt-400 border border-volt-500/40">v3.85</span>
             </div>
             <p class="text-[11px] text-zinc-400">Synchronizacja audio, promptów wideo, okładek/scen AI oraz songwriting</p>
           </div>
@@ -1838,7 +1838,7 @@
   </div>
 
   <script>
-    const APP_VERSION = 'v3.84';
+    const APP_VERSION = 'v3.85';
 
     // v3.82: modale na mobile — tło zablokowane, modal dopasowany do
     // widocznego ekranu (klawiatura), aktywne pole podjeżdża w widok.
@@ -3778,7 +3778,10 @@
     // v3.68: różnorodne rzuty kamery — zoom in/push-in nie jest domyślnym wyborem,
     // sąsiednie sceny mają inny ruch kamery, żeby klipy nie wyglądały tak samo.
     const CAMERA_VARIETY_RULE = 'Camera: choose ONE shot matched to this scene from a varied pool — side tracking shot, orbit/arc around the character, crane up or crane down, dolly out, pan, tilt, static shot with movement inside the frame, low angle, high angle, close-up, wide establishing shot, handheld drift; zoom in / push-in is only one option among many. Never repeat the same camera movement in consecutive scenes: neighboring scenes must use a different shot. Zoom in / push-in must NOT be the default choice — use it at most once every few scenes and only when the scene truly demands it.';
-    const METAPHOR_RULE = 'HARD RULE — metaphors are never literal: metaphors, idioms and poetic images must never be staged literally; the scene shows their meaning, not their words. Rule example (an example of the rule only, not song content): an idiom about "breaking the ice" does not mean a scene with ice, it means breaking the distance between people.';
+    // v3.85: twardsza reguła metafory — AI najpierw ustala znaczenie linijki,
+    // scena pokazuje znaczenie zachowaniem/sytuacją/nastrojem, nigdy dosłownym
+    // rekwizytem ani czynnością nazwaną w linijce; kontrola przed zwrotem.
+    const METAPHOR_RULE = 'HARD RULE — metaphors are never literal: before writing the scene, silently decide what the line MEANS, then stage that meaning through the character behavior, situation and mood, never through the literal object or action named in the line. Metaphors, idioms and poetic images must never be staged literally; the scene shows their meaning, not their words. If the line uses a word figuratively — for example eating, drinking, fire, ice, a road, a weight or a fight as an image — the scene must NOT show that object or action literally: no literal prop, no literal performance of the named action. The line is a guide to meaning, not a shopping list of props: never quote it and never reuse its words as objects in the scene. Rule example (an example of the rule only, not song content): an idiom about "breaking the ice" does not mean a scene with ice, it means breaking the distance between people. FINAL CHECK before answering: re-read your scene and if it contains a literal prop or action taken from a metaphor in the line, rewrite the scene so it shows the meaning instead. This ban covers only literal metaphor staging: graphic detail implied by the context (e.g. blood) stays exactly as implied and is never softened.';
 
     const DEFAULT_CAMERA_SHOTS = [
       'side tracking shot moving alongside the character',
@@ -4386,10 +4389,26 @@ ${JSON.stringify(positionsPayload, null, 2)}`;
         return `${hrs}:${mins}:${secs},${ms}`;
       };
 
-      const formatItem = (item, index, baseSec = 0) => {
-        const startSec = Math.max(0, (Number(item.startSec) || 0) - baseSec);
-        const endSec = Math.max(startSec, (Number(item.endSec) || 0) - baseSec);
-        const delta = Math.max(0, Number((endSec - startSec).toFixed(2)));
+      // v3.85: minimum 10,00 s na segment tylko w składanym prompcie wideo.
+      // Krótszy segment jest rozciągany, oś czasu przesuwa się bez luk;
+      // czasy synchronizacji w module 1 i dane projektu zostają bez zmian.
+      const MIN_VIDEO_SEGMENT_SEC = 10;
+      const stretchedTimings = (items, firstStartSec = 0) => {
+        let cursor = Math.max(0, Number(firstStartSec) || 0);
+        return items.map((item) => {
+          const origDelta = Math.max(0, Number(((Number(item.endSec) || 0) - (Number(item.startSec) || 0)).toFixed(2)));
+          const delta = Math.max(MIN_VIDEO_SEGMENT_SEC, origDelta);
+          const segStart = Number(cursor.toFixed(2));
+          const segEnd = Number((segStart + delta).toFixed(2));
+          cursor = segEnd;
+          return { segStart, segEnd, delta };
+        });
+      };
+
+      const formatItem = (item, index, timing) => {
+        const startSec = timing.segStart;
+        const endSec = timing.segEnd;
+        const delta = timing.delta;
         const text = String(item.text || '').trim();
         const rawShotEn = String(item.shotEn || '').trim();
         const originalIdx = typeof item._originalIndex === 'number' ? item._originalIndex : index;
@@ -4433,14 +4452,9 @@ ${JSON.stringify(positionsPayload, null, 2)}`;
           headerParts.push(songContextBlock);
         }
 
-        let currentCursorSec = 0;
+        const timings = stretchedTimings(items, 0);
         const bodyLines = items.map((item, idx) => {
-          const origStart = Number(item.startSec) || 0;
-          const origEnd = Number(item.endSec) || 0;
-          const delta = Math.max(0, Number((origEnd - origStart).toFixed(2)));
-          const segStart = Number(currentCursorSec.toFixed(2));
-          const segEnd = Number((segStart + delta).toFixed(2));
-          currentCursorSec = segEnd;
+          const { segStart, segEnd, delta } = timings[idx];
 
           const originalIdx = typeof item._originalIndex === 'number' ? item._originalIndex : idx;
           const sceneLabel = String(originalIdx + 1).padStart(2, '0');
@@ -4471,8 +4485,9 @@ ${JSON.stringify(positionsPayload, null, 2)}`;
 
       const buildPromptText = (items, { relativeZero = false, includeSongDescription = true } = {}) => {
         if (!items.length) return '';
-        const baseSec = relativeZero ? (Number(items[0].startSec) || 0) : 0;
-        const body = items.map((item, idx) => formatItem(item, idx, baseSec)).join('\n\n');
+        const firstStartSec = relativeZero ? 0 : (Number(items[0].startSec) || 0);
+        const timings = stretchedTimings(items, firstStartSec);
+        const body = items.map((item, idx) => formatItem(item, idx, timings[idx])).join('\n\n');
 
         const headerParts = [];
         headerParts.push('On-screen text, first and above all: show only the exact line given for each segment, once, large, bright golden (never black or dark), centered in the middle safe zone around two thirds of the frame height, without quotation marks and with no other text on screen. The whole line appears smoothly as one complete line, materializing all at once in the first part of the segment from swirling golden ash and embers, never one word at a time and never popping in; then it stands perfectly even and stable through the middle of the segment, with no jumps, flicker, warping or letter-shape change. It dissolves back into golden ash well before the segment ends and has fully disappeared before the segment is over.');

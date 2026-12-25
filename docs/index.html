@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
-  <title>LyricSync Studio v3.85</title>
+  <title>LyricSync Studio v3.86</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -151,7 +151,7 @@
           <div>
             <div class="flex items-center gap-2 flex-wrap">
               <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white">LyricSync Studio</h1>
-              <span id="app-version-badge" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-lg bg-volt-500/15 text-volt-400 border border-volt-500/40">v3.85</span>
+              <span id="app-version-badge" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-lg bg-volt-500/15 text-volt-400 border border-volt-500/40">v3.86</span>
             </div>
             <p class="text-[11px] text-zinc-400">Synchronizacja audio, promptów wideo, okładek/scen AI oraz songwriting</p>
           </div>
@@ -1838,7 +1838,7 @@
   </div>
 
   <script>
-    const APP_VERSION = 'v3.85';
+    const APP_VERSION = 'v3.86';
 
     // v3.82: modale na mobile — tło zablokowane, modal dopasowany do
     // widocznego ekranu (klawiatura), aktywne pole podjeżdża w widok.
@@ -4162,6 +4162,15 @@ ${lyricLine || '(instrumental / visual transition)'}`;
         };
       });
 
+      // v3.86: kopia poprzednich promptów/scen przed czyszczeniem pól;
+      // przy dowolnym błędzie generowania kopia wraca dokładnie tak, jak była.
+      const previousScenes = new Map(selectedIndices.map(idx => [idx, {
+        shotEn: items[idx].shotEn,
+        manualShotEn: items[idx].manualShotEn
+      }]));
+      const previousEssence = state.songDescriptionEssence;
+      const previousEssenceSource = state.songDescriptionEssenceSource;
+
       const prompt = `Regenerate the video scene prompts for the selected positions of a music video storyboard, refreshing them from all project information below.
 
 RULES:
@@ -4183,6 +4192,15 @@ ${JSON.stringify(positionsPayload, null, 2)}`;
 
       showAiProgress(btnId, `Odświeżam prompty scen (${selectedIndices.length} pozycji)...`, 18);
       try {
+        // v3.86: najpierw kasuje, potem generuje — pola zaznaczonych pozycji
+        // czyszczone przed zapytaniem, żeby stary tekst nie udawał nowego wyniku.
+        for (const idx of selectedIndices) {
+          items[idx].shotEn = '';
+          items[idx].manualShotEn = false;
+        }
+        renderLyricsList();
+        updateAllVideoPrompts();
+
         const { data } = await callGeminiWithFallback({
           contents: [{ role: 'user', parts: [{ text: prompt }] }],
           generationConfig: { responseMimeType: 'application/json' }
@@ -4194,20 +4212,20 @@ ${JSON.stringify(positionsPayload, null, 2)}`;
         const rawText = extractAllPartsText(data).trim();
         if (!rawText) {
           const reason = getFinishOrBlockReason(data);
-          throw new Error(`Pusta odpowiedź AI przy regeneracji promptu${reason ? ` (${reason})` : ''}. Poprzednie prompty scen zostają bez zmian.`);
+          throw new Error(`Pusta odpowiedź AI przy regeneracji promptu${reason ? ` (${reason})` : ''}.`);
         }
 
         let parsed;
         try {
           parsed = JSON.parse(rawText.replace(/^```[a-zA-Z]*\r?\n?/, '').replace(/```$/, '').trim());
         } catch (parseErr) {
-          throw new Error('Nie udało się sparsować odpowiedzi AI jako JSON. Poprzednie prompty scen zostają bez zmian.');
+          throw new Error('Nie udało się sparsować odpowiedzi AI jako JSON.');
         }
         // v3.83: odpowiedź to obiekt {essence, scenes}; stara lista scen
         // bez esencji jest odrzucana jako częściowa, żeby esencja zawsze
         // odświeżała się razem ze scenami.
         if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) || !Array.isArray(parsed.scenes)) {
-          throw new Error('Odpowiedź AI nie zawiera esencji opisu i listy scen. Poprzednie prompty scen i esencja zostają bez zmian.');
+          throw new Error('Odpowiedź AI nie zawiera esencji opisu i listy scen.');
         }
         const essence = validateSongDescriptionEssence(parsed.essence);
 
@@ -4221,7 +4239,7 @@ ${JSON.stringify(positionsPayload, null, 2)}`;
         }
         const missing = selectedIndices.filter(idx => !sceneByIndex.has(idx));
         if (missing.length > 0) {
-          throw new Error(`Odpowiedź AI nie pokrywa wszystkich zaznaczonych pozycji (brak: ${missing.map(i => '#' + (i + 1)).join(', ')}). Poprzednie prompty scen zostają bez zmian.`);
+          throw new Error(`Odpowiedź AI nie pokrywa wszystkich zaznaczonych pozycji (brak: ${missing.map(i => '#' + (i + 1)).join(', ')}).`);
         }
 
         for (const idx of selectedIndices) {
@@ -4236,7 +4254,21 @@ ${JSON.stringify(positionsPayload, null, 2)}`;
         appendConsoleLog('INFO', `Regenerate Prompt with AI (${APP_VERSION}): tekst został nadpisany — prompty scen ${selectedIndices.length} zaznaczonych pozycji nadpisane, esencja opisu utworu odświeżona (${essence.length} znaków), prompt wideo przebudowany.`);
         showToast(`Odświeżono prompt wideo dla ${selectedIndices.length} zaznaczonych pozycji.`, 'success');
       } catch (err) {
-        appendConsoleLog('ERROR', `Regenerate Prompt with AI (${APP_VERSION}): ${err.message || err} Poprzedni tekst został bez zmian — nic nie nadpisano.`);
+        // v3.86: dowolny błąd (pusta odpowiedź, zły JSON, brak pozycji,
+        // sieć/model) przywraca poprzednie prompty dokładnie z kopii —
+        // żadna pozycja nie zostaje pusta po błędzie.
+        for (const idx of selectedIndices) {
+          const prev = previousScenes.get(idx);
+          if (prev) {
+            items[idx].shotEn = prev.shotEn;
+            items[idx].manualShotEn = prev.manualShotEn;
+          }
+        }
+        state.songDescriptionEssence = previousEssence;
+        state.songDescriptionEssenceSource = previousEssenceSource;
+        renderLyricsList();
+        updateAllVideoPrompts();
+        appendConsoleLog('ERROR', `Regenerate Prompt with AI (${APP_VERSION}): ${err.message || err} Poprzedni tekst został przywrócony — nic nie nadpisano.`);
         showToast(err.message || 'Błąd regeneracji promptu wideo.', 'error');
       } finally {
         hideAiProgress(btnId);

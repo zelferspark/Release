@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
-  <title>LyricSync Studio v3.86</title>
+  <title>LyricSync Studio v3.87</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -151,7 +151,7 @@
           <div>
             <div class="flex items-center gap-2 flex-wrap">
               <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white">LyricSync Studio</h1>
-              <span id="app-version-badge" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-lg bg-volt-500/15 text-volt-400 border border-volt-500/40">v3.86</span>
+              <span id="app-version-badge" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-lg bg-volt-500/15 text-volt-400 border border-volt-500/40">v3.87</span>
             </div>
             <p class="text-[11px] text-zinc-400">Synchronizacja audio, promptów wideo, okładek/scen AI oraz songwriting</p>
           </div>
@@ -1838,7 +1838,7 @@
   </div>
 
   <script>
-    const APP_VERSION = 'v3.86';
+    const APP_VERSION = 'v3.87';
 
     // v3.82: modale na mobile — tło zablokowane, modal dopasowany do
     // widocznego ekranu (klawiatura), aktywne pole podjeżdża w widok.
@@ -4162,6 +4162,21 @@ ${lyricLine || '(instrumental / visual transition)'}`;
         };
       });
 
+      // v3.87: reszta istniejących scen (pozycje niezaznaczone i Done)
+      // idzie do AI wyłącznie jako kontekst spójności fabularnej tylko
+      // do odczytu — nie jako zadania do wygenerowania ani nadpisania.
+      const selectedSet = new Set(selectedIndices);
+      const continuityContext = items
+        .map((item, idx) => ({ item, idx }))
+        .filter(({ item, idx }) => item && !selectedSet.has(idx))
+        .map(({ item, idx }) => ({
+          index: idx,
+          position: idx + 1,
+          done: Boolean(item.done),
+          lyricLine: String(item.text || '').trim(),
+          existingScene: String(item.shotEn || '').trim() || '(no scene yet)'
+        }));
+
       // v3.86: kopia poprzednich promptów/scen przed czyszczeniem pól;
       // przy dowolnym błędzie generowania kopia wraca dokładnie tak, jak była.
       const previousScenes = new Map(selectedIndices.map(idx => [idx, {
@@ -4171,7 +4186,7 @@ ${lyricLine || '(instrumental / visual transition)'}`;
       const previousEssence = state.songDescriptionEssence;
       const previousEssenceSource = state.songDescriptionEssenceSource;
 
-      const prompt = `Regenerate the video scene prompts for the selected positions of a music video storyboard, refreshing them from all project information below.
+      const prompt = `Regenerate the video scene prompts ONLY for the selected positions listed at the end of this prompt, refreshing them from all project information below. Generate scenes for the selected positions only — never for any other position.
 
 RULES:
 1. Each marked lyric line is only a guide for staging its scene. Never quote it and never put any text, captions, letters or titles in a scene.
@@ -4182,13 +4197,17 @@ RULES:
 6. Make each scene distinct from its neighbors: different framing, action and main visual element, following the timeline order.
 7. ${CAMERA_VARIETY_RULE}
 8. Keep the visual style and song description below. Keep graphic detail (e.g. blood) exactly as the context implies; do not soften it.
-9. Also write the essence of the song description above for the copied video prompt: 3-4 short English sentences, at most 550 characters, covering only the characters (exact appearance and costume, identical across the whole video), the world (places, colour palette, light) and recurring symbolism that can actually appear on screen. No story progression, no section-by-section plot, no ending.
-10. Output ONLY a JSON object: {"essence": "<song description essence>", "scenes": [{"index": <position index>, "scene": "<2-3 sentences>"}]}. Cover every selected position exactly once, in the same order. No markdown, no commentary.
+9. NARRATIVE CONTINUITY: the existing scenes of all other positions are given below as READ-ONLY continuity context. Take cues from them so the story stays coherent: keep the same characters, costumes, world and order of events, do not repeat the neighboring scenes, and make each new scene fit between the previous and the next existing scene. The read-only context positions are NOT tasks: do not generate, rewrite or return scenes for them.
+10. Also write the essence of the song description above for the copied video prompt: 3-4 short English sentences, at most 550 characters, covering only the characters (exact appearance and costume, identical across the whole video), the world (places, colour palette, light) and recurring symbolism that can actually appear on screen. No story progression, no section-by-section plot, no ending.
+11. Output ONLY a JSON object: {"essence": "<song description essence>", "scenes": [{"index": <position index>, "scene": "<2-3 sentences>"}]}. Cover every selected position exactly once, in the same order, and return no scene for any position that is not selected. No markdown, no commentary.
 
 ${buildSongContextBlock(selectedIndices)}
 
-Selected positions (JSON):
-${JSON.stringify(positionsPayload, null, 2)}`;
+Selected positions to generate (JSON) — generate scenes ONLY for these positions:
+${JSON.stringify(positionsPayload, null, 2)}
+
+Existing scenes of the other positions (JSON) — READ-ONLY narrative continuity context, do NOT generate or return scenes for these positions:
+${JSON.stringify(continuityContext, null, 2)}`;
 
       showAiProgress(btnId, `Odświeżam prompty scen (${selectedIndices.length} pozycji)...`, 18);
       try {
@@ -4233,7 +4252,9 @@ ${JSON.stringify(positionsPayload, null, 2)}`;
         for (const entry of parsed.scenes) {
           const idx = Number(entry?.index);
           const scene = String(entry?.scene || '').trim();
-          if (Number.isInteger(idx) && scene && !sceneByIndex.has(idx)) {
+          // v3.87: sceny zwrócone dla pozycji niezaznaczonych są ignorowane;
+          // walidacja i nadpisywanie dotyczą tylko zaznaczonych pozycji.
+          if (Number.isInteger(idx) && selectedSet.has(idx) && scene && !sceneByIndex.has(idx)) {
             sceneByIndex.set(idx, scene);
           }
         }

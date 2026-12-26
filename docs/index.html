@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
-  <title>LyricSync Studio v3.87</title>
+  <title>LyricSync Studio v3.88</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -151,7 +151,7 @@
           <div>
             <div class="flex items-center gap-2 flex-wrap">
               <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white">LyricSync Studio</h1>
-              <span id="app-version-badge" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-lg bg-volt-500/15 text-volt-400 border border-volt-500/40">v3.87</span>
+              <span id="app-version-badge" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-lg bg-volt-500/15 text-volt-400 border border-volt-500/40">v3.88</span>
             </div>
             <p class="text-[11px] text-zinc-400">Synchronizacja audio, promptów wideo, okładek/scen AI oraz songwriting</p>
           </div>
@@ -1838,7 +1838,7 @@
   </div>
 
   <script>
-    const APP_VERSION = 'v3.87';
+    const APP_VERSION = 'v3.88';
 
     // v3.82: modale na mobile — tło zablokowane, modal dopasowany do
     // widocznego ekranu (klawiatura), aktywne pole podjeżdża w widok.
@@ -3519,6 +3519,7 @@
               endSec: l.endSec,
               text: l.text,
               shotEn: l.shotEn,
+              literalBan: sanitizeLiteralBan(l.literalBan),
               manualShotEn: Boolean(l.manualShotEn),
               selected: l.selected,
               done: Boolean(l.done),
@@ -3778,10 +3779,14 @@
     // v3.68: różnorodne rzuty kamery — zoom in/push-in nie jest domyślnym wyborem,
     // sąsiednie sceny mają inny ruch kamery, żeby klipy nie wyglądały tak samo.
     const CAMERA_VARIETY_RULE = 'Camera: choose ONE shot matched to this scene from a varied pool — side tracking shot, orbit/arc around the character, crane up or crane down, dolly out, pan, tilt, static shot with movement inside the frame, low angle, high angle, close-up, wide establishing shot, handheld drift; zoom in / push-in is only one option among many. Never repeat the same camera movement in consecutive scenes: neighboring scenes must use a different shot. Zoom in / push-in must NOT be the default choice — use it at most once every few scenes and only when the scene truly demands it.';
-    // v3.85: twardsza reguła metafory — AI najpierw ustala znaczenie linijki,
-    // scena pokazuje znaczenie zachowaniem/sytuacją/nastrojem, nigdy dosłownym
-    // rekwizytem ani czynnością nazwaną w linijce; kontrola przed zwrotem.
-    const METAPHOR_RULE = 'HARD RULE — metaphors are never literal: before writing the scene, silently decide what the line MEANS, then stage that meaning through the character behavior, situation and mood, never through the literal object or action named in the line. Metaphors, idioms and poetic images must never be staged literally; the scene shows their meaning, not their words. If the line uses a word figuratively — for example eating, drinking, fire, ice, a road, a weight or a fight as an image — the scene must NOT show that object or action literally: no literal prop, no literal performance of the named action. The line is a guide to meaning, not a shopping list of props: never quote it and never reuse its words as objects in the scene. Rule example (an example of the rule only, not song content): an idiom about "breaking the ice" does not mean a scene with ice, it means breaking the distance between people. FINAL CHECK before answering: re-read your scene and if it contains a literal prop or action taken from a metaphor in the line, rewrite the scene so it shows the meaning instead. This ban covers only literal metaphor staging: graphic detail implied by the context (e.g. blood) stays exactly as implied and is never softened.';
+    // v3.88: ogólna reguła metafory bez przykładów i bez stałej listy
+    // zakazów — AI samo analizuje linijkę, samo wykrywa metaforę i samo
+    // formułuje zakaz dosłowności tylko dla tej jednej sceny.
+    const METAPHOR_RULE = 'HARD RULE — metaphors are never literal: analyse the marked line in the context of the song description and the full lyrics, and silently decide what the line MEANS. Stage that meaning through the character behavior, situation and mood, never through the literal object or action named in the line. The line is a guide to meaning, not a shopping list of props: never quote it and never reuse its words as objects in the scene. FINAL CHECK before answering: re-read your scene and if it contains a literal prop or action taken from a metaphor in the line, rewrite the scene so it shows the meaning instead. This ban covers only literal metaphor staging: graphic detail implied by the context stays exactly as implied and is never softened.';
+    const LITERAL_BAN_RULE = 'LITERAL BAN (v3.88): the video generator also reads the on-screen lyric line and may stage it literally even when the scene shows the meaning. So, for this position only: if your own analysis detects a metaphor, idiom or poetic image in the marked line, formulate ONE short English ban sentence naming the literal image that must NOT be shown in the video and stating that only the meaning is staged. Formulate the ban yourself from this line alone; it applies only to this one segment and must not be reused for any other position. If the line contains no metaphor, return an empty ban.';
+    function sanitizeLiteralBan(value) {
+      return String(value || '').replace(/[\[\]\r\n]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 300);
+    }
 
     const DEFAULT_CAMERA_SHOTS = [
       'side tracking shot moving alongside the character',
@@ -4076,7 +4081,8 @@ RULES:
 4. Narrative continuity across scenes: the same characters, costumes, places and symbolism from the song description, so the scenes form one story.
 5. ${METAPHOR_RULE} Make this scene distinct from its neighbors: different framing, action and main visual element.
 6. ${CAMERA_VARIETY_RULE}
-7. Output ONLY 2-3 short English sentences: who does what, where, and one camera movement. No extra detail, no markdown, no labels, no quotes.
+7. ${LITERAL_BAN_RULE}
+8. Output ONLY a JSON object: {"scene": "<2-3 short English sentences: who does what, where, and one camera movement>", "literalBan": "<your ban sentence, or empty string>"}. No extra detail, no markdown, no labels, no quotes inside the scene.
 
 ${songContext}
 
@@ -4087,7 +4093,8 @@ Lyric Line Guide (the marked current line; DO NOT quote or mention text/captions
 ${lyricLine || '(instrumental / visual transition)'}`;
 
           const { data } = await callGeminiWithFallback({
-            contents: [{ role: 'user', parts: [{ text: prompt }] }]
+            contents: [{ role: 'user', parts: [{ text: prompt }] }],
+            generationConfig: { responseMimeType: 'application/json' }
           }, {
             progressBtnId: btnId,
             stageLabel: `${posLabel} — model analizuje`
@@ -4100,8 +4107,19 @@ ${lyricLine || '(instrumental / visual transition)'}`;
             appendConsoleLog('ERROR', msg);
             throw new Error(msg);
           }
+          let parsedScene;
+          try {
+            parsedScene = JSON.parse(generatedText.replace(/^```[a-zA-Z]*\r?\n?/, '').replace(/```$/, '').trim());
+          } catch (parseErr) {
+            throw new Error(`Odpowiedź AI dla pozycji #${i + 1} nie jest poprawnym JSON sceny i zakazu dosłowności.`);
+          }
+          const sceneText = String(parsedScene?.scene || '').trim();
+          if (!sceneText || typeof parsedScene?.literalBan !== 'string') {
+            throw new Error(`Odpowiedź AI dla pozycji #${i + 1} nie zawiera sceny i pola zakazu dosłowności.`);
+          }
 
-          item.shotEn = generatedText;
+          item.shotEn = sceneText;
+          item.literalBan = sanitizeLiteralBan(parsedScene.literalBan);
           item.manualShotEn = false;
           generatedCount++;
 
@@ -4181,7 +4199,8 @@ ${lyricLine || '(instrumental / visual transition)'}`;
       // przy dowolnym błędzie generowania kopia wraca dokładnie tak, jak była.
       const previousScenes = new Map(selectedIndices.map(idx => [idx, {
         shotEn: items[idx].shotEn,
-        manualShotEn: items[idx].manualShotEn
+        manualShotEn: items[idx].manualShotEn,
+        literalBan: items[idx].literalBan
       }]));
       const previousEssence = state.songDescriptionEssence;
       const previousEssenceSource = state.songDescriptionEssenceSource;
@@ -4199,7 +4218,8 @@ RULES:
 8. Keep the visual style and song description below. Keep graphic detail (e.g. blood) exactly as the context implies; do not soften it.
 9. NARRATIVE CONTINUITY: the existing scenes of all other positions are given below as READ-ONLY continuity context. Take cues from them so the story stays coherent: keep the same characters, costumes, world and order of events, do not repeat the neighboring scenes, and make each new scene fit between the previous and the next existing scene. The read-only context positions are NOT tasks: do not generate, rewrite or return scenes for them.
 10. Also write the essence of the song description above for the copied video prompt: 3-4 short English sentences, at most 550 characters, covering only the characters (exact appearance and costume, identical across the whole video), the world (places, colour palette, light) and recurring symbolism that can actually appear on screen. No story progression, no section-by-section plot, no ending.
-11. Output ONLY a JSON object: {"essence": "<song description essence>", "scenes": [{"index": <position index>, "scene": "<2-3 sentences>"}]}. Cover every selected position exactly once, in the same order, and return no scene for any position that is not selected. No markdown, no commentary.
+11. For every selected position also apply this: ${LITERAL_BAN_RULE}
+12. Output ONLY a JSON object: {"essence": "<song description essence>", "scenes": [{"index": <position index>, "scene": "<2-3 sentences>", "literalBan": "<your ban sentence for this position only, or empty string>"}]}. Cover every selected position exactly once, in the same order, and return no scene for any position that is not selected. No markdown, no commentary.
 
 ${buildSongContextBlock(selectedIndices)}
 
@@ -4216,6 +4236,7 @@ ${JSON.stringify(continuityContext, null, 2)}`;
         for (const idx of selectedIndices) {
           items[idx].shotEn = '';
           items[idx].manualShotEn = false;
+          items[idx].literalBan = '';
         }
         renderLyricsList();
         updateAllVideoPrompts();
@@ -4254,8 +4275,10 @@ ${JSON.stringify(continuityContext, null, 2)}`;
           const scene = String(entry?.scene || '').trim();
           // v3.87: sceny zwrócone dla pozycji niezaznaczonych są ignorowane;
           // walidacja i nadpisywanie dotyczą tylko zaznaczonych pozycji.
-          if (Number.isInteger(idx) && selectedSet.has(idx) && scene && !sceneByIndex.has(idx)) {
-            sceneByIndex.set(idx, scene);
+          // v3.88: wpis zaznaczonej pozycji bez pola literalBan jest
+          // niekompletny i nie zalicza pozycji (błąd + przywrócenie).
+          if (Number.isInteger(idx) && selectedSet.has(idx) && scene && typeof entry?.literalBan === 'string' && !sceneByIndex.has(idx)) {
+            sceneByIndex.set(idx, { scene, literalBan: sanitizeLiteralBan(entry.literalBan) });
           }
         }
         const missing = selectedIndices.filter(idx => !sceneByIndex.has(idx));
@@ -4264,7 +4287,8 @@ ${JSON.stringify(continuityContext, null, 2)}`;
         }
 
         for (const idx of selectedIndices) {
-          items[idx].shotEn = sceneByIndex.get(idx);
+          items[idx].shotEn = sceneByIndex.get(idx).scene;
+          items[idx].literalBan = sceneByIndex.get(idx).literalBan;
           items[idx].manualShotEn = false;
         }
         state.songDescriptionEssence = essence;
@@ -4283,6 +4307,7 @@ ${JSON.stringify(continuityContext, null, 2)}`;
           if (prev) {
             items[idx].shotEn = prev.shotEn;
             items[idx].manualShotEn = prev.manualShotEn;
+            items[idx].literalBan = prev.literalBan;
           }
         }
         state.songDescriptionEssence = previousEssence;
@@ -4472,21 +4497,23 @@ ${JSON.stringify(continuityContext, null, 2)}`;
         // bez doklejania opisów kart scen z modułu 2.
         const combinedScenePrompt = rawShotEn;
         const sceneRefTag = combinedScenePrompt ? `[Scene reference: ${combinedScenePrompt}]` : '';
+        const literalBan = sanitizeLiteralBan(item.literalBan);
+        const literalBanTag = literalBan ? `[Literal ban for this segment only: ${literalBan}]` : '';
         const onScreenTextPart = text ? `On-screen text, exactly:\n"${text}"` : '';
 
         if (format === 'srt') {
           const srtTextPart = text ? `On-screen text, exactly: "${text}"` : '';
-          const linePart = srtTextPart ? `${srtTextPart}${sceneRefTag ? ` ${sceneRefTag}` : ''}` : combinedScenePrompt;
+          const linePart = srtTextPart ? `${srtTextPart}${sceneRefTag ? ` ${sceneRefTag}` : ''}${literalBanTag ? ` ${literalBanTag}` : ''}` : [combinedScenePrompt, literalBanTag].filter(Boolean).join(' ');
           return `${index + 1}\n${toSrtTime(startSec)} --> ${toSrtTime(endSec)}\n${linePart}`;
         }
 
         if (format === 'simple') {
           const mmss = formatTimeMs(startSec).slice(0, 5);
-          const linePart = [onScreenTextPart, sceneRefTag].filter(Boolean).join('\n\n') || combinedScenePrompt;
+          const linePart = [onScreenTextPart, sceneRefTag, literalBanTag].filter(Boolean).join('\n\n') || combinedScenePrompt;
           return `[${mmss}] Scene ${sceneLabel}: ${linePart}`;
         }
 
-        const contentPart = [onScreenTextPart, sceneRefTag].filter(Boolean).join('\n\n');
+        const contentPart = [onScreenTextPart, sceneRefTag, literalBanTag].filter(Boolean).join('\n\n');
         return `[${formatTimeMs(startSec)} - ${formatTimeMs(endSec)} | Δt ${delta.toFixed(2)}s]${contentPart ? `\n\n${contentPart}` : ''}`;
       };
 
@@ -4514,21 +4541,23 @@ ${JSON.stringify(continuityContext, null, 2)}`;
           const lyricLine = String(item.text || '').trim();
           const savedScenePrompt = String(item.shotEn || '').trim();
           const sceneRefTag = savedScenePrompt ? `[Scene reference: ${savedScenePrompt}]` : '';
+          const literalBan = sanitizeLiteralBan(item.literalBan);
+          const literalBanTag = literalBan ? `[Literal ban for this segment only: ${literalBan}]` : '';
           const onScreenTextPart = lyricLine ? `On-screen text, exactly:\n"${lyricLine}"` : '';
 
           if (format === 'srt') {
             const srtTextPart = lyricLine ? `On-screen text, exactly: "${lyricLine}"` : '';
-            const linePart = srtTextPart ? `${srtTextPart}${sceneRefTag ? ` ${sceneRefTag}` : ''}` : savedScenePrompt;
+            const linePart = srtTextPart ? `${srtTextPart}${sceneRefTag ? ` ${sceneRefTag}` : ''}${literalBanTag ? ` ${literalBanTag}` : ''}` : [savedScenePrompt, literalBanTag].filter(Boolean).join(' ');
             return `${idx + 1}\n${toSrtTime(segStart)} --> ${toSrtTime(segEnd)}\n${linePart}`;
           }
 
           if (format === 'simple') {
             const mmss = formatTimeMs(segStart).slice(0, 5);
-            const linePart = [onScreenTextPart, sceneRefTag].filter(Boolean).join('\n\n') || savedScenePrompt;
+            const linePart = [onScreenTextPart, sceneRefTag, literalBanTag].filter(Boolean).join('\n\n') || savedScenePrompt;
             return `[${mmss}] Scene ${sceneLabel}: ${linePart}`;
           }
 
-          const contentPart = [onScreenTextPart, sceneRefTag].filter(Boolean).join('\n\n');
+          const contentPart = [onScreenTextPart, sceneRefTag, literalBanTag].filter(Boolean).join('\n\n');
           return `[${formatTimeMs(segStart)} - ${formatTimeMs(segEnd)} | Δt ${delta.toFixed(2)}s]${contentPart ? `\n\n${contentPart}` : ''}`;
         });
 
@@ -6850,6 +6879,7 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
           endSec: Math.max(0, Number(l.endSec) || 0),
           text: String(l.text || ''),
           shotEn: String(l.shotEn || ''),
+          literalBan: sanitizeLiteralBan(l.literalBan),
           manualShotEn: Boolean(l.manualShotEn),
           selected: Boolean(l.done) ? false : l.selected !== false,
           done: Boolean(l.done),
@@ -6941,6 +6971,7 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
               endSec: Math.max(0, Number(l.endSec) || 0),
               text: String(l.text || ''),
               shotEn: String(l.shotEn || ''),
+              literalBan: sanitizeLiteralBan(l.literalBan),
               manualShotEn: Boolean(l.manualShotEn),
               selected: isDone ? false : l.selected !== false,
               done: isDone,
@@ -8279,6 +8310,7 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
         if (state.lyrics[idx].done) return;
         if (field === 'text') {
           state.lyrics[idx].text = e.target.value;
+          state.lyrics[idx].literalBan = '';
           updateAllVideoPrompts();
           scheduleAutosave();
         } else if (field === 'shotEn') {

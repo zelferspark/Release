@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
-  <title>LyricSync Studio v3.91</title>
+  <title>LyricSync Studio v3.92</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -151,7 +151,7 @@
           <div>
             <div class="flex items-center gap-2 flex-wrap">
               <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white">LyricSync Studio</h1>
-              <span id="app-version-badge" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-lg bg-volt-500/15 text-volt-400 border border-volt-500/40">v3.91</span>
+              <span id="app-version-badge" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-lg bg-volt-500/15 text-volt-400 border border-volt-500/40">v3.92</span>
             </div>
             <p class="text-[11px] text-zinc-400">Synchronizacja audio, promptów wideo, okładek/scen AI oraz songwriting</p>
           </div>
@@ -1605,7 +1605,11 @@
             <div id="m5-variants" class="space-y-3 text-xs text-zinc-400">Brak wariantów. Wygeneruj posty przyciskiem po lewej.</div>
           </div>
           <div class="bg-ink-900 border border-ink-700 rounded-2xl p-4 sm:p-5 shadow-xl">
-            <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-zinc-300 mb-2">Bank hashtagów <span class="text-zinc-500 font-normal normal-case">(ranking analizy vidIQ, 2026-12-20)</span></h3>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-zinc-300">Bank hashtagów i vibe'ów</h3>
+              <button id="m5-update-hashtag-db-btn" type="button" class="text-[11px] font-bold px-3 py-1.5 rounded-lg bg-ink-800 hover:bg-ink-700 text-violet-300 border border-violet-400/50 cursor-pointer">Uaktualnij bazę hashtagów i vibe'ów</button>
+            </div>
+            <p id="m5-hashtag-db-status" class="text-[11px] text-zinc-500 mb-2">Baza wbudowana: ranking analizy vidIQ, 2026-12-20.</p>
             <div id="m5-hashtag-bank" class="space-y-2 text-xs text-zinc-400"></div>
             <p class="text-[11px] text-zinc-500 mt-2">Score: brak próbki porównawczej zwykłych filmów, neutralny lift. #vikingsong tylko do utworów w klimacie nordyckim/wikińskim. #ZelferSpark jest zakazany programowo.</p>
           </div>
@@ -1842,7 +1846,7 @@
   </div>
 
   <script>
-    const APP_VERSION = 'v3.91';
+    const APP_VERSION = 'v3.92';
 
     // v3.82: modale na mobile — tło zablokowane, modal dopasowany do
     // widocznego ekranu (klawiatura), aktywne pole podjeżdża w widok.
@@ -6285,6 +6289,20 @@ ${lyrics}`;
     const M5_PLATFORMS = ['tiktok', 'x', 'instagram', 'youtube'];
     const M5_PLATFORM_LABELS = { tiktok: 'TikTok', x: 'X', instagram: 'Instagram', youtube: 'YouTube' };
     const M5_CHAR_LIMITS = { tiktok: 2200, x: 280, instagram: 2200, youtube: 5000 };
+    // v3.92: limity egzekwowane w kodzie (budżet przed AI + walidacja po AI).
+    const M5_HOOK_MAX = 90;
+    const M5_COVER_MAX = 40;
+    const M5_INSTAGRAM_MAX_HASHTAGS = 5;
+    const M5_YOUTUBE_TITLE_MAX = 100;
+    const M5_YOUTUBE_TAGS_MAX = 500;
+    const M5_MANDATORY_TAGS = ['#aimusic', '#originallyrics'];
+    const M5_HASHTAG_DB_STORAGE_KEY = 'lyricsync_m5_hashtag_vibes_v1';
+    const M5_HASHTAG_DB_FILE = 'Hashtags/hashtags_vibes.json';
+    const M5_FALLBACK_VIBES = [
+      { name: 'dark medieval fairytale', climate: 'mroczna średniowieczna baśń, upadły anioł, ruiny i złoty popiół', hashtags: ['#darkfantasy', '#metal'] },
+      { name: 'nordic viking', climate: 'nordycki/wikiński klimat, fiordy, walka i przeznaczenie', hashtags: ['#vikingsong', '#metal'] },
+      { name: 'nu metal story', climate: 'osobista historia, bunt i droga naprzód', hashtags: ['#music', '#metal'] }
+    ];
     // Ranking analizy vidIQ 2026-12-20 (Spark analizuje, tool przechowuje).
     // Score: brak próbki porównawczej zwykłych filmów, neutralny lift.
     const M5_HASHTAG_BANK = {
@@ -6325,7 +6343,7 @@ ${lyrics}`;
         songDescription: '', fragment: '', fragmentManual: false,
         streaming: false, spotifyLink: '', ytMusicLink: '',
         hooks: [], variants: { tiktok: [], x: [], instagram: [], youtube: [] },
-        activePlatform: 'tiktok', history: [], checklist: {}
+        activePlatform: 'tiktok', history: [], checklist: {}, hashtagDb: null
       };
     }
 
@@ -6362,6 +6380,7 @@ ${lyrics}`;
         status: (h && typeof h.status === 'object' && h.status) ? h.status : {}
       })) : [];
       base.checklist = (raw.checklist && typeof raw.checklist === 'object') ? raw.checklist : {};
+      base.hashtagDb = m5NormalizeHashtagDb(raw.hashtagDb);
       return base;
     }
 
@@ -6468,40 +6487,271 @@ ${lyrics}`;
       return null;
     }
 
+    // ---- v3.92: liczenie znaków, budżety, deduplikacja hashtagów ----
+    function m5Utf8ByteLength(text) {
+      return new TextEncoder().encode(String(text || '')).length;
+    }
+
+    function m5XWeightedLength(text) {
+      // X: link = 23 znaki, emoji i znaki CJK = 2, reszta = 1.
+      let rest = String(text || '');
+      let total = 0;
+      rest = rest.replace(/https?:\/\/\S+|\bwww\.\S+/gi, () => { total += 23; return ''; });
+      for (const ch of rest) {
+        const cp = ch.codePointAt(0);
+        const wide = (cp >= 0x1100 && cp <= 0x11FF) || (cp >= 0x2E80 && cp <= 0xA4CF) ||
+          (cp >= 0xAC00 && cp <= 0xD7A3) || (cp >= 0xF900 && cp <= 0xFAFF) ||
+          (cp >= 0xFE30 && cp <= 0xFE6F) || (cp >= 0xFF00 && cp <= 0xFF60) ||
+          (cp >= 0x1F000 && cp <= 0x1FAFF) || (cp >= 0x20000 && cp <= 0x3FFFD) ||
+          (cp >= 0x2600 && cp <= 0x27BF);
+        total += wide ? 2 : 1;
+      }
+      return total;
+    }
+
+    function m5Measure(platform, text) {
+      if (platform === 'x') return m5XWeightedLength(text);
+      if (platform === 'youtube') return m5Utf8ByteLength(text);
+      return String(text || '').length; // TikTok/Instagram: jednostki UTF-16
+    }
+
+    function m5ExtractHashtags(text) {
+      return String(text || '').match(/#[\p{L}\p{N}_]+/gu) || [];
+    }
+
+    function m5DedupeTagList(tags) {
+      const seen = new Set();
+      const out = [];
+      (tags || []).forEach(t => {
+        const tag = String(t || '').trim();
+        if (!tag) return;
+        const key = tag.toLowerCase();
+        if (seen.has(key)) return;
+        seen.add(key);
+        out.push(tag);
+      });
+      return out;
+    }
+
     function m5EnsureIdentityTags(hashtags) {
-      let tags = m5StripVikingTag(m5StripBannedHashtags(hashtags));
-      const lower = tags.toLowerCase();
-      if (!/#aimusic\b|#aimetal\b|#aisong\b/.test(lower)) tags = (tags + ' #aimusic').trim();
-      if (!/#originallyrics\b|#songwriter\b|#lyricist\b/.test(tags.toLowerCase())) tags = (tags + ' #originallyrics').trim();
-      return tags;
+      let tags = m5DedupeTagList(m5ExtractHashtags(
+        m5StripVikingTag(m5StripBannedHashtags(hashtags))));
+      const lower = tags.map(t => t.toLowerCase());
+      if (!lower.some(t => ['#aimusic', '#aimetal', '#aisong'].includes(t))) tags.push('#aimusic');
+      if (!tags.map(t => t.toLowerCase()).some(t => ['#originallyrics', '#songwriter', '#lyricist'].includes(t))) tags.push('#originallyrics');
+      return tags.join(' ');
+    }
+
+    function m5StreamingPart(platform, variantIndex = 0) {
+      const m5 = getModule5();
+      if (!m5.streaming) return '';
+      if (platform === 'youtube') {
+        const links = [];
+        if (m5IsValidLink(m5.spotifyLink)) links.push('Spotify: ' + m5.spotifyLink.trim());
+        if (m5IsValidLink(m5.ytMusicLink)) links.push('YouTube Music: ' + m5.ytMusicLink.trim());
+        return links.join('\n');
+      }
+      if (platform === 'x') {
+        if (variantIndex === 0 && m5IsValidLink(m5.spotifyLink)) return m5.spotifyLink.trim();
+        return 'Full song on Spotify & YT Music';
+      }
+      return 'Full song on Spotify & YT Music — search: ' + (m5.artist || 'ZelferSpark') +
+        (m5.title ? ' – ' + m5.title : '') + ' · link in bio';
+    }
+
+    // Finalny tekst opisu: hook + opis + stała linijka + streaming + hashtagi
+    // dokładnie raz (duplikaty z opisu i pola hashtagów usuwane).
+    function m5VariantDescriptionText(platform, variant, variantIndex = 0) {
+      const bodyParts = [];
+      if (variant.hook) bodyParts.push(m5StripFixedLine(variant.hook));
+      if (variant.description) bodyParts.push(m5StripFixedLine(variant.description));
+      const body = bodyParts.filter(Boolean).join('\n');
+      const existing = m5ExtractHashtags(body).map(t => t.toLowerCase());
+      let tags = m5DedupeTagList(m5ExtractHashtags(
+        m5StripVikingTag(m5StripBannedHashtags(variant.hashtags))))
+        .filter(t => !existing.includes(t.toLowerCase()));
+      const allLower = existing.concat(tags.map(t => t.toLowerCase()));
+      if (!allLower.some(t => ['#aimusic', '#aimetal', '#aisong'].includes(t))) tags.push('#aimusic');
+      const allLower2 = existing.concat(tags.map(t => t.toLowerCase()));
+      if (!allLower2.some(t => ['#originallyrics', '#songwriter', '#lyricist'].includes(t))) tags.push('#originallyrics');
+      const parts = [body, M5_FIXED_LINE, m5StreamingPart(platform, variantIndex), tags.join(' ')];
+      let full = m5StripVikingTag(m5StripBannedHashtags(parts.filter(Boolean).join('\n')));
+      if (platform === 'tiktok' || platform === 'instagram') full = m5StripRawUrls(full);
+      return full;
     }
 
     function m5VariantFullText(platform, variant, variantIndex = 0) {
+      // YouTube: tytuł i tagi mają osobne pola/liczniki/kopiowanie — opis ich nie zawiera.
+      return m5VariantDescriptionText(platform, variant, variantIndex);
+    }
+
+    function m5VariantMetrics(platform, variant, variantIndex = 0) {
+      const text = m5VariantDescriptionText(platform, variant, variantIndex);
+      const count = m5Measure(platform, text);
+      const limit = M5_CHAR_LIMITS[platform];
+      const m = { text, count, limit, over: Math.max(0, count - limit),
+        hashtagCount: m5DedupeTagList(m5ExtractHashtags(text)).length };
+      if (platform === 'youtube') {
+        m.titleCount = String(variant.title || '').length;
+        m.titleOver = Math.max(0, m.titleCount - M5_YOUTUBE_TITLE_MAX);
+        m.tagsCount = String(variant.tags || '').length;
+        m.tagsOver = Math.max(0, m.tagsCount - M5_YOUTUBE_TAGS_MAX);
+      }
+      if (platform === 'instagram') {
+        m.hashtagOver = Math.max(0, m.hashtagCount - M5_INSTAGRAM_MAX_HASHTAGS);
+      }
+      return m;
+    }
+
+    // Budżet części pisanej przez AI (hook + opis + hashtagi ponad obowiązkowe),
+    // liczony w kodzie z uwzględnieniem stałej linijki, streamingu i separatorów.
+    function m5AiBudget(platform, variantIndex = 0) {
+      const streaming = m5StreamingPart(platform, variantIndex);
+      const mandatory = M5_MANDATORY_TAGS.join(' ');
+      const overheadParts = [M5_FIXED_LINE, streaming, mandatory].filter(Boolean);
+      // separatory: AI|stała, stała|streaming, streaming|hashtagi (lub stała|hashtagi)
+      const separators = overheadParts.length; // po jednym \n przed każdą doklejaną częścią
+      const overhead = overheadParts.reduce((sum, p) => sum + m5Measure(platform, p), 0) + separators;
+      return Math.max(0, M5_CHAR_LIMITS[platform] - overhead);
+    }
+
+    function m5BudgetPromptText() {
+      const lines = M5_PLATFORMS.map(p => {
+        if (p === 'x') {
+          return `- X variant 1 (Spotify link appended by the tool, counted as 23): hook + description + hashtags beyond the mandatory ones must fit in ${m5AiBudget('x', 0)} weighted characters. X variants 2-3 (streaming mention appended): ${m5AiBudget('x', 1)} weighted characters. X limit is 280 weighted (link=23, emoji/CJK=2).`;
+        }
+        if (p === 'youtube') {
+          return `- YouTube: title max ${M5_YOUTUBE_TITLE_MAX} characters; hook + description + hashtags beyond the mandatory ones must fit in ${m5AiBudget('youtube', 0)} UTF-8 bytes (description limit 5000 bytes, title and tags are separate fields); tags max ${M5_YOUTUBE_TAGS_MAX} characters total.`;
+        }
+        if (p === 'instagram') {
+          return `- Instagram: hook + description + hashtags beyond the mandatory ones must fit in ${m5AiBudget('instagram', 0)} characters (limit 2200) and use at most ${M5_INSTAGRAM_MAX_HASHTAGS} hashtags in total including #aimusic and #originallyrics.`;
+        }
+        return `- TikTok: hook + description + hashtags beyond the mandatory ones must fit in ${m5AiBudget('tiktok', 0)} characters (limit 2200).`;
+      });
+      return lines.join('\n');
+    }
+
+    function m5NormalizeHashtagDb(raw) {
+      if (!raw || typeof raw !== 'object') return null;
+      const platforms = {};
+      let any = false;
+      M5_PLATFORMS.forEach(p => {
+        const list = raw.platforms && Array.isArray(raw.platforms[p]) ? raw.platforms[p] : [];
+        platforms[p] = list.map(t => typeof t === 'string'
+          ? { tag: t, evidence: '' }
+          : { tag: String((t && (t.tag || t.hashtag)) || ''), evidence: String((t && t.evidence) || '') })
+          .filter(t => /^#[\p{L}\p{N}_]+$/u.test(t.tag));
+        if (platforms[p].length) any = true;
+      });
+      const vibes = (Array.isArray(raw.vibes) ? raw.vibes : []).map(v => ({
+        name: String((v && v.name) || ''),
+        climate: String((v && v.climate) || ''),
+        hashtags: m5DedupeTagList((v && Array.isArray(v.hashtags)) ? v.hashtags : [])
+      })).filter(v => v.name);
+      if (!any && !vibes.length) return null;
+      return {
+        updatedAt: String(raw.updatedAt || raw.date || ''),
+        source: String(raw.source || ''),
+        platforms, vibes
+      };
+    }
+
+    function m5HashtagDb() {
       const m5 = getModule5();
-      const parts = [];
-      if (platform === 'youtube' && variant.title) parts.push(m5StripFixedLine(variant.title));
-      if (variant.hook) parts.push(m5StripFixedLine(variant.hook));
-      if (variant.description) parts.push(m5StripFixedLine(variant.description));
-      parts.push(M5_FIXED_LINE);
-      if (m5.streaming) {
-        if (platform === 'youtube') {
-          if (m5IsValidLink(m5.spotifyLink)) parts.push('Spotify: ' + m5.spotifyLink.trim());
-          if (m5IsValidLink(m5.ytMusicLink)) parts.push('YouTube Music: ' + m5.ytMusicLink.trim());
-        } else if (platform === 'x') {
-          // Wariant 1 z linkiem Spotify, warianty 2–3 bez linku (tylko wzmianka).
-          if (variantIndex === 0 && m5IsValidLink(m5.spotifyLink)) parts.push(m5.spotifyLink.trim());
-          else parts.push('Full song on Spotify & YT Music');
+      if (m5.hashtagDb) return m5.hashtagDb;
+      try {
+        const raw = localStorage.getItem(M5_HASHTAG_DB_STORAGE_KEY);
+        if (raw) {
+          const db = m5NormalizeHashtagDb(JSON.parse(raw));
+          if (db) { m5.hashtagDb = db; return db; }
+        }
+      } catch (_) {}
+      return null;
+    }
+
+    function m5HashtagBank() {
+      const db = m5HashtagDb();
+      return (db && db.platforms) ? db.platforms : M5_HASHTAG_BANK;
+    }
+
+    function m5Vibes() {
+      const db = m5HashtagDb();
+      return (db && db.vibes && db.vibes.length) ? db.vibes : M5_FALLBACK_VIBES;
+    }
+
+    async function m5UpdateHashtagDb() {
+      const btn = document.getElementById('m5-update-hashtag-db-btn');
+      try {
+        if (typeof isDbConfigured !== 'function' || !isDbConfigured()) {
+          throw new Error('Brak konfiguracji GitHub DB (owner/repo/token w głównych opcjach). Poprzednia baza zostaje bez zmian.');
+        }
+        if (btn) btn.disabled = true;
+        const folder = (typeof getNormalizedDbFolder === 'function' && getNormalizedDbFolder()) || 'projects/';
+        const filePath = folder + M5_HASHTAG_DB_FILE;
+        const branch = (state.dbConfig.branch || 'main').trim() || 'main';
+        appendConsoleLog('INFO', `Moduł 5: pobieram bazę hashtagów i vibe'ów z ${filePath} (branch: ${branch}).`);
+        const data = await githubApiRequest(`contents/${filePath.split('/').map(encodeURIComponent).join('/')}?ref=${encodeURIComponent(branch)}`);
+        let rawContent = '';
+        if (data && typeof data.content === 'string' && data.content.trim()) {
+          rawContent = decodeBase64ToUtf8(data.content);
+        } else if (data && data.download_url) {
+          const rawRes = await fetch(data.download_url);
+          if (!rawRes.ok) throw new Error(`Błąd pobierania pliku bazy (${rawRes.status})`);
+          rawContent = await rawRes.text();
         } else {
-          parts.push('Full song on Spotify & YT Music — search: ' + (m5.artist || 'ZelferSpark') + (m5.title ? ' – ' + m5.title : '') + ' · link in bio');
+          throw new Error('Brak zawartości pliku bazy w odpowiedzi GitHub API.');
+        }
+        const db = m5NormalizeHashtagDb(JSON.parse(rawContent));
+        if (!db) throw new Error('Plik bazy ma nieprawidłową strukturę (brak hashtagów i vibe\'ów).');
+        db.updatedAt = db.updatedAt || new Date().toISOString().slice(0, 10);
+        const m5 = getModule5();
+        m5.hashtagDb = db;
+        try { localStorage.setItem(M5_HASHTAG_DB_STORAGE_KEY, JSON.stringify(db)); } catch (_) {}
+        renderModule5();
+        scheduleAutosave();
+        appendConsoleLog('INFO', `Moduł 5: baza hashtagów i vibe'ów zaktualizowana (${db.updatedAt}).`);
+        showToast('Zaktualizowano bazę hashtagów i vibe\'ów.', 'success');
+      } catch (err) {
+        appendConsoleLog('ERROR', `Moduł 5: aktualizacja bazy hashtagów nieudana: ${err.message || err} Poprzednia baza zostaje bez zmian.`);
+        showToast(`Nie udało się zaktualizować bazy: ${err.message || err}`, 'error');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    function m5ValidateGenerated(clean, fragment) {
+      // Zwraca komunikat błędu albo null. Nic nie zapisuje.
+      for (let i = 0; i < clean.hooks.length; i++) {
+        const h = clean.hooks[i];
+        if (!String(h.hook || '').trim()) return `Hook ${i + 1} jest pusty.`;
+        if (h.hook.length > M5_HOOK_MAX) return `Hook ${i + 1}: ${h.hook.length}/${M5_HOOK_MAX} znaków.`;
+        if (!String(h.coverText || '').trim()) return `Tekst na okładkę hooka ${i + 1} jest pusty.`;
+        if (h.coverText.length > M5_COVER_MAX) return `Tekst na okładkę hooka ${i + 1}: ${h.coverText.length}/${M5_COVER_MAX} znaków.`;
+      }
+      const quoted = m5FindQuotedHook(clean.hooks, fragment);
+      if (quoted !== null) return `Hook ${quoted + 1} jest cytatem linijki tekstu.`;
+      for (const p of M5_PLATFORMS) {
+        const list = clean.variants[p] || [];
+        for (let i = 0; i < list.length; i++) {
+          const v = list[i];
+          const label = `${M5_PLATFORM_LABELS[p]} wariant ${i + 1}`;
+          if (!String(v.hook || '').trim()) return `${label}: pusty hook.`;
+          if (v.hook.length > M5_HOOK_MAX) return `${label}: hook ${v.hook.length}/${M5_HOOK_MAX} znaków.`;
+          if (m5FindQuotedHook([{ hook: v.hook }], fragment) !== null) return `${label}: hook jest cytatem linijki tekstu.`;
+          if (!String(v.description || '').trim()) return `${label}: pusty opis.`;
+          if (!m5ExtractHashtags(v.hashtags).length) return `${label}: brak hashtagów.`;
+          if (p === 'youtube') {
+            if (!String(v.title || '').trim()) return `${label}: pusty tytuł.`;
+            if (v.title.length > M5_YOUTUBE_TITLE_MAX) return `${label}: tytuł ${v.title.length}/${M5_YOUTUBE_TITLE_MAX} znaków.`;
+            if (!String(v.tags || '').trim()) return `${label}: brak tagów.`;
+            if (v.tags.length > M5_YOUTUBE_TAGS_MAX) return `${label}: tagi ${v.tags.length}/${M5_YOUTUBE_TAGS_MAX} znaków.`;
+          }
+          const m = m5VariantMetrics(p, v, i);
+          if (m.over > 0) return `${label}: ${m.count}/${m.limit} ${p === 'youtube' ? 'bajtów opisu' : 'znaków'} (o ${m.over} za dużo).`;
+          if (p === 'instagram' && m.hashtagOver > 0) return `${label}: ${m.hashtagCount}/${M5_INSTAGRAM_MAX_HASHTAGS} hashtagów.`;
         }
       }
-      const tags = m5EnsureIdentityTags(variant.hashtags);
-      if (tags) parts.push(tags);
-      if (platform === 'youtube' && variant.tags) parts.push('Tags: ' + variant.tags);
-      let full = m5StripVikingTag(m5StripBannedHashtags(parts.filter(Boolean).join('\n')));
-      // TikTok/Instagram: surowe URL-e usuwane programowo, niezależnie od wyniku AI i ręcznej edycji.
-      if (platform === 'tiktok' || platform === 'instagram') full = m5StripRawUrls(full);
-      return full;
+      return null;
     }
 
     function renderModule5() {
@@ -6562,23 +6812,29 @@ ${lyrics}`;
         const platform = m5.activePlatform;
         const list = m5.variants[platform] || [];
         varEl.innerHTML = list.length ? list.map((v, i) => {
-          const full = m5VariantFullText(platform, v, i);
-          const limit = M5_CHAR_LIMITS[platform];
-          const over = full.length > limit;
+          const m = m5VariantMetrics(platform, v, i);
+          const counter = platform === 'youtube'
+            ? `tytuł ${m.titleCount}/${M5_YOUTUBE_TITLE_MAX} • opis ${m.count}/${m.limit} B • tagi ${m.tagsCount}/${M5_YOUTUBE_TAGS_MAX}`
+            : `${m.count} / ${m.limit}${platform === 'instagram' ? ` • # ${m.hashtagCount}/${M5_INSTAGRAM_MAX_HASHTAGS}` : ''}`;
+          const over = m.over > 0 || (m.titleOver || 0) > 0 || (m.tagsOver || 0) > 0 || (m.hashtagOver || 0) > 0;
           return `
           <div class="bg-ink-950/70 border border-ink-700 rounded-xl p-3 space-y-2">
             <div class="flex items-center justify-between gap-2">
               <p class="font-bold text-zinc-100">${M5_PLATFORM_LABELS[platform]} — wariant ${i + 1}</p>
-              <span class="text-[11px] font-mono ${over ? 'text-rose-400' : 'text-zinc-500'}">${full.length} / ${limit}</span>
+              <span data-m5-counter="${i}" class="text-[11px] font-mono ${over ? 'text-rose-400' : 'text-zinc-500'}">${counter}</span>
             </div>
-            ${platform === 'youtube' ? `<input type="text" data-m5-field="title" data-m5-index="${i}" value="${escapeHtml(v.title)}" placeholder="Tytuł Shorta" class="w-full bg-ink-900 border border-ink-700 rounded-lg px-2.5 py-1.5 text-xs text-zinc-100 focus:outline-none" />` : ''}
+            ${platform === 'youtube' ? `<input type="text" data-m5-field="title" data-m5-index="${i}" value="${escapeHtml(v.title)}" placeholder="Tytuł Shorta (maks. ${M5_YOUTUBE_TITLE_MAX} znaków)" class="w-full bg-ink-900 border border-ink-700 rounded-lg px-2.5 py-1.5 text-xs text-zinc-100 focus:outline-none" />` : ''}
             <textarea data-m5-field="description" data-m5-index="${i}" rows="4" class="w-full bg-ink-900 border border-ink-700 rounded-lg p-2.5 text-xs text-zinc-100 focus:outline-none resize-y leading-relaxed">${escapeHtml(m5StripBannedHashtags([v.hook, v.description].filter(Boolean).join('\n')))}</textarea>
             <input type="text" data-m5-field="hashtags" data-m5-index="${i}" value="${escapeHtml(m5EnsureIdentityTags(v.hashtags))}" placeholder="Hashtagi" class="w-full bg-ink-900 border border-ink-700 rounded-lg px-2.5 py-1.5 text-xs text-zinc-100 focus:outline-none" />
+            ${platform === 'youtube' ? `<input type="text" data-m5-field="tags" data-m5-index="${i}" value="${escapeHtml(v.tags)}" placeholder="Tagi YouTube (maks. ${M5_YOUTUBE_TAGS_MAX} znaków)" class="w-full bg-ink-900 border border-ink-700 rounded-lg px-2.5 py-1.5 text-xs text-zinc-100 focus:outline-none" />` : ''}
             ${v.keywords ? `<p class="text-[11px] text-zinc-500">Słowa kluczowe: ${escapeHtml(v.keywords)}</p>` : ''}
-            ${platform === 'youtube' && v.tags ? `<p class="text-[11px] text-zinc-500">Tagi: ${escapeHtml(v.tags)}</p>` : ''}
-            <div class="flex items-center gap-2">
-              <button type="button" data-m5-copy-variant="${i}" class="text-[11px] font-bold px-3 py-1.5 rounded-lg bg-violet-500 hover:bg-violet-400 text-white cursor-pointer">Kopiuj wariant</button>
-              <span class="text-[11px] text-zinc-500">Kopiowanie dokleja stałą linijkę i linki wg zasad platformy.</span>
+            <div class="flex flex-wrap items-center gap-2">
+              ${platform === 'youtube' ? `
+              <button type="button" data-m5-copy-youtube-title="${i}" class="text-[11px] font-bold px-3 py-1.5 rounded-lg bg-ink-800 hover:bg-ink-700 text-violet-300 border border-ink-700 cursor-pointer">Kopiuj tytuł</button>
+              <button type="button" data-m5-copy-variant="${i}" class="text-[11px] font-bold px-3 py-1.5 rounded-lg bg-violet-500 hover:bg-violet-400 text-white cursor-pointer">Kopiuj opis</button>
+              <button type="button" data-m5-copy-youtube-tags="${i}" class="text-[11px] font-bold px-3 py-1.5 rounded-lg bg-ink-800 hover:bg-ink-700 text-violet-300 border border-ink-700 cursor-pointer">Kopiuj tagi</button>`
+              : `<button type="button" data-m5-copy-variant="${i}" class="text-[11px] font-bold px-3 py-1.5 rounded-lg bg-violet-500 hover:bg-violet-400 text-white cursor-pointer">Kopiuj wariant</button>`}
+              <span class="text-[11px] text-zinc-500">Kopiowanie dokleja stałą linijkę i linki wg zasad platformy, hashtagi dokładnie raz.</span>
             </div>
           </div>`;
         }).join('')
@@ -6587,10 +6843,21 @@ ${lyrics}`;
 
       const bankEl = document.getElementById('m5-hashtag-bank');
       if (bankEl) {
+        const bank = m5HashtagBank();
+        const db = m5HashtagDb();
+        const statusEl = document.getElementById('m5-hashtag-db-status');
+        if (statusEl) {
+          statusEl.textContent = db
+            ? `Baza z GitHub DB, aktualizacja: ${db.updatedAt || 'brak daty'}${db.source ? ` • ${db.source}` : ''}.`
+            : 'Baza wbudowana: ranking analizy vidIQ, 2026-12-20. Przycisk pobiera bazę z GitHub DB.';
+        }
         bankEl.innerHTML = M5_PLATFORMS.map(p => `
-          <div><span class="font-bold text-zinc-200">${M5_PLATFORM_LABELS[p]}:</span> ${(M5_HASHTAG_BANK[p] || []).map(t =>
+          <div><span class="font-bold text-zinc-200">${M5_PLATFORM_LABELS[p]}:</span> ${(bank[p] || []).map(t =>
             `<span class="inline-block bg-ink-950 border border-ink-700 rounded-lg px-2 py-0.5 mr-1 mb-1" title="${escapeHtml(t.evidence)}">${escapeHtml(t.tag)}</span>`).join('')}
-          </div>`).join('');
+          </div>`).join('') +
+          `<div class="pt-1"><span class="font-bold text-zinc-200">Vibe'y:</span> ${m5Vibes().map(v =>
+            `<span class="inline-block bg-ink-950 border border-ink-700 rounded-lg px-2 py-0.5 mr-1 mb-1" title="${escapeHtml(v.climate)}">${escapeHtml(v.name)}</span>`).join('')}
+          </div>`;
       }
 
       const checkEl = document.getElementById('m5-checklist');
@@ -6685,8 +6952,12 @@ ${lyrics}`;
       const btnId = 'm5-generate-btn';
       showAiProgress(btnId, 'Generuję posty...', 15);
       try {
+        const bank = m5HashtagBank();
         const bankText = M5_PLATFORMS.map(p =>
-          `${M5_PLATFORM_LABELS[p]}: ${(M5_HASHTAG_BANK[p] || []).map(t => t.tag).join(' ')}`).join('\n');
+          `${M5_PLATFORM_LABELS[p]}: ${(bank[p] || []).map(t => t.tag).join(' ')}`).join('\n');
+        const vibesText = m5Vibes().map(v =>
+          `- ${v.name}: ${v.climate}${v.hashtags.length ? ` (${v.hashtags.join(' ')})` : ''}`).join('\n');
+        const budgetsText = m5BudgetPromptText();
         const prompt = `You are the publication assistant for the artist ${m5.artist || 'ZelferSpark'} ("I write lyrics that tell stories"). Prepare social media posts for a 4-line lyric fragment of a song. The lyrics are original, human-written; the music is AI-generated.
 
 Song title: ${m5.title || '(untitled)'}
@@ -6701,17 +6972,20 @@ Lyric fragment:
 ${m5.fragment}
 
 Rules:
-- The 4 top-level hooks must be NEW, short, catchy sentences about the song, written by you from the fragment, the general description and the title. A hook must NEVER be a quotation of any lyric line, nor a 1:1 paraphrase of a line from the fragment or the whole lyrics. Do not copy lyric lines into hooks.
+- The 4 top-level hooks must be NEW, short, catchy sentences about the song, written by you from the fragment, the general description and the title. Each hook max ${M5_HOOK_MAX} characters, each coverText max ${M5_COVER_MAX} characters, none empty. A hook must NEVER be a quotation of any lyric line, nor a 1:1 paraphrase of a line from the fragment or the whole lyrics. Do not copy lyric lines into hooks. The same no-quotation rule and ${M5_HOOK_MAX}-character limit apply to the hook inside every platform variant.
 - True and real descriptions only: no declarations or promises (e.g. posting frequency), do not narrow the work to fairytales, never suggest books or novels. Direction: songwriter and stories.
 - NEVER use the hashtag #ZelferSpark. The artist name may appear in the text.
 - Every variant must include one AI-music hashtag (e.g. #aimusic) and one human-lyrics-authorship hashtag (e.g. #originallyrics).
-- Reach hashtags only from this ranking (vidIQ platform analysis 2026-12-20), per platform:
+- Reach hashtags only from this ranking, per platform:
 ${bankText}
+- Vibes (pick the climate that fits the song, use its hashtags only if they fit the platform ranking above):
+${vibesText}
 - #vikingsong only if the song climate is Nordic/Viking; otherwise do not use it.
 - Do NOT include the fixed line "${M5_FIXED_LINE}" (the tool appends it) and do NOT include any URLs or streaming links (the tool appends them per platform rules).
 - No pinned comment.
-- X variants: keep each full variant under 280 characters including hashtags. Variant 1 may assume a link will be appended; variants 2-3 must work without a link.
-- YouTube: give a Short title and comma-separated tags for each variant.
+- Character budgets calculated by the tool (the tool appends the fixed line, streaming mention/link and the mandatory #aimusic #originallyrics; count every extra hashtag you add, with its leading space, against your budget):
+${budgetsText}
+- YouTube: give a Short title and comma-separated tags for each variant, within the limits above.
 
 Return ONLY valid JSON, no markdown fences, in exactly this shape:
 {"hooks":[{"hook":"...","coverText":"..."}],"variants":{"tiktok":[{"hook":"...","description":"...","keywords":"...","hashtags":"#... #..."}],"x":[...],"instagram":[...],"youtube":[{"title":"...","hook":"...","description":"...","keywords":"...","hashtags":"#...","tags":"tag1, tag2"}]}}
@@ -6737,14 +7011,13 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
             (badPlatforms.length ? `, niepełne platformy: ${badPlatforms.map(p => M5_PLATFORM_LABELS[p]).join(', ')} (wymagane 3 warianty)` : '');
           throw new Error(`AI zwróciło niepełny wynik (${got}). Poprzednie hooki i warianty zostały bez zmian. Spróbuj ponownie.`);
         }
-        const quotedHookIndex = m5FindQuotedHook(parsed.hooks, m5.fragment);
-        if (quotedHookIndex !== null) {
-          throw new Error(`AI zwróciło hook ${quotedHookIndex + 1} będący cytatem linijki tekstu. Hooki nie zostały zapisane, poprzednie hooki i warianty zostały bez zmian. Spróbuj ponownie.`);
-        }
-        const clean = normalizeModule5({ ...m5, hooks: parsed.hooks, variants: parsed.variants });
-        m5.hooks = clean.hooks.map(h => ({ hook: m5StripBannedHashtags(h.hook), coverText: m5StripBannedHashtags(h.coverText) }));
+        const cleanRaw = normalizeModule5({ ...m5, hooks: parsed.hooks, variants: parsed.variants });
+        const clean = {
+          hooks: cleanRaw.hooks.map(h => ({ hook: m5StripBannedHashtags(h.hook), coverText: m5StripBannedHashtags(h.coverText) })),
+          variants: {}
+        };
         M5_PLATFORMS.forEach(p => {
-          m5.variants[p] = clean.variants[p].map(v => ({
+          clean.variants[p] = cleanRaw.variants[p].map(v => ({
             title: m5StripBannedHashtags(v.title),
             hook: m5StripBannedHashtags(v.hook),
             description: m5StripBannedHashtags(v.description),
@@ -6753,6 +7026,12 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
             tags: m5StripBannedHashtags(v.tags)
           }));
         });
+        const validationError = m5ValidateGenerated(clean, m5.fragment);
+        if (validationError) {
+          throw new Error(`AI zwróciło wynik niezgodny z limitami: ${validationError} Poprzednie hooki i warianty zostały bez zmian. Spróbuj ponownie.`);
+        }
+        m5.hooks = clean.hooks;
+        M5_PLATFORMS.forEach(p => { m5.variants[p] = clean.variants[p]; });
         m5.history.unshift({
           at: new Date().toLocaleString('pl-PL'),
           title: m5.title || state.projectName || '',
@@ -6813,6 +7092,7 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
           : `Inject Lyrics: pobrano ${lines.length} linijek z modułu 1 (format publikacji: 4 linijki).`, 'success');
       });
       bind('m5-generate-btn', 'click', () => m5GeneratePosts());
+      bind('m5-update-hashtag-db-btn', 'click', () => m5UpdateHashtagDb());
       bind('m5-find-links-btn', 'click', () => m5FindLinks());
       bind('m5-open-spotify-btn', 'click', () => {
         const link = getModule5().spotifyLink;
@@ -6837,10 +7117,37 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
           if (h) copyTextToClipboard(h.coverText ? `${h.hook}\n${h.coverText}` : h.hook, 'Skopiowano hook!');
           return;
         }
+        const copyYtTitle = e.target.closest('[data-m5-copy-youtube-title]');
+        if (copyYtTitle) {
+          const v = (m5.variants.youtube || [])[Number(copyYtTitle.dataset.m5CopyYoutubeTitle)];
+          if (v) {
+            const over = Math.max(0, String(v.title || '').length - M5_YOUTUBE_TITLE_MAX);
+            copyTextToClipboard(v.title, over ? `Skopiowano tytuł, ale jest o ${over} znaków ponad limit ${M5_YOUTUBE_TITLE_MAX}!` : 'Skopiowano tytuł YouTube!', over ? 'error' : 'success');
+          }
+          return;
+        }
+        const copyYtTags = e.target.closest('[data-m5-copy-youtube-tags]');
+        if (copyYtTags) {
+          const v = (m5.variants.youtube || [])[Number(copyYtTags.dataset.m5CopyYoutubeTags)];
+          if (v) {
+            const over = Math.max(0, String(v.tags || '').length - M5_YOUTUBE_TAGS_MAX);
+            copyTextToClipboard(v.tags, over ? `Skopiowano tagi, ale są o ${over} znaków ponad limit ${M5_YOUTUBE_TAGS_MAX}!` : 'Skopiowano tagi YouTube!', over ? 'error' : 'success');
+          }
+          return;
+        }
         const copyVariant = e.target.closest('[data-m5-copy-variant]');
         if (copyVariant) {
-          const v = (m5.variants[m5.activePlatform] || [])[Number(copyVariant.dataset.m5CopyVariant)];
-          if (v) copyTextToClipboard(m5VariantFullText(m5.activePlatform, v, Number(copyVariant.dataset.m5CopyVariant)), 'Skopiowano wariant!');
+          const idx = Number(copyVariant.dataset.m5CopyVariant);
+          const v = (m5.variants[m5.activePlatform] || [])[idx];
+          if (v) {
+            const m = m5VariantMetrics(m5.activePlatform, v, idx);
+            const overParts = [];
+            if (m.over > 0) overParts.push(`${m.over} ${m5.activePlatform === 'youtube' ? 'bajtów' : 'znaków'} ponad limit ${m.limit}`);
+            if ((m.hashtagOver || 0) > 0) overParts.push(`${m.hashtagOver} hashtagów ponad limit ${M5_INSTAGRAM_MAX_HASHTAGS}`);
+            copyTextToClipboard(m.text,
+              overParts.length ? `Skopiowano, ale wariant jest o ${overParts.join(' i ')}!` : 'Skopiowano wariant!',
+              overParts.length ? 'error' : 'success');
+          }
         }
       });
       tab5?.addEventListener('input', (e) => {
@@ -6855,6 +7162,17 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
               v.description = lines.join('\n');
             } else {
               v[fieldEl.dataset.m5Field] = fieldEl.value;
+            }
+            // v3.92: licznik aktualizuje się od razu przy ręcznej edycji.
+            const idx = Number(fieldEl.dataset.m5Index);
+            const counterEl = document.querySelector(`[data-m5-counter="${idx}"]`);
+            if (counterEl) {
+              const m = m5VariantMetrics(m5.activePlatform, v, idx);
+              counterEl.textContent = m5.activePlatform === 'youtube'
+                ? `tytuł ${m.titleCount}/${M5_YOUTUBE_TITLE_MAX} • opis ${m.count}/${m.limit} B • tagi ${m.tagsCount}/${M5_YOUTUBE_TAGS_MAX}`
+                : `${m.count} / ${m.limit}${m5.activePlatform === 'instagram' ? ` • # ${m.hashtagCount}/${M5_INSTAGRAM_MAX_HASHTAGS}` : ''}`;
+              const over = m.over > 0 || (m.titleOver || 0) > 0 || (m.tagsOver || 0) > 0 || (m.hashtagOver || 0) > 0;
+              counterEl.className = `text-[11px] font-mono ${over ? 'text-rose-400' : 'text-zinc-500'}`;
             }
             scheduleAutosave();
           }

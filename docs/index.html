@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
-  <title>LyricSync Studio v3.89</title>
+  <title>LyricSync Studio v3.91</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -151,7 +151,7 @@
           <div>
             <div class="flex items-center gap-2 flex-wrap">
               <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white">LyricSync Studio</h1>
-              <span id="app-version-badge" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-lg bg-volt-500/15 text-volt-400 border border-volt-500/40">v3.89</span>
+              <span id="app-version-badge" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-lg bg-volt-500/15 text-volt-400 border border-volt-500/40">v3.91</span>
             </div>
             <p class="text-[11px] text-zinc-400">Synchronizacja audio, promptów wideo, okładek/scen AI oraz songwriting</p>
           </div>
@@ -1574,6 +1574,10 @@
             <button id="m5-generate-btn" type="button" class="flex-1 min-w-[150px] py-2.5 px-4 rounded-xl bg-violet-500 hover:bg-violet-400 text-white font-extrabold text-xs sm:text-sm tracking-wide transition cursor-pointer">Generuj Posty</button>
             <button id="m5-find-links-btn" type="button" class="flex-1 min-w-[150px] py-2.5 px-4 rounded-xl bg-ink-800 hover:bg-ink-700 text-violet-300 font-extrabold text-xs sm:text-sm tracking-wide border border-violet-400/50 transition cursor-pointer">Znajdź linki</button>
           </div>
+          <div id="m5-find-links-fallback" class="hidden flex-wrap items-center gap-2">
+            <a id="m5-search-spotify-link" href="#" target="_blank" rel="noopener" class="flex-1 min-w-[150px] text-center py-2.5 px-4 rounded-xl bg-ink-800 hover:bg-ink-700 text-violet-300 font-extrabold text-xs sm:text-sm border border-violet-400/50 transition">Szukaj na Spotify</a>
+            <a id="m5-search-ytmusic-link" href="#" target="_blank" rel="noopener" class="flex-1 min-w-[150px] text-center py-2.5 px-4 rounded-xl bg-ink-800 hover:bg-ink-700 text-violet-300 font-extrabold text-xs sm:text-sm border border-violet-400/50 transition">Szukaj na YouTube Music</a>
+          </div>
           <div data-ai-progress-slot="m5-generate-btn" class="hidden bg-ink-950 border border-ink-800 rounded-xl px-3 py-1.5 space-y-1">
             <div class="flex items-center justify-between text-[10px] font-mono text-zinc-400">
               <span class="ai-progress-stage">Wysyłam do modelu...</span>
@@ -1838,7 +1842,7 @@
   </div>
 
   <script>
-    const APP_VERSION = 'v3.89';
+    const APP_VERSION = 'v3.91';
 
     // v3.82: modale na mobile — tło zablokowane, modal dopasowany do
     // widocznego ekranu (klawiatura), aktywne pole podjeżdża w widok.
@@ -6444,6 +6448,26 @@ ${lyrics}`;
         .trim();
     }
 
+    function m5NormalizeHookText(text) {
+      return String(text || '')
+        .toLowerCase()
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^\p{L}\p{N}]+/gu, ' ')
+        .trim().replace(/\s+/g, ' ');
+    }
+
+    function m5FindQuotedHook(hooks, fragment) {
+      // v3.91: hook nie może być cytatem linijki fragmentu — egzekucja w kodzie.
+      const lines = String(fragment || '').split('\n')
+        .map(m5NormalizeHookText).filter(Boolean);
+      if (!Array.isArray(hooks)) return null;
+      for (let i = 0; i < hooks.length; i++) {
+        const hook = m5NormalizeHookText(hooks[i] && hooks[i].hook);
+        if (hook && lines.some(line => hook === line || ` ${hook} `.includes(` ${line} `))) return i;
+      }
+      return null;
+    }
+
     function m5EnsureIdentityTags(hashtags) {
       let tags = m5StripVikingTag(m5StripBannedHashtags(hashtags));
       const lower = tags.toLowerCase();
@@ -6625,10 +6649,28 @@ ${lyrics}`;
         return;
       }
       const q = encodeURIComponent(query);
-      window.open('https://open.spotify.com/search/' + q, '_blank', 'noopener');
-      window.open('https://music.youtube.com/search?q=' + q, '_blank', 'noopener');
-      appendConsoleLog('INFO', `Moduł 5: Znajdź linki — wyszukiwanie Spotify i YouTube Music dla „${query}”.`);
-      showToast('Otwarto wyszukiwanie Spotify i YouTube Music.', 'success');
+      const spotifyUrl = 'https://open.spotify.com/search/' + q;
+      const ytMusicUrl = 'https://music.youtube.com/search?q=' + q;
+      // v3.90: bez 'noopener' w window.open, bo wtedy przeglądarka zwraca null
+      // także przy sukcesie i nie da się wykryć zablokowanego popupu.
+      const spotifyWin = window.open(spotifyUrl, '_blank');
+      if (spotifyWin) spotifyWin.opener = null;
+      const ytMusicWin = window.open(ytMusicUrl, '_blank');
+      if (ytMusicWin) ytMusicWin.opener = null;
+      const fallback = document.getElementById('m5-find-links-fallback');
+      if (!spotifyWin || !ytMusicWin) {
+        const spotifyLink = document.getElementById('m5-search-spotify-link');
+        const ytMusicLink = document.getElementById('m5-search-ytmusic-link');
+        if (spotifyLink) spotifyLink.href = spotifyUrl;
+        if (ytMusicLink) ytMusicLink.href = ytMusicUrl;
+        if (fallback) { fallback.classList.remove('hidden'); fallback.classList.add('flex'); }
+        appendConsoleLog('WARN', `Moduł 5: Znajdź linki — przeglądarka zablokowała kartę popup dla „${query}”; pokazano linki ręczne Spotify i YouTube Music.`);
+        showToast('Przeglądarka zablokowała drugą kartę. Użyj linków Szukaj na Spotify / YouTube Music.', 'info');
+      } else {
+        if (fallback) { fallback.classList.add('hidden'); fallback.classList.remove('flex'); }
+        appendConsoleLog('INFO', `Moduł 5: Znajdź linki — wyszukiwanie Spotify i YouTube Music dla „${query}”.`);
+        showToast('Otwarto wyszukiwanie Spotify i YouTube Music.', 'success');
+      }
       scheduleAutosave();
     }
 
@@ -6659,6 +6701,7 @@ Lyric fragment:
 ${m5.fragment}
 
 Rules:
+- The 4 top-level hooks must be NEW, short, catchy sentences about the song, written by you from the fragment, the general description and the title. A hook must NEVER be a quotation of any lyric line, nor a 1:1 paraphrase of a line from the fragment or the whole lyrics. Do not copy lyric lines into hooks.
 - True and real descriptions only: no declarations or promises (e.g. posting frequency), do not narrow the work to fairytales, never suggest books or novels. Direction: songwriter and stories.
 - NEVER use the hashtag #ZelferSpark. The artist name may appear in the text.
 - Every variant must include one AI-music hashtag (e.g. #aimusic) and one human-lyrics-authorship hashtag (e.g. #originallyrics).
@@ -6693,6 +6736,10 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
           const got = `hooków: ${parsed && Array.isArray(parsed.hooks) ? parsed.hooks.length : 0}/4` +
             (badPlatforms.length ? `, niepełne platformy: ${badPlatforms.map(p => M5_PLATFORM_LABELS[p]).join(', ')} (wymagane 3 warianty)` : '');
           throw new Error(`AI zwróciło niepełny wynik (${got}). Poprzednie hooki i warianty zostały bez zmian. Spróbuj ponownie.`);
+        }
+        const quotedHookIndex = m5FindQuotedHook(parsed.hooks, m5.fragment);
+        if (quotedHookIndex !== null) {
+          throw new Error(`AI zwróciło hook ${quotedHookIndex + 1} będący cytatem linijki tekstu. Hooki nie zostały zapisane, poprzednie hooki i warianty zostały bez zmian. Spróbuj ponownie.`);
         }
         const clean = normalizeModule5({ ...m5, hooks: parsed.hooks, variants: parsed.variants });
         m5.hooks = clean.hooks.map(h => ({ hook: m5StripBannedHashtags(h.hook), coverText: m5StripBannedHashtags(h.coverText) }));

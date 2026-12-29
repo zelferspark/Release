@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
-  <title>LyricSync Studio v3.92</title>
+  <title>LyricSync Studio v3.93</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -151,7 +151,7 @@
           <div>
             <div class="flex items-center gap-2 flex-wrap">
               <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white">LyricSync Studio</h1>
-              <span id="app-version-badge" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-lg bg-volt-500/15 text-volt-400 border border-volt-500/40">v3.92</span>
+              <span id="app-version-badge" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-lg bg-volt-500/15 text-volt-400 border border-volt-500/40">v3.93</span>
             </div>
             <p class="text-[11px] text-zinc-400">Synchronizacja audio, promptów wideo, okładek/scen AI oraz songwriting</p>
           </div>
@@ -1846,7 +1846,7 @@
   </div>
 
   <script>
-    const APP_VERSION = 'v3.92';
+    const APP_VERSION = 'v3.93';
 
     // v3.82: modale na mobile — tło zablokowane, modal dopasowany do
     // widocznego ekranu (klawiatura), aktywne pole podjeżdża w widok.
@@ -6487,6 +6487,27 @@ ${lyrics}`;
       return null;
     }
 
+    // v3.93: posty modułu 5 wyłącznie po angielsku — polskie znaki
+    // diakrytyczne w hookach/opisach odrzucane w kodzie. Tytuł utworu
+    // i nazwy własne (artysta, album) wyłączone z walidacji.
+    const M5_POLISH_DIACRITICS = /[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]/;
+    function m5HasPolishDiacritics(text, properNames) {
+      let rest = String(text || '');
+      const names = (Array.isArray(properNames) ? properNames : [])
+        .map(n => String(n || '').trim()).filter(Boolean)
+        .sort((a, b) => b.length - a.length);
+      const strip = phrase => {
+        if (!phrase) return;
+        const escaped = phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        rest = rest.replace(new RegExp(escaped, 'gi'), ' ');
+      };
+      names.forEach(name => {
+        strip(name);
+        name.split(/[^\p{L}\p{N}]+/u).filter(w => w.length > 1).forEach(strip);
+      });
+      return M5_POLISH_DIACRITICS.test(rest);
+    }
+
     // ---- v3.92: liczenie znaków, budżety, deduplikacja hashtagów ----
     function m5Utf8ByteLength(text) {
       return new TextEncoder().encode(String(text || '')).length;
@@ -6719,13 +6740,15 @@ ${lyrics}`;
       }
     }
 
-    function m5ValidateGenerated(clean, fragment) {
+    function m5ValidateGenerated(clean, fragment, properNames) {
       // Zwraca komunikat błędu albo null. Nic nie zapisuje.
       for (let i = 0; i < clean.hooks.length; i++) {
         const h = clean.hooks[i];
         if (!String(h.hook || '').trim()) return `Hook ${i + 1} jest pusty.`;
         if (h.hook.length > M5_HOOK_MAX) return `Hook ${i + 1}: ${h.hook.length}/${M5_HOOK_MAX} znaków.`;
+        if (m5HasPolishDiacritics(h.hook, properNames)) return `Hook ${i + 1} zawiera polskie znaki — posty mają być po angielsku.`;
         if (!String(h.coverText || '').trim()) return `Tekst na okładkę hooka ${i + 1} jest pusty.`;
+        if (m5HasPolishDiacritics(h.coverText, properNames)) return `Tekst na okładkę hooka ${i + 1} zawiera polskie znaki — posty mają być po angielsku.`;
         if (h.coverText.length > M5_COVER_MAX) return `Tekst na okładkę hooka ${i + 1}: ${h.coverText.length}/${M5_COVER_MAX} znaków.`;
       }
       const quoted = m5FindQuotedHook(clean.hooks, fragment);
@@ -6738,7 +6761,9 @@ ${lyrics}`;
           if (!String(v.hook || '').trim()) return `${label}: pusty hook.`;
           if (v.hook.length > M5_HOOK_MAX) return `${label}: hook ${v.hook.length}/${M5_HOOK_MAX} znaków.`;
           if (m5FindQuotedHook([{ hook: v.hook }], fragment) !== null) return `${label}: hook jest cytatem linijki tekstu.`;
+          if (m5HasPolishDiacritics(v.hook, properNames)) return `${label}: hook zawiera polskie znaki — posty mają być po angielsku.`;
           if (!String(v.description || '').trim()) return `${label}: pusty opis.`;
+          if (m5HasPolishDiacritics(v.description, properNames)) return `${label}: opis zawiera polskie znaki — posty mają być po angielsku.`;
           if (!m5ExtractHashtags(v.hashtags).length) return `${label}: brak hashtagów.`;
           if (p === 'youtube') {
             if (!String(v.title || '').trim()) return `${label}: pusty tytuł.`;
@@ -6958,7 +6983,7 @@ ${lyrics}`;
         const vibesText = m5Vibes().map(v =>
           `- ${v.name}: ${v.climate}${v.hashtags.length ? ` (${v.hashtags.join(' ')})` : ''}`).join('\n');
         const budgetsText = m5BudgetPromptText();
-        const prompt = `You are the publication assistant for the artist ${m5.artist || 'ZelferSpark'} ("I write lyrics that tell stories"). Prepare social media posts for a 4-line lyric fragment of a song. The lyrics are original, human-written; the music is AI-generated.
+        const prompt = `You are the social media manager for the artist ${m5.artist || 'ZelferSpark'} ("I write lyrics that tell stories"). Prepare social media posts for a 4-line lyric fragment of a song. The lyrics are original, human-written; the music is AI-generated.
 
 Song title: ${m5.title || '(untitled)'}
 Album / cycle: ${m5.album || '-'}
@@ -6972,6 +6997,10 @@ Lyric fragment:
 ${m5.fragment}
 
 Rules:
+- LANGUAGE: write EVERYTHING you return in English only — the 4 hooks, every coverText, every variant hook and description, the YouTube titles, keywords and tags. The song title, description, climate, tone, goal and lyric fragment above may be in Polish: translate their meaning into natural English, never copy Polish sentences or Polish words into the result. The only exception is the exact spelling of proper names (song title, artist name, album name).
+- Work like a social media manager for a music artist, not a neutral assistant: write for the algorithm and for engagement. The hook is the opening line of the post and must land in the first sentence — concrete, specific to this song's climate and story, never a generic phrase that could fit any song. The description continues from the hook without repeating it.
+- End the TikTok, Instagram and YouTube descriptions with one short question that invites a comment about the song's theme. On X add such a question only if it fits the character budget below.
+- No hype and no declarations or promises the artist never made (no "viral", no "next big thing", no posting-frequency claims). True and real only; direction: songwriter and stories ("I write lyrics that tell stories").
 - The 4 top-level hooks must be NEW, short, catchy sentences about the song, written by you from the fragment, the general description and the title. Each hook max ${M5_HOOK_MAX} characters, each coverText max ${M5_COVER_MAX} characters, none empty. A hook must NEVER be a quotation of any lyric line, nor a 1:1 paraphrase of a line from the fragment or the whole lyrics. Do not copy lyric lines into hooks. The same no-quotation rule and ${M5_HOOK_MAX}-character limit apply to the hook inside every platform variant.
 - True and real descriptions only: no declarations or promises (e.g. posting frequency), do not narrow the work to fairytales, never suggest books or novels. Direction: songwriter and stories.
 - NEVER use the hashtag #ZelferSpark. The artist name may appear in the text.
@@ -6981,7 +7010,7 @@ ${bankText}
 - Vibes (pick the climate that fits the song, use its hashtags only if they fit the platform ranking above):
 ${vibesText}
 - #vikingsong only if the song climate is Nordic/Viking; otherwise do not use it.
-- Do NOT include the fixed line "${M5_FIXED_LINE}" (the tool appends it) and do NOT include any URLs or streaming links (the tool appends them per platform rules).
+- Do NOT include the fixed line "${M5_FIXED_LINE}" (the tool appends it exactly once to every variant) and do NOT include any URLs or streaming links (the tool appends them per platform rules).
 - No pinned comment.
 - Character budgets calculated by the tool (the tool appends the fixed line, streaming mention/link and the mandatory #aimusic #originallyrics; count every extra hashtag you add, with its leading space, against your budget):
 ${budgetsText}
@@ -7026,9 +7055,9 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
             tags: m5StripBannedHashtags(v.tags)
           }));
         });
-        const validationError = m5ValidateGenerated(clean, m5.fragment);
+        const validationError = m5ValidateGenerated(clean, m5.fragment, [m5.title, m5.artist, m5.album]);
         if (validationError) {
-          throw new Error(`AI zwróciło wynik niezgodny z limitami: ${validationError} Poprzednie hooki i warianty zostały bez zmian. Spróbuj ponownie.`);
+          throw new Error(`AI zwróciło wynik niezgodny z zasadami modułu 5: ${validationError} Poprzednie hooki i warianty zostały bez zmian. Spróbuj ponownie.`);
         }
         m5.hooks = clean.hooks;
         M5_PLATFORMS.forEach(p => { m5.variants[p] = clean.variants[p]; });

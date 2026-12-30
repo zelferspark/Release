@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
-  <title>LyricSync Studio v4.00</title>
+  <title>LyricSync Studio v4.01</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -151,7 +151,7 @@
           <div>
             <div class="flex items-center gap-2 flex-wrap">
               <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white">LyricSync Studio</h1>
-              <span id="app-version-badge" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-lg bg-volt-500/15 text-volt-400 border border-volt-500/40">v4.00</span>
+              <span id="app-version-badge" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-lg bg-volt-500/15 text-volt-400 border border-volt-500/40">v4.01</span>
             </div>
             <p class="text-[11px] text-zinc-400">Synchronizacja audio, promptów wideo, okładek/scen AI oraz songwriting</p>
           </div>
@@ -1846,7 +1846,7 @@
   </div>
 
   <script>
-    const APP_VERSION = 'v4.00';
+    const APP_VERSION = 'v4.01';
 
     // v3.82: modale na mobile — tło zablokowane, modal dopasowany do
     // widocznego ekranu (klawiatura), aktywne pole podjeżdża w widok.
@@ -3281,6 +3281,7 @@
         danger: true
       });
       if (!confirmed) return;
+      backupCurrentProject('new-project');
 
       if (autosaveTimerId) {
         clearTimeout(autosaveTimerId);
@@ -3405,6 +3406,18 @@
       state.moduleStatus = { 1: 'Not started', 2: 'Not started', 4: 'Not started', 5: 'Not started' };
       renderModuleStatus();
 
+      // v4.01: nowy projekt czyści pola robocze modułu 4 (biblioteka kart zostaje)
+      const m4Bridge = window.__lyricSyncModule4Project;
+      if (m4Bridge && typeof m4Bridge.resetProjectFields === 'function') {
+        try { m4Bridge.resetProjectFields(); } catch (_) {}
+      }
+      ['granularity-select', 'language-hint', 'm3-rhyme-word-input'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = id === 'granularity-select' ? 'phrase' : '';
+      });
+      const owEl = document.getElementById('overwrite-manual-scene-prompts');
+      if (owEl) owEl.checked = false;
+
       // Reset Module 5 publication generator (klucz API / token / DB bez zmian)
       state.module5 = defaultModule5();
       renderModule5();
@@ -3462,6 +3475,137 @@
       scheduleAutosave();
     }
 
+
+    // v4.01: moduł 4 i pozostałe pola użytkownika w zapisie projektu.
+    function serializeModule4Project() {
+      const bridge = window.__lyricSyncModule4Project;
+      if (bridge && typeof bridge.serialize === 'function') {
+        try { return bridge.serialize(); } catch (_) { return null; }
+      }
+      return null;
+    }
+
+    function applyModule4Project(module4Data) {
+      if (!module4Data || typeof module4Data !== 'object' || Array.isArray(module4Data)) return;
+      const bridge = window.__lyricSyncModule4Project;
+      if (bridge && typeof bridge.apply === 'function') {
+        try { bridge.apply(module4Data); } catch (err) {
+          appendConsoleLog('WARN', `Nie udało się odtworzyć modułu 4 z projektu: ${err.message}`);
+        }
+      }
+    }
+
+    function serializeUiFields() {
+      const val = id => String(document.getElementById(id)?.value ?? '');
+      return {
+        activeTab: state.activeTab,
+        audioUrl: val('audio-url-input'),
+        granularity: val('granularity-select'),
+        languageHint: val('language-hint'),
+        rangeFilter: val('range-filter-input'),
+        playbackRate: val('playback-rate'),
+        overwriteManualScenePrompts: Boolean(document.getElementById('overwrite-manual-scene-prompts')?.checked),
+        m3RhymeWord: val('m3-rhyme-word-input'),
+        m3RhymesText: String(document.getElementById('m3-rhymes-output')?.textContent ?? ''),
+        m3CritiqueText: String(document.getElementById('m3-critique-output')?.textContent ?? '')
+      };
+    }
+
+    function applyUiFields(ui) {
+      if (!ui || typeof ui !== 'object' || Array.isArray(ui)) return;
+      const setVal = (id, v) => {
+        const el = document.getElementById(id);
+        if (el && typeof v === 'string') el.value = v;
+      };
+      setVal('audio-url-input', ui.audioUrl);
+      setVal('granularity-select', ui.granularity);
+      setVal('language-hint', ui.languageHint);
+      setVal('range-filter-input', ui.rangeFilter);
+      setVal('playback-rate', ui.playbackRate);
+      const ow = document.getElementById('overwrite-manual-scene-prompts');
+      if (ow && typeof ui.overwriteManualScenePrompts === 'boolean') ow.checked = ui.overwriteManualScenePrompts;
+      setVal('m3-rhyme-word-input', ui.m3RhymeWord);
+      const rhymesEl = document.getElementById('m3-rhymes-output');
+      if (rhymesEl && typeof ui.m3RhymesText === 'string' && ui.m3RhymesText.trim()) rhymesEl.textContent = ui.m3RhymesText;
+      const critiqueEl = document.getElementById('m3-critique-output');
+      if (critiqueEl && typeof ui.m3CritiqueText === 'string' && ui.m3CritiqueText.trim()) critiqueEl.textContent = ui.m3CritiqueText;
+      if ([1, 2, 3, 4, 5].includes(Number(ui.activeTab))) switchTab(Number(ui.activeTab));
+    }
+
+
+    // v4.01: ochrona przed wyczyszczeniem projektu. Mechanizm utraty:
+    // applyProjectData bezwarunkowo nadpisywało wszystkie pola wartościami
+    // z wczytanego obiektu (brak pola = pusta wartość), a potem zapisywało
+    // wyczyszczony stan do snapshotu; autosave mógł dodatkowo nadpisać
+    // niepusty projekt w DB pustym payloadem (nazwa projektu + puste pola).
+    const PROJECT_BACKUP_STORAGE_KEY = 'lyricsync_project_backup_v1';
+    const DB_OVERWRITE_BACKUP_STORAGE_KEY = 'lyricsync_db_overwrite_backup_v1';
+
+    function projectContentScore(data) {
+      if (!data || typeof data !== 'object') return 0;
+      let score = 0;
+      const addText = v => { if (typeof v === 'string' && v.trim()) score += 1; };
+      addText(data.sharedLyricsText); addText(data.module1LyricsText); addText(data.module2LyricsText);
+      addText(data.artSongTitle); addText(data.artSongDescription); addText(data.songLiteraryAnalysis);
+      addText(data.songCaption); addText(data.m3EnTranslation); addText(data.artCoverDataUrl);
+      if (Array.isArray(data.lyrics)) data.lyrics.forEach(l => { addText(l?.text); addText(l?.shotEn); });
+      if (Array.isArray(data.sceneRefs)) data.sceneRefs.forEach(r => {
+        addText(r?.descriptionEn); addText(r?.sceneArtPrompt); addText(r?.imageDataUrl);
+      });
+      const m5 = data.module5;
+      if (m5 && typeof m5 === 'object') {
+        addText(m5.fragment); addText(m5.album); addText(m5.climate);
+        if (Array.isArray(m5.hooks)) m5.hooks.forEach(h => addText(h?.hook));
+        ['tiktok', 'x', 'instagram', 'youtube'].forEach(platform => {
+          const variants = m5.variants?.[platform];
+          if (Array.isArray(variants)) variants.forEach(v => { addText(v?.hook); addText(v?.description); addText(v?.title); });
+        });
+      }
+      const m4 = data.module4;
+      if (m4 && typeof m4 === 'object') {
+        addText(m4.lyricsText); addText(m4.mainStylePrompt); addText(m4.excludedStyles); addText(m4.activeStyleId);
+      }
+      return score;
+    }
+
+    function looksLikeProjectData(data) {
+      if (!data || typeof data !== 'object' || Array.isArray(data)) return false;
+      return ['projectName', 'sharedLyricsText', 'module1LyricsText', 'lyrics', 'artSongTitle',
+        'artSongDescription', 'sceneRefs', 'module5', 'module4', 'm3EnTranslation']
+        .some(k => k in data);
+    }
+
+    function backupProjectPayload(payload, reason, storageKey = PROJECT_BACKUP_STORAGE_KEY) {
+      try {
+        if (projectContentScore(payload) === 0) return false;
+        localStorage.setItem(storageKey, JSON.stringify({
+          backedUpAt: new Date().toISOString(),
+          reason: String(reason || ''),
+          payload
+        }));
+        return true;
+      } catch (_) { return false; }
+    }
+
+    function backupCurrentProject(reason) {
+      try { return backupProjectPayload(buildCleanProjectPayload(), reason); }
+      catch (_) { return false; }
+    }
+
+    async function confirmProjectReplace(incomingName) {
+      let currentScore = 0;
+      try { currentScore = projectContentScore(buildCleanProjectPayload()); } catch (_) {}
+      if (currentScore === 0) return true;
+      const currentName = state.projectName.trim();
+      if (incomingName && currentName && incomingName.trim() === currentName) return true;
+      return showConfirmDialog({
+        title: 'Wczytać inny projekt?',
+        message: `Wczytanie zastąpi bieżący projekt "${currentName || 'Bez nazwy'}" projektem "${(incomingName || '').trim() || 'Bez nazwy'}". Bieżący projekt zostanie najpierw zapisany jako kopia zapasowa w tej przeglądarce (klucz ${PROJECT_BACKUP_STORAGE_KEY}). Kontynuować?`,
+        okLabel: 'Wczytaj i zastąp',
+        danger: true
+      });
+    }
+
     function saveLocalStorageSnapshot() {
       const snapshot = {
         appVersion: APP_VERSION,
@@ -3503,6 +3647,8 @@
         m3EnTranslationLocked: state.m3EnTranslationLocked !== false,
         m3EnTranslationManual: Boolean(state.m3EnTranslationManual),
         module5: serializeModule5(),
+        module4: serializeModule4Project(),
+        uiFields: serializeUiFields(),
         tokensUsed: state.tokensUsed,
         copiedPauseSec: state.copiedPauseSec,
         lastSavedProjectName: state.lastSavedProjectName,
@@ -3511,6 +3657,17 @@
       };
 
       try {
+        // v4.01: pusty snapshot nie kasuje niepustego bez kopii zapasowej.
+        if (projectContentScore(snapshot) === 0) {
+          try {
+            const existingRaw = localStorage.getItem(STORAGE_KEY);
+            const existing = existingRaw ? JSON.parse(existingRaw) : null;
+            if (existing && projectContentScore(existing) > 0) {
+              backupProjectPayload(existing, 'empty-snapshot-overwrite');
+              appendConsoleLog('WARN', 'Snapshot: pusty stan nadpisuje niepusty projekt — poprzedni snapshot zachowano w kopii zapasowej (klucz lyricsync_project_backup_v1).');
+            }
+          } catch (_) {}
+        }
         localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot));
         localStorageQuotaWarned = false;
       } catch (err) {
@@ -3566,6 +3723,8 @@
             m3EnTranslationLocked: true,
             m3EnTranslationManual: false,
             module5: serializeModule5({ trimmed: true }),
+            module4: serializeModule4Project(),
+            uiFields: serializeUiFields(),
             tokensUsed: state.tokensUsed,
             copiedPauseSec: state.copiedPauseSec,
             lastSavedProjectName: state.lastSavedProjectName,
@@ -7308,13 +7467,30 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
         m3EnTranslation: state.m3EnTranslation,
         m3EnTranslationLocked: state.m3EnTranslationLocked !== false,
         m3EnTranslationManual: Boolean(state.m3EnTranslationManual),
-        module5: serializeModule5()
+        module5: serializeModule5(),
+        module4: serializeModule4Project(),
+        uiFields: serializeUiFields()
       };
     }
 
     function applyProjectData(data, { fromDb = false, silent = false } = {}) {
       if (!data || typeof data !== 'object') {
         throw new Error('Nieprawidłowy obiekt danych projektu (brak obiektu JSON).');
+      }
+      // v4.01: walidacja i ochrona przed wyczyszczeniem. Obiekt, który nie
+      // wygląda jak projekt (np. biblioteka stylów), albo pusty projekt nie
+      // może nadpisać niepustego bieżącego projektu.
+      if (!looksLikeProjectData(data)) {
+        throw new Error('Wczytany JSON nie wygląda jak projekt LyricSync (brak pól projektu) — nic nie nadpisano.');
+      }
+      let currentScoreBeforeApply = 0;
+      try { currentScoreBeforeApply = projectContentScore(buildCleanProjectPayload()); } catch (_) {}
+      if (projectContentScore(data) === 0 && currentScoreBeforeApply > 0) {
+        appendConsoleLog('ERROR', 'Zablokowano wczytanie pustego projektu na niepusty bieżący projekt — nic nie nadpisano.');
+        throw new Error('Wczytany projekt jest pusty, a bieżący projekt ma treść — zablokowano nadpisanie, nic nie wyczyszczono.');
+      }
+      if (currentScoreBeforeApply > 0 && !silent) {
+        backupCurrentProject('before-project-load');
       }
 
       if (autosaveTimerId) {
@@ -7495,6 +7671,8 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
         updateAllVideoPrompts();
         renderM3SyllableMirror();
         renderModule5();
+        applyModule4Project(data.module4);
+        applyUiFields(data.uiFields);
         updateDbStatusLabels();
       } finally {
         isApplyingProjectData = false;
@@ -7754,15 +7932,38 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
 
       try {
         let sha = dbFileShas[filePath] || '';
-        if (!sha) {
-          try {
-            const existing = await githubApiRequest(`contents/${filePath}?ref=${encodeURIComponent(branch)}`);
-            if (existing?.sha) {
-              sha = existing.sha;
-              dbFileShas[filePath] = sha;
+        // v4.01: zawsze pobierz istniejący plik przed nadpisaniem, żeby
+        // zrobić kopię zapasową i zablokować pusty payload na niepustym projekcie.
+        let existingPayload = null;
+        try {
+          const existing = await githubApiRequest(`contents/${filePath}?ref=${encodeURIComponent(branch)}`);
+          if (existing?.sha) {
+            sha = existing.sha;
+            dbFileShas[filePath] = sha;
+          }
+          if (typeof existing?.content === 'string' && existing.content.trim()) {
+            try { existingPayload = JSON.parse(decodeBase64ToUtf8(existing.content)); } catch (_) {}
+          }
+        } catch (err) {
+          if (err.status !== 404) throw err;
+        }
+        if (existingPayload && projectContentScore(existingPayload) > 0) {
+          backupProjectPayload(existingPayload, `db-overwrite:${filePath}`, DB_OVERWRITE_BACKUP_STORAGE_KEY);
+          if (projectContentScore(payload) === 0) {
+            if (isAutosave) {
+              appendConsoleLog('ERROR', `Autosave zablokowany: pusty projekt "${projectName}" nie nadpisze niepustego pliku ${filePath} w DB.`);
+              return false;
             }
-          } catch (err) {
-            if (err.status !== 404) throw err;
+            const confirmedEmpty = await showConfirmDialog({
+              title: 'Nadpisać projekt pustym?',
+              message: `Bieżący projekt "${projectName}" jest pusty, a plik ${filePath} w DB ma treść. Zapis wyczyści projekt w DB. Poprzednia wersja zostanie w kopii zapasowej tej przeglądarki (klucz ${DB_OVERWRITE_BACKUP_STORAGE_KEY}). Kontynuować?`,
+              okLabel: 'Nadpisz pustym',
+              danger: true
+            });
+            if (!confirmedEmpty) {
+              appendConsoleLog('WARN', `Zapis DB anulowany: pusty projekt nie nadpisał ${filePath}.`);
+              return false;
+            }
           }
         }
 
@@ -7862,6 +8063,8 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
         saveProjectToGitHubDb({ silent: true, isAutosave: true });
       }, 5000);
     }
+
+    window.__lyricSyncScheduleAutosave = scheduleAutosave;
 
     async function fetchDbProjectsList() {
       const listEl = document.getElementById('db-projects-list');
@@ -8119,6 +8322,11 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
         state.lastSavedProjectName = parsed.projectName || '';
         state.lastSavedAt = parsed.savedAt || new Date().toISOString();
 
+        if (!(await confirmProjectReplace(parsed.projectName || ''))) {
+          appendConsoleLog('WARN', `Wczytywanie z DB anulowane przez użytkownika (${filePath}) — bieżący projekt bez zmian.`);
+          finishDbProgress('Anulowano', false);
+          return;
+        }
         applyProjectData(parsed, { fromDb: true, silent: false });
         document.getElementById('db-load-modal')?.classList.add('hidden');
         finishDbProgress('Wczytano', false);
@@ -8221,7 +8429,7 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
     function importLocalJsonFile(file) {
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = () => {
+      reader.onload = async () => {
         try {
           const parsed = JSON.parse(String(reader.result || '{}'));
           if (!parsed || typeof parsed !== 'object') {
@@ -8229,6 +8437,10 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
           }
           if (!parsed.projectName) {
             parsed.projectName = file.name.replace(/\.json$/i, '');
+          }
+          if (!(await confirmProjectReplace(parsed.projectName || ''))) {
+            appendConsoleLog('WARN', `Import JSON anulowany przez użytkownika (${file.name}) — bieżący projekt bez zmian.`);
+            return;
           }
           applyProjectData(parsed, { fromDb: false, silent: false });
           appendConsoleLog('INFO', `Import lokalny JSON: wczytano ${file.name} (rozmiar: ${formatBytesWithMb(file.size)}).`);
@@ -9360,6 +9572,7 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
       version: LIBRARY_VERSION,
       styles: [],
       activeStyleId: null,
+      pendingActiveStyleName: '',
       expandedStyleIds: new Set(),
       mainStylePrompt: '',
       mainStyleEditUnlocked: false,
@@ -9581,6 +9794,9 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
             const errJson = await res.json();
             if (errJson?.message) errDetail += ` (${errJson.message})`;
           } catch (_) {}
+          if (res.status === 404) {
+            errDetail += ` — nie znaleziono pliku biblioteki stylów pod ścieżką "${filePath}" w repo ${owner}/${repo} (branch: ${branch}). Sprawdź w ustawieniach DB folder stylów i nazwę pliku; GitHub rozróżnia wielkość liter, np. folder "Styles" z wielkiej litery to nie to samo co "styles".`;
+          }
           throw new Error(errDetail);
         }
 
@@ -9835,13 +10051,16 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
       if (exclTa) exclTa.value = state.excludedStyles;
 
       const activeStyle = getActiveStyleObject();
-      if (!activeStyle && state.activeStyleId) {
-        state.activeStyleId = null;
-      }
+      // v4.01: aktywny styl z projektu, którego nie ma w bibliotece tej
+      // przeglądarki, NIE jest kasowany po cichu — zostaje jako oczekujący.
+      if (activeStyle) state.pendingActiveStyleName = '';
 
       if (activeIndicator) {
         if (activeStyle) {
           activeIndicator.innerHTML = `Aktywny wzorzec stylu: <span class="text-volt-400 font-bold">${escapeHtml(activeStyle.name)}</span>`;
+        } else if (state.activeStyleId) {
+          const pendingName = state.pendingActiveStyleName || state.activeStyleId;
+          activeIndicator.innerHTML = `Aktywny wzorzec stylu: <span class="text-amber-300 font-bold">${escapeHtml(pendingName)}</span> <span class="text-zinc-400">(brak w bibliotece tej przeglądarki — wczytaj bibliotekę przyciskiem Load w module 4)</span>`;
         } else {
           activeIndicator.innerHTML = `Aktywny wzorzec stylu: <span class="text-zinc-300">Brak (tryb swobodny)</span>`;
         }
@@ -9858,6 +10077,7 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
 
       if (state.activeStyleId === styleObj.id) {
         state.activeStyleId = null;
+        state.pendingActiveStyleName = '';
         saveLibraryToStorage();
         syncMainStyleAndExcludedUI();
         renderLibrary();
@@ -11203,9 +11423,27 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
       }
     }
 
-    function loadLibraryFromStorage() {
+    const STYLES_BACKUP_STORAGE_KEY = 'lyricsync_styles_library_backup_v1';
+
+    function backupBrokenLibrary(raw, reason) {
+      // v4.01: uszkodzony zapis biblioteki trafia do kopii zapasowej,
+      // zamiast być nadpisywany pustą biblioteką.
       try {
-        const raw = localStorage.getItem(STYLES_STORAGE_KEY);
+        localStorage.setItem(STYLES_BACKUP_STORAGE_KEY, JSON.stringify({
+          backedUpAt: new Date().toISOString(),
+          reason: String(reason || ''),
+          raw: String(raw ?? '')
+        }));
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function loadLibraryFromStorage() {
+      let raw = null;
+      try {
+        raw = localStorage.getItem(STYLES_STORAGE_KEY);
         if (raw === null) {
           state.styles = [];
           state.activeStyleId = null;
@@ -11222,20 +11460,22 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
           state.mainStylePrompt = validation.library.mainStylePrompt;
           state.excludedStyles = validation.library.excludedStyles;
         } else {
-          showToast(`Wykryto uszkodzone dane w localStorage (${validation.error}) — zainicjalizowano pustą bibliotekę.`, 'error');
+          const backedUp = backupBrokenLibrary(raw, validation.error);
+          showToast(`Wykryto uszkodzone dane biblioteki stylów w localStorage: ${validation.error} ${backedUp ? 'Oryginał zachowano w kopii zapasowej (klucz lyricsync_styles_library_backup_v1), nie nadpisano go pustą biblioteką.' : 'Nie udało się zapisać kopii zapasowej.'} Wczytaj bibliotekę przyciskiem Load w module 4.`, 'error');
+          appendConsoleLog('ERROR', `Biblioteka stylów: walidacja localStorage nieudana (${validation.error}). Oryginał ${backedUp ? 'zachowano pod kluczem lyricsync_styles_library_backup_v1' : 'NIE został zachowany (błąd zapisu kopii)'}.`);
           state.styles = [];
           state.activeStyleId = null;
           state.mainStylePrompt = '';
           state.excludedStyles = '';
-          saveLibraryToStorage();
         }
       } catch (err) {
-        showToast('Błąd odczytu localStorage — zainicjalizowano pustą bibliotekę.', 'error');
+        const backedUp = raw ? backupBrokenLibrary(raw, err.message) : false;
+        showToast(`Błąd odczytu biblioteki stylów z localStorage: ${err.message}. ${backedUp ? 'Oryginał zachowano w kopii zapasowej (klucz lyricsync_styles_library_backup_v1).' : ''} Wczytaj bibliotekę przyciskiem Load w module 4.`, 'error');
+        appendConsoleLog('ERROR', `Biblioteka stylów: błąd odczytu localStorage (${err.message}).`);
         state.styles = [];
         state.activeStyleId = null;
         state.mainStylePrompt = '';
         state.excludedStyles = '';
-        saveLibraryToStorage();
       }
     }
 
@@ -11756,12 +11996,145 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
     // =========================================================================
     // EVENT INITIALIZATION
     // =========================================================================
+
+    // =========================================================================
+    // v4.01: MODUŁ 4 W ZAPISIE PROJEKTU (payload / snapshot / eksport)
+    // Karty stylów zostają wspólną biblioteką; projekt niesie aktywny styl,
+    // główne instrukcje, excluded styles, pole Lyrics z Lockiem i szkic formularza.
+    // =========================================================================
+    let module4LibraryLoaded = false;
+    let pendingModule4Project = null;
+
+    function notifyProjectAutosave() {
+      if (!module4LibraryLoaded) return;
+      if (typeof window.__lyricSyncScheduleAutosave === 'function') {
+        window.__lyricSyncScheduleAutosave();
+      }
+    }
+
+    function serializeModule4ProjectFields() {
+      if (pendingModule4Project && !module4LibraryLoaded) return pendingModule4Project;
+      const val = id => String(document.getElementById(id)?.value ?? '');
+      const active = getActiveStyleObject();
+      return {
+        activeStyleId: state.activeStyleId || null,
+        activeStyleName: active ? active.name : (state.pendingActiveStyleName || ''),
+        mainStylePrompt: String(document.getElementById('main-style-instructions-textarea')?.value ?? state.mainStylePrompt ?? ''),
+        mainStyleEditUnlocked: Boolean(state.mainStyleEditUnlocked),
+        excludedStyles: String(document.getElementById('excluded-styles-textarea')?.value ?? state.excludedStyles ?? ''),
+        lyricsText: val('module4-lyrics-textarea'),
+        lyricsLocked: Boolean(state.lyricsLocked),
+        searchQuery: String(state.searchQuery || ''),
+        activeTagFilter: String(state.activeTagFilter || ''),
+        expandedStyleIds: Array.from(state.expandedStyleIds || []),
+        styleFormDraft: {
+          editingStyleId: state.editingStyleId || null,
+          name: val('style-name-input'),
+          description: val('style-desc-input'),
+          prompt: val('style-prompt-input'),
+          tldr: val('style-tldr-input'),
+          excludedStyles: val('style-excluded-input'),
+          tags: val('style-tags-input')
+        }
+      };
+    }
+
+    function applyModule4ProjectFields(data) {
+      if (!data || typeof data !== 'object' || Array.isArray(data)) return;
+      if (!module4LibraryLoaded) {
+        // Snapshot wczytuje się przed inicjalizacją modułu 4; zastosuj po
+        // wczytaniu biblioteki, żeby loadLibraryFromStorage nic nie nadpisał.
+        pendingModule4Project = data;
+        return;
+      }
+      const str = v => (typeof v === 'string' ? v : '');
+      state.mainStylePrompt = str(data.mainStylePrompt);
+      state.mainStyleEditUnlocked = data.mainStyleEditUnlocked === true;
+      state.excludedStyles = str(data.excludedStyles);
+      state.lyricsLocked = data.lyricsLocked === true;
+      state.searchQuery = str(data.searchQuery);
+      state.activeTagFilter = str(data.activeTagFilter);
+      state.expandedStyleIds = new Set(Array.isArray(data.expandedStyleIds)
+        ? data.expandedStyleIds.filter(x => typeof x === 'string') : []);
+      const lyricsTa = document.getElementById('module4-lyrics-textarea');
+      if (lyricsTa) lyricsTa.value = str(data.lyricsText);
+      const searchInput = document.getElementById('search-styles-input');
+      if (searchInput) searchInput.value = state.searchQuery;
+      const draft = (data.styleFormDraft && typeof data.styleFormDraft === 'object') ? data.styleFormDraft : {};
+      state.editingStyleId = typeof draft.editingStyleId === 'string' && draft.editingStyleId ? draft.editingStyleId : null;
+      const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = str(v); };
+      setVal('style-name-input', draft.name);
+      setVal('style-desc-input', draft.description);
+      setVal('style-prompt-input', draft.prompt);
+      setVal('style-tldr-input', draft.tldr);
+      state.formGeneratedTldr = str(draft.tldr);
+      setVal('style-excluded-input', draft.excludedStyles);
+      setVal('style-tags-input', draft.tags);
+      const wantedId = typeof data.activeStyleId === 'string' && data.activeStyleId.trim()
+        ? data.activeStyleId.trim() : null;
+      state.activeStyleId = wantedId;
+      state.pendingActiveStyleName = wantedId ? str(data.activeStyleName) : '';
+      syncMainStyleAndExcludedUI();
+      syncLyricsLockUI();
+      updateLyricsCharCounter();
+      updatePromptCharCounter();
+      updateStyleFormTldrCounter();
+      updateStyleFormExcludedCounter();
+      renderLiveTagsPreview();
+      renderLibrary();
+      if (wantedId && !getActiveStyleObject()) {
+        const label = state.pendingActiveStyleName || wantedId;
+        const msg = `Aktywny styl projektu "${label}" nie ma karty w bibliotece tej przeglądarki. Wczytaj bibliotekę stylów przyciskiem Load w module 4 — aktywny styl zachowano, nie skasowano go.`;
+        showToast(msg, 'error');
+        appendConsoleLog('WARN', msg);
+      }
+    }
+
+    function resetModule4ProjectFields() {
+      pendingModule4Project = null;
+      state.activeStyleId = null;
+      state.pendingActiveStyleName = '';
+      state.mainStylePrompt = '';
+      state.mainStyleEditUnlocked = false;
+      state.excludedStyles = '';
+      state.lyricsLocked = false;
+      state.searchQuery = '';
+      state.activeTagFilter = '';
+      state.expandedStyleIds = new Set();
+      const lyricsTa = document.getElementById('module4-lyrics-textarea');
+      if (lyricsTa) lyricsTa.value = '';
+      const searchInput = document.getElementById('search-styles-input');
+      if (searchInput) searchInput.value = '';
+      resetStyleForm();
+      syncMainStyleAndExcludedUI();
+      syncLyricsLockUI();
+      updateLyricsCharCounter();
+      renderLibrary();
+    }
+
+    window.__lyricSyncModule4Project = {
+      serialize: serializeModule4ProjectFields,
+      apply: applyModule4ProjectFields,
+      resetProjectFields: resetModule4ProjectFields
+    };
+
     window.__lyricSyncModule4SyncDbConfig = loadGithubDbConfig;
 
     document.addEventListener('DOMContentLoaded', () => {
       loadGithubDbConfig();
       loadLibraryFromStorage();
+      module4LibraryLoaded = true;
+      if (pendingModule4Project) {
+        const pending = pendingModule4Project;
+        pendingModule4Project = null;
+        applyModule4ProjectFields(pending);
+      }
       syncMainStyleAndExcludedUI();
+      // v4.01: każda edycja w module 4 trafia do snapshotu/autosave projektu.
+      const tab4 = document.getElementById('tab-4');
+      tab4?.addEventListener('input', notifyProjectAutosave);
+      tab4?.addEventListener('change', notifyProjectAutosave);
+      tab4?.addEventListener('click', () => setTimeout(notifyProjectAutosave, 60));
       syncLyricsLockUI();
       updateLyricsCharCounter();
       updatePromptCharCounter();
@@ -11953,7 +12326,7 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
   </script>
 
   <!-- ================================================================
-       LAYOUT v4.00 (merge test brancha na bazie v3.93) — tylko layout/nawigacja.
+       LAYOUT v4.01 (merge test brancha na bazie v3.93) — tylko layout/nawigacja.
        Bez zmian logiki, funkcji, kluczy localStorage i treści modułów.
        Akcenty: przygaszony bursztyn / miedź / głęboka czerwień (iskra),
        bez neonowej jaskrawości.
@@ -12141,7 +12514,7 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
       nav.setAttribute('aria-label', 'Nawigacja modułów (layout test)');
       var brand = document.createElement('div');
       brand.className = 'lt-brand';
-      brand.innerHTML = '<b>LyricSync</b><span>v4.00</span>';
+      brand.innerHTML = '<b>LyricSync</b><span>v4.01</span>';
       nav.appendChild(brand);
       MODULES.forEach(function (m) {
         var b = document.createElement('button');

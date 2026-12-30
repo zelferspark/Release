@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
-  <title>LyricSync Studio v3.93</title>
+  <title>LyricSync Studio v4.00</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -151,7 +151,7 @@
           <div>
             <div class="flex items-center gap-2 flex-wrap">
               <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white">LyricSync Studio</h1>
-              <span id="app-version-badge" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-lg bg-volt-500/15 text-volt-400 border border-volt-500/40">v3.93</span>
+              <span id="app-version-badge" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-lg bg-volt-500/15 text-volt-400 border border-volt-500/40">v4.00</span>
             </div>
             <p class="text-[11px] text-zinc-400">Synchronizacja audio, promptów wideo, okładek/scen AI oraz songwriting</p>
           </div>
@@ -1846,7 +1846,7 @@
   </div>
 
   <script>
-    const APP_VERSION = 'v3.93';
+    const APP_VERSION = 'v4.00';
 
     // v3.82: modale na mobile — tło zablokowane, modal dopasowany do
     // widocznego ekranu (klawiatura), aktywne pole podjeżdża w widok.
@@ -11951,5 +11951,321 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
     });
     })();
   </script>
+
+  <!-- ================================================================
+       LAYOUT v4.00 (merge test brancha na bazie v3.93) — tylko layout/nawigacja.
+       Bez zmian logiki, funkcji, kluczy localStorage i treści modułów.
+       Akcenty: przygaszony bursztyn / miedź / głęboka czerwień (iskra),
+       bez neonowej jaskrawości.
+       ================================================================ -->
+  <style id="layout-test-style">
+    :root{
+      --ember-amber:#c98a3d;      /* przygaszony bursztyn */
+      --ember-amber-soft:#e0aa63;
+      --ember-copper:#a85f3c;     /* miedź */
+      --ember-red:#8e3b34;        /* głęboka czerwień */
+      --ember-red-soft:#b0524a;
+      --ember-bg:#171210;
+      --ember-panel:#1f1713;
+      --ember-border:#4a3428;
+      --ember-text:#f3e7da;
+      --ember-muted:#c9b3a1;
+    }
+    body{ padding-bottom:64px; }
+    @media (max-width:767px){ body{ padding-bottom:132px; } }
+
+    /* 1) Sticky pasek nawigacji modułów */
+    #layout-test-nav{
+      position:sticky; top:8px; z-index:45;
+      display:flex; gap:6px; align-items:stretch;
+      overflow-x:auto; scrollbar-width:thin;
+      padding:6px; border-radius:16px;
+      background:linear-gradient(180deg, rgba(31,23,19,.97), rgba(23,18,16,.97));
+      border:1px solid var(--ember-border);
+      box-shadow:0 10px 28px rgba(0,0,0,.45), inset 0 1px 0 rgba(224,170,99,.12);
+      backdrop-filter:blur(8px);
+    }
+    #layout-test-nav .lt-brand{
+      display:flex; flex-direction:column; justify-content:center;
+      padding:2px 8px 2px 6px; white-space:nowrap;
+      border-right:1px solid var(--ember-border);
+    }
+    #layout-test-nav .lt-brand b{ color:var(--ember-amber-soft); font-size:12px; letter-spacing:.04em; }
+    #layout-test-nav .lt-brand span{ color:var(--ember-muted); font-size:9px; font-family:ui-monospace,monospace; }
+    .lt-nav-btn{
+      flex:1 0 auto; min-width:max-content; text-align:left; cursor:pointer;
+      display:flex; flex-direction:column; gap:2px;
+      padding:6px 10px; border-radius:12px;
+      background:transparent; border:1px solid transparent;
+      color:var(--ember-muted); transition:background .15s,border-color .15s,color .15s;
+    }
+    .lt-nav-btn:hover{ background:rgba(168,95,60,.14); color:var(--ember-text); }
+    .lt-nav-btn.lt-active{
+      background:linear-gradient(180deg, rgba(142,59,52,.38), rgba(168,95,60,.22));
+      border-color:var(--ember-copper); color:var(--ember-text);
+      box-shadow:inset 0 1px 0 rgba(224,170,99,.25);
+    }
+    .lt-nav-btn .lt-name{ font-size:12px; font-weight:700; white-space:nowrap; }
+    .lt-nav-btn .lt-name .lt-dot{
+      display:inline-block; width:7px; height:7px; border-radius:9999px;
+      margin-right:6px; background:var(--ember-copper); vertical-align:1px;
+    }
+    .lt-nav-btn.lt-active .lt-dot{ background:var(--ember-amber); box-shadow:0 0 6px rgba(201,138,61,.55); }
+    .lt-status{
+      font-size:9px; font-family:ui-monospace,monospace; white-space:nowrap;
+      color:var(--ember-muted);
+    }
+    .lt-status[data-st="In Progress"]{ color:var(--ember-amber-soft); }
+    .lt-status[data-st="Complete"]{ color:#d98c6a; }
+    #lt-jump-15{
+      flex:0 0 auto; align-self:center; cursor:pointer; white-space:nowrap;
+      padding:7px 10px; border-radius:9999px; font-size:11px; font-weight:700;
+      color:var(--ember-text); background:rgba(142,59,52,.35);
+      border:1px solid var(--ember-red-soft);
+    }
+    #lt-jump-15:hover{ background:rgba(142,59,52,.55); }
+
+    /* Duplikat nawigacji usunięty: stare zakładki modułów w nagłówku ukryte.
+       Zostają w DOM (ukryte), bo górny pasek przełącza moduły ich kliknięciem
+       i czyta z nich status modułu 3 — logika przełączania bez zmian.
+       Widoczna jest tylko floatująca nawigacja #layout-test-nav u góry. */
+    header nav[role="tablist"]{ display:none !important; }
+    @media (min-width:1024px){
+      header{ grid-template-columns:minmax(0,1fr) !important; }
+    }
+    .module-status-bar{ border-color:var(--ember-border) !important; }
+    .module-status-btn[aria-pressed="true"]{ border-color:var(--ember-copper) !important; }
+
+    /* 3) Konsola błędów jako wysuwany panel (drawer) od dołu */
+    #diagnostic-console-panel{
+      position:fixed; left:8px; right:8px; bottom:8px; z-index:44;
+      max-width:80rem; margin:0 auto;
+      border-color:var(--ember-border) !important;
+      background:var(--ember-panel) !important;
+      box-shadow:0 -12px 34px rgba(0,0,0,.55);
+      transition:transform .25s ease;
+    }
+    #diagnostic-console-panel.lt-collapsed{ transform:translateY(calc(100% - 45px)); }
+    #diagnostic-console-panel.lt-expanded{ transform:translateY(0); }
+    #diagnostic-console-panel #console-body{ max-height:38vh; }
+    #toggle-console-btn{ color:var(--ember-amber-soft) !important; }
+    #console-chevron{ color:var(--ember-amber) !important; }
+
+    /* 4) Sticky pasek akcji modułu — tylko wąski ekran */
+    #layout-test-actions{ display:none; }
+    @media (max-width:767px){
+      #layout-test-actions{
+        position:fixed; left:8px; right:8px; bottom:58px; z-index:43;
+        display:flex; gap:6px; padding:6px; border-radius:14px;
+        background:linear-gradient(180deg, rgba(31,23,19,.97), rgba(23,18,16,.97));
+        border:1px solid var(--ember-border);
+        box-shadow:0 10px 26px rgba(0,0,0,.5);
+      }
+      #layout-test-actions button{
+        flex:1 1 0; min-width:0; cursor:pointer;
+        padding:9px 4px; border-radius:10px;
+        font-size:11px; font-weight:700; line-height:1.15;
+        color:var(--ember-text);
+        background:linear-gradient(180deg, rgba(168,95,60,.42), rgba(142,59,52,.34));
+        border:1px solid var(--ember-copper);
+      }
+      #layout-test-actions button:disabled{ opacity:.38; cursor:not-allowed; }
+      #layout-test-actions button:active:not(:disabled){ background:rgba(201,138,61,.4); }
+    }
+  </style>
+  <script id="layout-test-script">
+  (function () {
+    'use strict';
+    var MODULES = [
+      { n: 1, name: '1. LyricSync & Video' },
+      { n: 2, name: '2. Art Generator' },
+      { n: 3, name: '3. Songwriter' },
+      { n: 4, name: '4. Style Suno' },
+      { n: 5, name: '5. Publikacja' }
+    ];
+    // Przyciski akcji per moduł (proxy do istniejących przycisków — logika bez zmian)
+    var ACTIONS = {
+      1: [['inject-lyrics-module1-btn', 'Inject Lyrics'],
+          ['generate-lyrics-shots-btn', 'Prompty scen'],
+          ['copy-output-btn', 'Kopiuj prompt']],
+      2: [['generate-song-desc-btn', 'Analiza AI'],
+          ['generate-per-scene-art-prompts-btn', 'Art Sceny AI'],
+          ['generate-art-cover-btn', 'Art Cover AI']],
+      3: [['m3-translate-en-btn', 'Tłumaczenie EN'],
+          ['m3-critique-btn', 'Analiza red.'],
+          ['m3-copy-en-btn', 'Kopiuj EN']],
+      4: [['insert-lyrics-btn', 'Inject Lyrics'],
+          ['tailor-suno-prompt-btn', 'Tailor'],
+          ['copy-lyrics-btn', 'Kopiuj lyrics']],
+      5: [['m5-refresh-fragment-btn', 'Inject Lyrics'],
+          ['m5-generate-btn', 'Generuj Posty'],
+          ['m5-find-links-btn', 'Znajdź linki']]
+    };
+
+    function statusOf(n) {
+      if (n === 3) {
+        var pill = document.getElementById('tab3-status-pill');
+        return pill ? pill.textContent.trim() : 'Not started';
+      }
+      var btn = document.querySelector(
+        '.module-status-btn[data-module="' + n + '"][aria-pressed="true"]');
+      return btn ? btn.dataset.status : 'Not started';
+    }
+    function activeTab() {
+      for (var i = 1; i <= 5; i++) {
+        var b = document.getElementById('tab-btn-' + i);
+        if (b && b.getAttribute('aria-selected') === 'true') return i;
+      }
+      return 1;
+    }
+    function goTo(n) {
+      var tabBtn = document.getElementById('tab-btn-' + n);
+      if (tabBtn) tabBtn.click();               // istniejąca logika przełączania
+      var panel = document.getElementById('tab-' + n);
+      var nav = document.getElementById('layout-test-nav');
+      if (panel) {
+        var y = panel.getBoundingClientRect().top + window.scrollY
+              - (nav ? nav.offsetHeight + 16 : 16);
+        window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+      }
+      refresh();
+    }
+
+    var navBtns = {}, statusEls = {}, actionBar = null;
+
+    function buildNav() {
+      var header = document.querySelector('header');
+      if (!header || document.getElementById('layout-test-nav')) return;
+      var nav = document.createElement('nav');
+      nav.id = 'layout-test-nav';
+      nav.setAttribute('aria-label', 'Nawigacja modułów (layout test)');
+      var brand = document.createElement('div');
+      brand.className = 'lt-brand';
+      brand.innerHTML = '<b>LyricSync</b><span>v4.00</span>';
+      nav.appendChild(brand);
+      MODULES.forEach(function (m) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'lt-nav-btn';
+        b.dataset.ltModule = String(m.n);
+        b.innerHTML = '<span class="lt-name"><span class="lt-dot"></span>' + m.name + '</span>' +
+                      '<span class="lt-status"></span>';
+        b.addEventListener('click', function () { goTo(m.n); });
+        navBtns[m.n] = b;
+        statusEls[m.n] = b.querySelector('.lt-status');
+        nav.appendChild(b);
+      });
+      var jump = document.createElement('button');
+      jump.type = 'button';
+      jump.id = 'lt-jump-15';
+      jump.textContent = '1 ⇄ 5';
+      jump.title = 'Szybki skok moduł 1 ⇄ moduł 5';
+      jump.addEventListener('click', function () {
+        goTo(activeTab() === 5 ? 1 : 5);
+      });
+      nav.appendChild(jump);
+      header.parentNode.insertBefore(nav, header);
+    }
+
+    function buildActionBar() {
+      if (document.getElementById('layout-test-actions')) return;
+      actionBar = document.createElement('div');
+      actionBar.id = 'layout-test-actions';
+      actionBar.setAttribute('aria-label', 'Akcje modułu (layout test)');
+      document.body.appendChild(actionBar);
+    }
+    var lastActionSig = '';
+    function renderActions() {
+      if (!actionBar) return;
+      var list = ACTIONS[activeTab()] || [];
+      var sig = activeTab() + '|' + list.map(function (pair) {
+        var t = document.getElementById(pair[0]);
+        return pair[0] + ':' + (t && !t.disabled ? '1' : '0');
+      }).join(',');
+      if (sig === lastActionSig && actionBar.children.length) return;
+      lastActionSig = sig;
+      actionBar.innerHTML = '';
+      list.forEach(function (pair) {
+        var target = document.getElementById(pair[0]);
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = pair[1];
+        b.dataset.ltTarget = pair[0];
+        b.disabled = !target || target.disabled;
+        b.addEventListener('click', function () {
+          var t = document.getElementById(pair[0]);
+          if (t && !t.disabled) t.click();
+          setTimeout(refresh, 60);
+        });
+        actionBar.appendChild(b);
+      });
+    }
+
+    function refresh() {
+      var act = activeTab();
+      MODULES.forEach(function (m) {
+        if (navBtns[m.n]) navBtns[m.n].classList.toggle('lt-active', m.n === act);
+        if (statusEls[m.n]) {
+          var st = statusOf(m.n);
+          if (statusEls[m.n].textContent !== st) statusEls[m.n].textContent = st;
+          if (statusEls[m.n].dataset.st !== st) statusEls[m.n].dataset.st = st;
+        }
+      });
+      renderActions();
+    }
+
+    function setupConsoleDrawer() {
+      var panel = document.getElementById('diagnostic-console-panel');
+      var body = document.getElementById('console-body');
+      var toggle = document.getElementById('toggle-console-btn');
+      var badge = document.getElementById('console-error-badge');
+      if (!panel || !body || !toggle) return;
+      function sync() {
+        var collapsed = body.classList.contains('hidden');
+        panel.classList.toggle('lt-collapsed', collapsed);
+        panel.classList.toggle('lt-expanded', !collapsed);
+      }
+      // Domyślnie zwinięty: użyj istniejącego toggle (stan konsoli spójny).
+      if (!body.classList.contains('hidden')) toggle.click();
+      sync();
+      toggle.addEventListener('click', function () { setTimeout(sync, 0); });
+      // Rozwiń przy nowym błędzie.
+      var lastErr = badge ? parseInt(badge.textContent, 10) || 0 : 0;
+      if (badge && typeof MutationObserver !== 'undefined') {
+        new MutationObserver(function () {
+          var now = parseInt(badge.textContent, 10) || 0;
+          if (now > lastErr && body.classList.contains('hidden')) toggle.click();
+          lastErr = now;
+          sync();
+        }).observe(badge, { childList: true, characterData: true, subtree: true });
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+      buildNav();
+      buildActionBar();
+      setupConsoleDrawer();
+      refresh();
+      // Statusy/aktywna zakładka/disabled akcji zmieniają się w istniejącej logice —
+      // obserwuj atrybuty i odświeżaj pasek (bez ingerencji w logikę).
+      var queued = false;
+      function queueRefresh() {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(function () { queued = false; refresh(); });
+      }
+      if (typeof MutationObserver !== 'undefined') {
+        new MutationObserver(queueRefresh).observe(document.body, {
+          subtree: true, attributes: true,
+          attributeFilter: ['aria-pressed', 'aria-selected', 'disabled', 'class']
+        });
+        var pill3 = document.getElementById('tab3-status-pill');
+        if (pill3) new MutationObserver(queueRefresh).observe(pill3,
+          { childList: true, characterData: true, subtree: true });
+      }
+    });
+  })();
+  </script>
 </body>
 </html>
+

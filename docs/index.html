@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
-  <title>LyricSync Studio v4.01</title>
+  <title>LyricSync Studio v4.02</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -151,7 +151,7 @@
           <div>
             <div class="flex items-center gap-2 flex-wrap">
               <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white">LyricSync Studio</h1>
-              <span id="app-version-badge" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-lg bg-volt-500/15 text-volt-400 border border-volt-500/40">v4.01</span>
+              <span id="app-version-badge" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-lg bg-volt-500/15 text-volt-400 border border-volt-500/40">v4.02</span>
             </div>
             <p class="text-[11px] text-zinc-400">Synchronizacja audio, promptów wideo, okładek/scen AI oraz songwriting</p>
           </div>
@@ -1609,7 +1609,7 @@
               <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-zinc-300">Bank hashtagów i vibe'ów</h3>
               <button id="m5-update-hashtag-db-btn" type="button" class="text-[11px] font-bold px-3 py-1.5 rounded-lg bg-ink-800 hover:bg-ink-700 text-violet-300 border border-violet-400/50 cursor-pointer">Uaktualnij bazę hashtagów i vibe'ów</button>
             </div>
-            <p id="m5-hashtag-db-status" class="text-[11px] text-zinc-500 mb-2">Baza wbudowana: ranking analizy vidIQ, 2026-12-20.</p>
+            <p id="m5-hashtag-db-status" class="text-[11px] text-zinc-500 mb-2">Baza wbudowana: ranking analizy vidIQ, 2026-12-29.</p>
             <div id="m5-hashtag-bank" class="space-y-2 text-xs text-zinc-400"></div>
             <p class="text-[11px] text-zinc-500 mt-2">Score: brak próbki porównawczej zwykłych filmów, neutralny lift. #vikingsong tylko do utworów w klimacie nordyckim/wikińskim. #ZelferSpark jest zakazany programowo.</p>
           </div>
@@ -1846,7 +1846,7 @@
   </div>
 
   <script>
-    const APP_VERSION = 'v4.01';
+    const APP_VERSION = 'v4.02';
 
     // v3.82: modale na mobile — tło zablokowane, modal dopasowany do
     // widocznego ekranu (klawiatura), aktywne pole podjeżdża w widok.
@@ -6460,31 +6460,35 @@ ${lyrics}`;
     const M5_FALLBACK_VIBES = [
       { name: 'dark medieval fairytale', climate: 'mroczna średniowieczna baśń, upadły anioł, ruiny i złoty popiół', hashtags: ['#darkfantasy', '#metal'] },
       { name: 'nordic viking', climate: 'nordycki/wikiński klimat, fiordy, walka i przeznaczenie', hashtags: ['#vikingsong', '#metal'] },
-      { name: 'nu metal story', climate: 'osobista historia, bunt i droga naprzód', hashtags: ['#music', '#metal'] }
+      { name: 'nu metal story', climate: 'osobista historia, bunt i droga naprzód', hashtags: ['#numetal', '#metal'] }
     ];
-    // Ranking analizy vidIQ 2026-12-20 (Spark analizuje, tool przechowuje).
-    // Score: brak próbki porównawczej zwykłych filmów, neutralny lift.
+    // Ranking analizy vidIQ 2026-12-29 (Spark analizuje, tool przechowuje).
+    // v4.02: baza awaryjna zaktualizowana; pobrana baza z GitHub DB ma pierwszeństwo.
     const M5_HASHTAG_BANK = {
       tiktok: [
-        { tag: '#darkfantasy', evidence: 'motyw dark fantasy w podobnych outlierach' },
-        { tag: '#music', evidence: 'tag gatunkowy o wysokim zasięgu' },
-        { tag: '#metal', evidence: 'tag gatunkowy metal' },
-        { tag: '#vikingsong', evidence: '2 filmy-outliery, mediana 34 380 wyświetleń, 45,5x mediany twórcy, 13,4% zaangażowania; tylko motyw nordycki' }
+        { tag: '#metal', evidence: 'czołówka rankingu vidIQ 2026-12-29, próbka 25 outlierów TikTok' },
+        { tag: '#heavymetal', evidence: 'czołówka rankingu vidIQ 2026-12-29' },
+        { tag: '#metalcore', evidence: 'czołówka rankingu vidIQ 2026-12-29' },
+        { tag: '#numetal', evidence: 'czołówka rankingu vidIQ 2026-12-29' },
+        { tag: '#vikingsong', evidence: 'tylko motyw nordycki' },
+        { tag: '#vikingmusic', evidence: 'tylko motyw nordycki, obok #vikingsong w analizie 2026-12-29' }
       ],
       instagram: [
-        { tag: '#darkfantasy', evidence: '5 podobnych filmów-outlierów, najsilniejszy powtarzalny tag' },
-        { tag: '#music', evidence: 'tag gatunkowy o wysokim zasięgu' },
-        { tag: '#metal', evidence: 'tag gatunkowy metal' }
+        { tag: '#numetal', evidence: 'czołówka rankingu vidIQ 2026-12-29, próbka 23 outlierów Instagram' },
+        { tag: '#darkfantasy', evidence: 'silny powtarzalny tag w outlierach Instagram' },
+        { tag: '#fantasy', evidence: 'ranking vidIQ 2026-12-29' },
+        { tag: '#symphonicmetal', evidence: 'nowy tag w analizie vidIQ 2026-12-29' },
+        { tag: '#folkmetal', evidence: 'nowy tag w analizie vidIQ 2026-12-29' }
       ],
       x: [
         { tag: '#darkfantasy', evidence: 'motyw dark fantasy' },
         { tag: '#metal', evidence: 'tag gatunkowy metal' },
-        { tag: '#music', evidence: 'tag gatunkowy o wysokim zasięgu' }
+        { tag: '#numetal', evidence: 'ranking vidIQ 2026-12-29' }
       ],
       youtube: [
         { tag: '#darkfantasy', evidence: 'motyw dark fantasy' },
-        { tag: '#metal', evidence: 'keyword „metal music” ok. 714 tys. wyszukań/mies.' },
-        { tag: '#music', evidence: 'keyword „ai music” ok. 6,77 mln wyszukań/mies.' }
+        { tag: '#metal', evidence: 'keyword „metal music”' },
+        { tag: '#numetal', evidence: 'ranking vidIQ 2026-12-29' }
       ]
     };
     const M5_CHECKLIST_ITEMS = [
@@ -6593,9 +6597,16 @@ ${lyrics}`;
       } catch (_) { return false; }
     }
 
+    const M5_GENERIC_HASHTAGS = ['#music', '#song', '#songs', '#viral', '#fyp', '#foryou', '#newmusic', '#musicvideo'];
     function m5StripBannedHashtags(text) {
-      // Zakaz #ZelferSpark egzekwowany programowo, niezależnie od wyniku AI.
-      return String(text || '').replace(/#zelferspark\b/gi, '').replace(/[ \t]{2,}/g, ' ').trim();
+      // v4.02: zakaz #ZelferSpark i tagów generycznych egzekwowany programowo,
+      // niezależnie od wyniku AI. Tagi z polskimi znakami też wypadają.
+      let out = String(text || '').replace(/#zelferspark\b/gi, '');
+      M5_GENERIC_HASHTAGS.forEach(tag => {
+        out = out.replace(new RegExp(tag.replace('#', '#') + '\\b', 'gi'), '');
+      });
+      out = out.replace(/#[^\s#]*[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ][^\s#]*/g, '');
+      return out.replace(/[ \t]{2,}/g, ' ').trim();
     }
 
     function m5IsNordicClimate() {
@@ -6604,9 +6615,9 @@ ${lyrics}`;
     }
 
     function m5StripVikingTag(text) {
-      // #vikingsong tylko pod motyw nordycki/wikiński — egzekucja w kodzie, nie tylko prompt AI.
+      // #vikingsong i #vikingmusic tylko pod motyw nordycki/wikiński — egzekucja w kodzie, nie tylko prompt AI.
       if (m5IsNordicClimate()) return String(text || '');
-      return String(text || '').replace(/#vikingsong\b/gi, '').replace(/[ \t]{2,}/g, ' ').trim();
+      return String(text || '').replace(/#viking(song|music)\b/gi, '').replace(/[ \t]{2,}/g, ' ').trim();
     }
 
     function m5StripRawUrls(text) {
@@ -7163,12 +7174,14 @@ Rules:
 - The 4 top-level hooks must be NEW, short, catchy sentences about the song, written by you from the fragment, the general description and the title. Each hook max ${M5_HOOK_MAX} characters, each coverText max ${M5_COVER_MAX} characters, none empty. A hook must NEVER be a quotation of any lyric line, nor a 1:1 paraphrase of a line from the fragment or the whole lyrics. Do not copy lyric lines into hooks. The same no-quotation rule and ${M5_HOOK_MAX}-character limit apply to the hook inside every platform variant.
 - True and real descriptions only: no declarations or promises (e.g. posting frequency), do not narrow the work to fairytales, never suggest books or novels. Direction: songwriter and stories.
 - NEVER use the hashtag #ZelferSpark. The artist name may appear in the text.
-- Every variant must include one AI-music hashtag (e.g. #aimusic) and one human-lyrics-authorship hashtag (e.g. #originallyrics).
-- Reach hashtags only from this ranking, per platform:
+- The tool appends the mandatory hashtags #aimusic and #originallyrics exactly once; do NOT return them in the hashtags field.
+- Hashtags per variant: pick 2-3 genre hashtags from this ranking for the platform, matching the song style:
 ${bankText}
-- Vibes (pick the climate that fits the song, use its hashtags only if they fit the platform ranking above):
+- Then add 1-2 thematic hashtags generated from the song data above: Style, Climate, Tone, the general song description, the song title and the lyric fragment. Thematic hashtags must be specific to this song (e.g. a dark medieval fairytale climate -> #darkfantasy; a wanderer/freedom description -> #wanderer or #freedom), in English, lowercase, letters and digits only, no spaces and no Polish diacritics. If Style/Climate/Tone/description are empty, base thematic hashtags only on the title and fragment; invent nothing about the song.
+- Vibes (pick the climate that fits the song; its hashtags may be used as thematic hashtags):
 ${vibesText}
-- #vikingsong only if the song climate is Nordic/Viking; otherwise do not use it.
+- Never use generic hashtags: #music, #song, #songs, #viral, #fyp, #foryou, #newmusic, #musicvideo.
+- #vikingsong and #vikingmusic only if the song climate is Nordic/Viking; otherwise do not use them.
 - Do NOT include the fixed line "${M5_FIXED_LINE}" (the tool appends it exactly once to every variant) and do NOT include any URLs or streaming links (the tool appends them per platform rules).
 - No pinned comment.
 - Character budgets calculated by the tool (the tool appends the fixed line, streaming mention/link and the mandatory #aimusic #originallyrics; count every extra hashtag you add, with its leading space, against your budget):
@@ -12514,7 +12527,7 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
       nav.setAttribute('aria-label', 'Nawigacja modułów (layout test)');
       var brand = document.createElement('div');
       brand.className = 'lt-brand';
-      brand.innerHTML = '<b>LyricSync</b><span>v4.01</span>';
+      brand.innerHTML = '<b>LyricSync</b><span>v4.02</span>';
       nav.appendChild(brand);
       MODULES.forEach(function (m) {
         var b = document.createElement('button');

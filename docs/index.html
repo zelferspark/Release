@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
-  <title>LyricSync Studio v4.03</title>
+  <title>LyricSync Studio v4.04</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -151,7 +151,7 @@
           <div>
             <div class="flex items-center gap-2 flex-wrap">
               <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white">LyricSync Studio</h1>
-              <span id="app-version-badge" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-lg bg-volt-500/15 text-volt-400 border border-volt-500/40">v4.03</span>
+              <span id="app-version-badge" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-lg bg-volt-500/15 text-volt-400 border border-volt-500/40">v4.04</span>
             </div>
             <p class="text-[11px] text-zinc-400">Synchronizacja audio, promptów wideo, okładek/scen AI oraz songwriting</p>
           </div>
@@ -1846,7 +1846,7 @@
   </div>
 
   <script>
-    const APP_VERSION = 'v4.03';
+    const APP_VERSION = 'v4.04';
 
     // v3.82: modale na mobile — tło zablokowane, modal dopasowany do
     // widocznego ekranu (klawiatura), aktywne pole podjeżdża w widok.
@@ -5714,25 +5714,30 @@ ${sceneDesc || '(none)'}`;
       const btnId = 'generate-song-caption-btn';
       const analysis = (document.getElementById('song-literary-analysis')?.value ?? state.songLiteraryAnalysis ?? '').trim();
       const description = getSongDescription().trim();
+      const lyrics = (document.getElementById('art-reference-lyrics')?.value || state.module2LyricsText || '').trim();
       const missing = [];
       if (!analysis) missing.push('analizy literackiej');
       if (!description) missing.push('opisu wizualnego piosenki');
+      if (!lyrics) missing.push('tekstu piosenki w module 2');
       if (missing.length > 0) {
-        showToast(`Caption powstaje z analizy i opisu — brakuje: ${missing.join(' i ')}. Bez zapytania do AI.`, 'info');
+        showToast(`Caption powstaje z tekstu, analizy i opisu — brakuje: ${missing.join(' i ')}. Bez zapytania do AI.`, 'info');
         appendConsoleLog('WARN', `Caption: przerwano — brakuje ${missing.join(' i ')}, bez zapytania do AI.`);
         return;
       }
       const title = (document.getElementById('art-song-title')?.value || state.artSongTitle || '').trim();
       const album = getSongAlbumForAnalysis();
 
-      showAiProgress(btnId, 'Tworzę Caption z analizy i opisu...', 20);
+      showAiProgress(btnId, 'Tworzę Caption z tekstu, analizy i opisu...', 20);
       try {
-        const prompt = `Based ONLY on the literary analysis and the visual song description below, write a short English introduction to this song for a listener on Suno. The sources are formal working documents for later generators; your job is to retell their story for a human listener, not to summarise them. Write it as a small story in the present tense, in short concrete sentences: who the hero is, what he or she does, what stands against them, and how the pressure changes. Open with a concrete image or action, never with a summary. Show the mood through the scene and the action instead of naming it abstractly. Use plain everyday words a listener would use. Banned academic and summary language: do not open with "This song" or "The song", and never use phrases like "explores", "depicts", "central conflict", "protagonist", "anthropomorphized", "clinical detachment", "geometric anomalies" or other abstract analysis terms. Do NOT reveal or spoil the ending, the resolution or any final twist. No marketing declarations or promises: no claims that the listener will love it, no superlatives about quality, no promises of any kind. Metaphors must be conveyed by their meaning, never staged literally.
+        const prompt = `Based on the full lyrics, the literary analysis and the visual song description below, write a short English introduction to this song for a listener on Suno. The lyrics are the source of truth. The analysis and description are formal working documents for later generators and may contain invented characters, places or events: ignore anything in them that is not in the lyrics. Your job is to retell the story of the lyrics for a human listener, not to summarise the documents. HARD FIDELITY RULE: introduce no character, place, object or event that does not appear in the lyrics, and keep every proper name from the lyrics exactly as written. Write it as a small story in the present tense, in short concrete sentences: who the hero is, what he or she does, what stands against them, and how the pressure changes. Open with a concrete image or action, never with a summary. Show the mood through the scene and the action instead of naming it abstractly. Use plain everyday words a listener would use. Banned academic and summary language: do not open with "This song" or "The song", and never use phrases like "explores", "depicts", "central conflict", "protagonist", "anthropomorphized", "clinical detachment", "geometric anomalies" or other abstract analysis terms. Do NOT reveal or spoil the ending, the resolution or any final twist. No marketing declarations or promises: no claims that the listener will love it, no superlatives about quality, no promises of any kind. Metaphors must be conveyed by their meaning, never staged literally.
 
 Hard limit: the whole Caption must be at most ${SONG_CAPTION_LIMIT} characters including spaces; aim for 350-480 characters. Plain text only: no heading, no title, no hashtags, no quotation marks around the text, no markdown.
 
 Song title: ${title || '(untitled)'}
 Album / cycle: ${album || '(none)'}
+Full lyrics (source of truth):
+${lyrics}
+
 Literary analysis:
 ${analysis}
 
@@ -5764,7 +5769,7 @@ ${description}`;
         state.songCaption = caption;
         renderSongCaption();
         scheduleAutosave();
-        appendConsoleLog('INFO', `Caption wygenerowany z analizy i opisu (${caption.length}/${SONG_CAPTION_LIMIT} znaków).`);
+        appendConsoleLog('INFO', `Caption wygenerowany z tekstu, analizy i opisu (${caption.length}/${SONG_CAPTION_LIMIT} znaków).`);
         showToast('Wygenerowano Caption (EN).', 'success');
       } catch (err) {
         appendConsoleLog('ERROR', `Caption AI: ${err.message || err}`);
@@ -12532,7 +12537,7 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
       nav.setAttribute('aria-label', 'Nawigacja modułów (layout test)');
       var brand = document.createElement('div');
       brand.className = 'lt-brand';
-      brand.innerHTML = '<b>LyricSync</b><span>v4.03</span>';
+      brand.innerHTML = '<b>LyricSync</b><span>v4.04</span>';
       nav.appendChild(brand);
       MODULES.forEach(function (m) {
         var b = document.createElement('button');

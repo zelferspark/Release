@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
-  <title>LyricSync Studio v4.04</title>
+  <title>LyricSync Studio v4.05</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -151,7 +151,7 @@
           <div>
             <div class="flex items-center gap-2 flex-wrap">
               <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white">LyricSync Studio</h1>
-              <span id="app-version-badge" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-lg bg-volt-500/15 text-volt-400 border border-volt-500/40">v4.04</span>
+              <span id="app-version-badge" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-lg bg-volt-500/15 text-volt-400 border border-volt-500/40">v4.05</span>
             </div>
             <p class="text-[11px] text-zinc-400">Synchronizacja audio, promptów wideo, okładek/scen AI oraz songwriting</p>
           </div>
@@ -1846,7 +1846,7 @@
   </div>
 
   <script>
-    const APP_VERSION = 'v4.04';
+    const APP_VERSION = 'v4.05';
 
     // v3.82: modale na mobile — tło zablokowane, modal dopasowany do
     // widocznego ekranu (klawiatura), aktywne pole podjeżdża w widok.
@@ -10834,6 +10834,18 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
       }
     }
 
+    // v4.05: programowy wpis do okna Lyrics musi wywołać input + autosave,
+    // inaczej snapshot/autosave łapie stary tekst sprzed Tailora.
+    function setModule4LyricsTextProgrammatically(text) {
+      const lyricsTa = document.getElementById('module4-lyrics-textarea');
+      if (!lyricsTa) return false;
+      lyricsTa.value = String(text ?? '');
+      lyricsTa.dispatchEvent(new Event('input', { bubbles: true }));
+      updateLyricsCharCounter();
+      notifyProjectAutosave();
+      return true;
+    }
+
     function syncLyricsLockUI() {
       const insertBtn = document.getElementById('insert-lyrics-btn');
       const tailorBtn = document.getElementById('tailor-suno-prompt-btn');
@@ -10899,11 +10911,7 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
       state.pendingReTailorCandidate = '';
       hideTailorLyricsError();
 
-      const lyricsTa = document.getElementById('module4-lyrics-textarea');
-      if (lyricsTa) {
-        lyricsTa.value = fetchedLyrics;
-      }
-      updateLyricsCharCounter();
+      setModule4LyricsTextProgrammatically(fetchedLyrics);
       showToast(`Pobrano Lyrics ze źródła: ${sourceDesc} (${fetchedLyrics.length}/${LYRICS_TOTAL_MAX_CHARS} zn.).`, 'success');
       appendConsoleLog('INFO', `Inject Lyrics: wstawiono ${fetchedLyrics.length} znaków z ${sourceDesc} (${fetchedLyrics.length}/${LYRICS_TOTAL_MAX_CHARS}).`);
     }
@@ -10965,12 +10973,9 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
       });
       if (!confirmed) return;
       const { text, removed } = stripLyricsInstructions(rawText);
-      if (lyricsTa) {
-        lyricsTa.value = text;
-      }
       state.pendingReTailorCandidate = '';
       hideTailorLyricsError();
-      updateLyricsCharCounter();
+      setModule4LyricsTextProgrammatically(text);
       const stats = calculateLyricsCharacterBudget(text);
       showToast(`Usunięto ${removed} ${removed === 1 ? 'instrukcję' : 'instrukcji'} () z Lyrics — budżet na instrukcje: ${stats.instructionBudget} znaków. Możesz ponownie użyć „Tailor Suno Prompt”.`, 'success');
       appendConsoleLog('INFO', `Usuń instrukcje (): usunięto ${removed} instrukcji z okna Lyrics (${rawText.length} -> ${text.length} znaków, budżet na instrukcje: ${stats.instructionBudget} znaków).`);
@@ -11177,10 +11182,7 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
       }
 
       state.pendingReTailorCandidate = '';
-      if (lyricsTa) {
-        lyricsTa.value = tailoredLyrics;
-      }
-      updateLyricsCharCounter();
+      setModule4LyricsTextProgrammatically(tailoredLyrics);
 
       const updatedStats = calculateLyricsCharacterBudget(tailoredLyrics);
       setTailorLyricsProgress(true, 100, `Gotowe (${usedModel}) — instrukcje: ${updatedStats.parentheticalLength}/${maxParentheticalBudget} zn., razem: ${tailoredLyrics.length}/${LYRICS_TOTAL_MAX_CHARS} zn.`);
@@ -11302,10 +11304,7 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
       state.pendingReTailorCandidate = '';
       hideTailorLyricsError();
 
-      if (lyricsTa) {
-        lyricsTa.value = reTailoredLyrics;
-      }
-      updateLyricsCharCounter();
+      setModule4LyricsTextProgrammatically(reTailoredLyrics);
 
       setTailorLyricsProgress(true, 100, `Gotowe (${usedModel}) — instrukcje: ${outputStats.parentheticalLength}/${maxParentheticalBudget} zn., razem: ${reTailoredLyrics.length}/${LYRICS_TOTAL_MAX_CHARS} zn.`);
       appendConsoleLog('INFO', `Re-Tailoring (${usedModel}): przycięto opisy () do budżetu (instrukcje: ${outputStats.parentheticalLength}/${maxParentheticalBudget} zn., razem: ${reTailoredLyrics.length}/${LYRICS_TOTAL_MAX_CHARS} zn.).`);
@@ -12157,7 +12156,13 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
       const tab4 = document.getElementById('tab-4');
       tab4?.addEventListener('input', notifyProjectAutosave);
       tab4?.addEventListener('change', notifyProjectAutosave);
-      tab4?.addEventListener('click', () => setTimeout(notifyProjectAutosave, 60));
+      tab4?.addEventListener('click', (e) => {
+        // v4.05: akcje asynchroniczne Lyrics zapisują dopiero po wyniku
+        // (helper programowego wpisu), nie 60 ms po kliknięciu.
+        const asyncLyricsBtn = e.target.closest?.('#tailor-suno-prompt-btn, #re-tailor-lyrics-btn, #insert-lyrics-btn, #remove-lyrics-instructions-btn');
+        if (asyncLyricsBtn) return;
+        setTimeout(notifyProjectAutosave, 60);
+      });
       syncLyricsLockUI();
       updateLyricsCharCounter();
       updatePromptCharCounter();
@@ -12537,7 +12542,7 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
       nav.setAttribute('aria-label', 'Nawigacja modułów (layout test)');
       var brand = document.createElement('div');
       brand.className = 'lt-brand';
-      brand.innerHTML = '<b>LyricSync</b><span>v4.04</span>';
+      brand.innerHTML = '<b>LyricSync</b><span>v4.05</span>';
       nav.appendChild(brand);
       MODULES.forEach(function (m) {
         var b = document.createElement('button');

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
-  <title>LyricSync Studio v4.06</title>
+  <title>LyricSync Studio v4.07</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -151,7 +151,7 @@
           <div>
             <div class="flex items-center gap-2 flex-wrap">
               <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white">LyricSync Studio</h1>
-              <span id="app-version-badge" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-lg bg-volt-500/15 text-volt-400 border border-volt-500/40">v4.06</span>
+              <span id="app-version-badge" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-lg bg-volt-500/15 text-volt-400 border border-volt-500/40">v4.07</span>
             </div>
             <p class="text-[11px] text-zinc-400">Synchronizacja audio, promptów wideo, okładek/scen AI oraz songwriting</p>
           </div>
@@ -1846,7 +1846,7 @@
   </div>
 
   <script>
-    const APP_VERSION = 'v4.06';
+    const APP_VERSION = 'v4.07';
 
     // v3.82: modale na mobile — tło zablokowane, modal dopasowany do
     // widocznego ekranu (klawiatura), aktywne pole podjeżdża w widok.
@@ -10902,6 +10902,57 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
       return problems;
     }
 
+    // v4.07: normalizacja kotwicy zamiast odrzucania wyniku AI — kod sam
+    // przestawia/dokleja kotwicę w sekcjach śpiewanych i usuwa ją z instrumentalnych.
+    function normalizeVocalAnchors(text) {
+      const notes = [];
+      let removedCueCount = 0;
+      const rawLines = String(text ?? '').split('\n');
+      const out = [];
+      let i = 0;
+      while (i < rawLines.length && !/^\s*\[[^\]]+\]/.test(rawLines[i])) { out.push(rawLines[i]); i++; }
+      while (i < rawLines.length) {
+        const headerLine = rawLines[i++];
+        const hm = headerLine.match(/^\s*\[([^\]]+)\]\s*(.*)$/);
+        const header = hm ? hm[1].trim() : '';
+        const bodyLines = [];
+        if (hm && hm[2]) bodyLines.push(hm[2]);
+        while (i < rawLines.length && !/^\s*\[[^\]]+\]/.test(rawLines[i])) { bodyLines.push(rawLines[i]); i++; }
+        const sung = isSungLyricsSection({ header, lines: bodyLines });
+        const body = bodyLines.join('\n');
+        const count = countVocalAnchors(body);
+        const firstParen = body.match(/\(([^)]*)\)/);
+        const anchorFirst = Boolean(firstParen && firstParen[1].trim().startsWith(VOCAL_ANCHOR_TEXT));
+        let cleaned = body.replace(/\(([^)]*)\)/g, (whole, inner) => {
+          if (!inner.includes(VOCAL_ANCHOR_TEXT)) return whole;
+          const rest = inner.split(VOCAL_ANCHOR_TEXT).join(' ')
+            .replace(/\s*,\s*,/g, ',').replace(/^\s*,\s*/, '').replace(/\s*,\s*$/, '')
+            .replace(/\s+/g, ' ').trim();
+          if (!rest) { removedCueCount++; return ''; }
+          return `(${rest})`;
+        });
+        cleaned = cleaned.split(VOCAL_ANCHOR_TEXT).join('');
+        const cleanedLines = cleaned.split('\n')
+          .map(line => line.replace(/[ \t]+$/, '').replace(/^[ \t]+(?=\()/, ''))
+          .filter((line, idx) => {
+            if (line.trim() !== '') return true;
+            const orig = bodyLines[idx];
+            return !(orig && orig.includes(VOCAL_ANCHOR_TEXT) && orig.replace(VOCAL_ANCHOR, '').trim() === '');
+          });
+        out.push(`[${header}]`);
+        if (sung) {
+          if (count === 0) notes.push(`[${header}] doklejono kotwicę wokalną`);
+          else if (!anchorFirst) notes.push(`[${header}] przestawiono kotwicę wokalną na pierwszą instrukcję ()`);
+          if (count > 1) notes.push(`[${header}] usunięto ${count - 1} duplikat(y) kotwicy wokalnej`);
+          out.push(VOCAL_ANCHOR);
+        } else if (count > 0) {
+          notes.push(`[${header}] usunięto kotwicę wokalną z sekcji instrumentalnej`);
+        }
+        out.push(...cleanedLines);
+      }
+      return { text: out.join('\n'), notes, removedCueCount };
+    }
+
     function vocalAnchorReserveChars(text) {
       const sung = parseLyricsSections(text).filter(isSungLyricsSection).length;
       return sung * (VOCAL_ANCHOR.length + 1);
@@ -11225,7 +11276,10 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
 
       if (!result) return;
 
-      const { text: tailoredLyrics, usedModel } = result;
+      const { text: rawTailoredLyrics, usedModel } = result;
+      const anchorNorm = normalizeVocalAnchors(rawTailoredLyrics);
+      const tailoredLyrics = anchorNorm.text;
+      if (anchorNorm.notes.length) appendConsoleLog('INFO', `Tailor Suno Prompt (${usedModel}): normalizacja kotwicy wokalnej — ${anchorNorm.notes.join('; ')}.`);
 
       if (state.lyricsLocked) {
         setTailorLyricsProgress(false);
@@ -11343,7 +11397,10 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
 
       if (!result) return;
 
-      const { text: reTailoredLyrics, usedModel } = result;
+      const { text: rawReTailoredLyrics, usedModel } = result;
+      const anchorNorm = normalizeVocalAnchors(rawReTailoredLyrics);
+      const reTailoredLyrics = anchorNorm.text;
+      if (anchorNorm.notes.length) appendConsoleLog('INFO', `Re-Tailoring (${usedModel}): normalizacja kotwicy wokalnej — ${anchorNorm.notes.join('; ')}.`);
 
       if (state.lyricsLocked) {
         setTailorLyricsProgress(false);
@@ -11353,7 +11410,7 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
 
       const hasEmptyParens = /\(\s*\)/.test(reTailoredLyrics);
       const outputStats = calculateLyricsCharacterBudget(reTailoredLyrics);
-      const removedAllOrSomeInstructions = sourceStats.parentheticalCount > 0 && outputStats.parentheticalCount < sourceStats.parentheticalCount;
+      const removedAllOrSomeInstructions = sourceStats.parentheticalCount > 0 && outputStats.parentheticalCount < sourceStats.parentheticalCount - anchorNorm.removedCueCount;
 
       if (hasEmptyParens) {
         setTailorLyricsProgress(false);
@@ -12635,7 +12692,7 @@ Exactly 4 hooks and exactly 3 variants per platform.`;
       nav.setAttribute('aria-label', 'Nawigacja modułów (layout test)');
       var brand = document.createElement('div');
       brand.className = 'lt-brand';
-      brand.innerHTML = '<b>LyricSync</b><span>v4.06</span>';
+      brand.innerHTML = '<b>LyricSync</b><span>v4.07</span>';
       nav.appendChild(brand);
       MODULES.forEach(function (m) {
         var b = document.createElement('button');
